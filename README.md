@@ -1,0 +1,65 @@
+# E-M1 firmware patch tool (draft, local only)
+
+Byte patches for the **Olympus OM-D E-M1 (Mark I), firmware 4.6**, for use with the E-M1 Capture app.
+This repository contains **no firmware**. It contains offsets, bytes and a script that patches the
+original file **you** downloaded yourself.
+
+## Read this first
+
+- Modifying firmware can make a camera unusable. You do it at your own risk; there is no warranty of any kind.
+- Tested so far on two E-M1 Mark I bodies with firmware 4.6, nothing else. Other bodies, other firmware: do not use.
+- The manufacturer's firmware licence restricts modifying firmware. Check what applies to you before you use this.
+- This tool only writes a file. It never talks to a camera and never flashes anything.
+- Not affiliated with or endorsed by OM Digital Solutions or Olympus. Names are used only to say which camera this is for.
+
+## What it does
+
+1. Checks that your input is exactly the original E-M1 4.6 file (SHA-256 `0fa4b14c…1339`) and has the E-M1 model bytes.
+2. Checks every byte it is about to change.
+3. Applies the chosen patches inside the decoded main block, repairs the block checksum, writes a **new** file.
+4. Checks the result with the same container and checksum test as the original. It never overwrites your original
+   and refuses to replace an existing output file unless you say `--force`.
+
+## Use
+
+```sh
+python3 em1fwmod.py list
+python3 em1fwmod.py apply OLY_E_109_4600_0000_0000.BIN --patch focus-stacking --patch video-unlimited \
+  --patch usb-color-creator --patch usb-partial-color
+python3 em1fwmod.py check E1099999.BIN
+```
+
+Python 3.8+, standard library only. Offline test: `python3 tests/test_em1fwmod.py` (the real-file tests run only
+if the original firmware is in `../firmware/`).
+
+## Patches
+
+| Id | Effect | Origin | Status |
+|---|---|---|---|
+| `usb-color-creator` | Color Creator hue (0-29) and saturation (-4..+3) over USB (PTP `d0b4`, `d0b5`) | this project | camera-tested (one body, 4.6) |
+| `usb-partial-color` | Partial Color hue (0-17) over USB (PTP `d0b3`) | this project | camera-tested (one body, 4.6) |
+| `focus-stacking` | enables Focus Stacking | **xdel** (see Credits) | camera-tested (two bodies, 4.6) |
+| `video-unlimited` | video without the 29:59 limit (the 4 GB FAT32 file size limit still applies) | **xdel** (see Credits) | camera-tested (two bodies, 4.6) |
+
+The two USB patches rewrite unused rows of the USB property table and are independent of the other two.
+All four together build exactly the file that runs on the author's second body (checked by a test).
+
+## Credits
+
+`focus-stacking` and `video-unlimited` are not our work. The same bytes are in the patched E-M1 4.6 file from the
+**xdel** collection of Olympus firmware files, http://xdel.ru/downloads/olympus-firmware/ (file `patched/e-m1_v46.rar`).
+The original author is not known to us. If you know who made these patches, please tell us so we can credit them.
+The container format was documented by Altsoph and mx3 (CHDK forum thread 2471).
+
+## Putting the file on the camera
+
+Not written yet. The author has to describe the way he flashed it himself, step by step, including how to go back
+to the original firmware. Do not publish without that section.
+
+## Open before publishing
+
+1. **xdel:** permission or terms for the two third-party patches, and the original author if it can be found. Until then
+   the two patches can be taken out (the USB patches work without them, only Focus Stacking and unlimited video need them).
+2. Licence for the code (the app uses GPL-3.0).
+3. Flashing and restore instructions (`INSTALL.md`, to be completed by the author).
+4. Legal check of the firmware licence before the repository is made public.

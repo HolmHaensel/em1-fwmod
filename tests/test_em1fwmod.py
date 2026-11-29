@@ -1,0 +1,119 @@
+import hashlib
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import em1fwmod as m
+
+ROOT = Path(__file__).resolve().parents[2]
+ORIGINAL = ROOT / "firmware" / "OLY_E_109_4600_0000_0000.BIN"
+FLASHED = ROOT / "out" / "fw" / "em1_4600_pc" / "E1099999_pc.BIN"
+
+
+def tiny_image(payload):
+    """A one-block container in the same format, built from a decoded payload."""
+    header = bytearray(32)
+    header[:2] = b"OE"
+    header[2:4] = bytes.fromhex("1090")
+    struct.pack_into("<I", header, 12, len(payload))
+    trailer = m.fix_checksum(bytes(header), payload, bytes(header))  # trailer = header with the checksum filled in
+    return bytes(header) + m.encode(payload) + trailer
+
+
+def tiny_spec(image):
+    return {"model": "T", "firmware": "0", "source_file": "tiny.BIN", "source_sha256": m.sha256(image),
+            "container": {"signature": "OE", "model_bytes": "1090"},
+            "patches": [{"id": "p", "title": "p", "block": 0, "edits": [{"decoded_offset": "0x20", "old": "0001", "new": "ffee"}],
+                         "status": "test"}]}
+
+
+class TinyContainer(unittest.TestCase):
+    def setUp(self):
+        self.payload = bytes(range(64)) * 2  # 128 bytes, bytes 0x20/0x21 are 0x20 0x21 ...
+        self.payload = self.payload[:0x20] + b"\x00\x01" + self.payload[0x22:]
+        self.image = tiny_image(self.payload)
+        self.spec = tiny_spec(self.image)
+
+    def test_roundtrip_and_checksum(self):
+        _, payload, _, _ = m.read_block(self.image)
+        self.assertEqual(payload, self.payload)
+
+    def test_apply_changes_only_the_patch_and_keeps_a_valid_checksum(self):
+        out = m.apply(self.image, self.spec, ["p"])
+        _, payload, _, _ = m.read_block(out)  # raises if the checksum is wrong
+        self.assertEqual(payload[0x20:0x22], b"\xff\xee")
+        self.assertEqual(payload[:0x20] + payload[0x22:], self.payload[:0x20] + self.payload[0x22:])
+
+    def test_wrong_original_is_refused(self):
+        spec = dict(self.spec, source_sha256="0" * 64)
+        with self.assertRaises(m.PatchError):
+            m.apply(self.image, spec, ["p"])
+
+    def test_unexpected_bytes_are_refused(self):
+        spec = tiny_spec(self.image)
+        spec["patches"][0]["edits"][0]["old"] = "abcd"
+        with self.assertRaises(m.PatchError):
+            m.apply(self.image, spec, ["p"])
+
+    def test_unknown_patch_is_refused(self):
+        with self.assertRaises(m.PatchError):
+            m.apply(self.image, self.spec, ["nope"])
+
+    def test_broken_checksum_is_refused(self):
+        bad = bytearray(self.image)
+        bad[40] ^= 0xFF
+        with self.assertRaises(m.PatchError):
+            m.read_block(bytes(bad))
+
+    def test_output_is_not_overwritten_without_force(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "x.BIN"
+            m.write_new(p, b"a")
+            with self.assertRaises(m.PatchError):
+                m.write_new(p, b"b")
+            m.write_new(p, b"b", force=True)
+            self.assertEqual(p.read_bytes(), b"b")
+
+
+@unittest.skipUnless(ORIGINAL.exists(), "original firmware not present")
+class RealFirmware(unittest.TestCase):
+    def test_focus_stacking_matches_the_camera_tested_file(self):
+        spec = m.load_patches()
+        data = ORIGINAL.read_bytes()
+        out = m.apply(data, spec, ["focus-stacking"])
+        self.assertEqual(m.sha256(out), spec["golden"]["focus-stacking"])
+        self.assertEqual(sum(1 for a, b in zip(data, out) if a != b), 5)  # 2 patch bytes (scrambled) + 3 checksum bytes
+
+    def test_usb_patches_do_not_depend_on_the_third_party_bytes(self):
+        spec = m.load_patches()
+        data = ORIGINAL.read_bytes()
+        out = m.apply(data, spec, ["usb-color-creator", "usb-partial-color"])
+        self.assertEqual(m.sha256(out), spec["golden"]["usb-color-creator+usb-partial-color"])
+        _, a, _, _ = m.read_block(data)
+        _, b, _, _ = m.read_block(out)
+        changed = [i for i in range(len(a)) if a[i] != b[i]]
+        self.assertTrue(changed and all(0x102dec0 <= i < 0x102df30 for i in changed))  # only the table rows d0b3-d0b5
+        self.assertNotIn(0x1d215d, changed)
+        self.assertNotIn(0x378839, changed)
+
+    @unittest.skipUnless(FLASHED.exists(), "flashed build not present")
+    def test_all_four_patches_give_the_flashed_build(self):
+        spec = m.load_patches()
+        ids = ["focus-stacking", "video-unlimited", "usb-color-creator", "usb-partial-color"]
+        out = m.apply(ORIGINAL.read_bytes(), spec, ids)
+        self.assertEqual(m.sha256(out), spec["golden"]["+".join(ids)])
+        self.assertEqual(out, FLASHED.read_bytes())
+
+    def test_a_modified_original_is_refused(self):
+        spec = m.load_patches()
+        data = bytearray(ORIGINAL.read_bytes())
+        data[100] ^= 1
+        with self.assertRaises(m.PatchError):
+            m.apply(bytes(data), spec, ["focus-stacking"])
+
+
+if __name__ == "__main__":
+    unittest.main()

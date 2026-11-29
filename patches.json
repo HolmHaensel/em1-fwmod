@@ -1,0 +1,149 @@
+{
+  "model": "E-M1 (Mark I)",
+  "firmware": "4.6",
+  "source_file": "OLY_E_109_4600_0000_0000.BIN",
+  "source_sha256": "0fa4b14cb6361eddfbe6f9e94b4f5e3ded428a522fda79d2ce747bab34b21339",
+  "container": {
+    "signature": "OE",
+    "model_bytes": "1090"
+  },
+  "default_output_name": "E1099999.BIN",
+  "patches": [
+    {
+      "id": "focus-stacking",
+      "title": "Focus Stacking",
+      "block": 0,
+      "status": "camera-tested (E-M1 Mark I, firmware 4.6)",
+      "origin": "Third-party patch. The same two bytes at decoded 0x1d215d are in the patched E-M1 4.6 file published in the xdel collection (http://xdel.ru/downloads/olympus-firmware/patched/e-m1_v46.rar; recorded in oly_fw_analysis/provenance/historical-patches.json). Original author not known. Not our work: please credit xdel.",
+      "edits": [
+        {
+          "decoded_offset": "0x1d215d",
+          "old": "c807",
+          "new": "cbcb"
+        }
+      ]
+    },
+    {
+      "id": "video-unlimited",
+      "title": "Video recording without the 29:59 limit (early return in the duration routine; the 4 GB FAT32 file size limit still applies)",
+      "block": 0,
+      "status": "camera-tested (body 1 and body 2)",
+      "origin": "Third-party patch. The 12 bytes at decoded 0x378839 are part of the patched E-M1 4.6 file published in the xdel collection (http://xdel.ru/downloads/olympus-firmware/patched/e-m1_v46.rar; recorded in oly_fw_analysis/provenance/historical-patches.json). Original author not known. Not our work: please credit xdel.",
+      "edits": [
+        {
+          "decoded_offset": "0x378839",
+          "old": "1ca006c80ca003c808a004c8",
+          "new": "fccc1000007060881cdf8008"
+        }
+      ]
+    },
+    {
+      "id": "usb-color-creator",
+      "title": "USB: Color Creator hue (0-29) and saturation (-4..+3) as PTP properties d0b4/d0b5 (replaces the unused rows PixelSet3/4)",
+      "block": 0,
+      "status": "camera-tested (body 2)",
+      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-11-28). Independent of the third-party patches: touches only rows of the USB property table.",
+      "edits": [
+        {
+          "decoded_offset": "0x102dee8",
+          "old": "76a8a46e",
+          "new": "7eaba46e",
+          "note": "d0b4 -> CC hue (range 0..29): desc handler"
+        },
+        {
+          "decoded_offset": "0x102deec",
+          "old": "2baea46e",
+          "new": "8caea46e",
+          "note": "d0b4 -> CC hue (range 0..29): get handler"
+        },
+        {
+          "decoded_offset": "0x102def0",
+          "old": "1aafa46e",
+          "new": "73afa46e",
+          "note": "d0b4 -> CC hue (range 0..29): set handler"
+        },
+        {
+          "decoded_offset": "0x102def4",
+          "old": "c302",
+          "new": "6902",
+          "note": "d0b4 -> CC hue (range 0..29): mode_id"
+        },
+        {
+          "decoded_offset": "0x102def8",
+          "old": "30d5b16e",
+          "new": "b8d6b16e",
+          "note": "d0b4 -> CC hue (range 0..29): list ptr (d0e2 list {0,29,1})"
+        },
+        {
+          "decoded_offset": "0x102defc",
+          "old": "0200",
+          "new": "0300",
+          "note": "d0b4 -> CC hue (range 0..29): n"
+        },
+        {
+          "decoded_offset": "0x102df07",
+          "old": "02",
+          "new": "01",
+          "note": "d0b4 -> CC hue (range 0..29): form (2 enum -> 1 range)"
+        },
+        {
+          "decoded_offset": "0x102df1c",
+          "old": "c402",
+          "new": "6a02",
+          "note": "d0b5 -> CC saturation (enum -4..+3): mode_id"
+        },
+        {
+          "decoded_offset": "0x102df20",
+          "old": "30d5b16e",
+          "new": "d0c4b16e",
+          "note": "d0b5 -> CC saturation (enum -4..+3): list ptr (d031 list from -4)"
+        },
+        {
+          "decoded_offset": "0x102df24",
+          "old": "0200",
+          "new": "0800",
+          "note": "d0b5 -> CC saturation (enum -4..+3): n"
+        },
+        {
+          "decoded_offset": "0x102df26",
+          "old": "0100",
+          "new": "0000",
+          "note": "d0b5 -> CC saturation (enum -4..+3): cmp width (1 -> 0 signed 16-bit, as d031)"
+        }
+      ]
+    },
+    {
+      "id": "usb-partial-color",
+      "title": "USB: Partial Color hue (0-17) as PTP property d0b3 (replaces the unused row PixelSet2)",
+      "block": 0,
+      "status": "camera-tested (body 2)",
+      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-11-28). Independent of the third-party patches: touches only rows of the USB property table.",
+      "edits": [
+        {
+          "decoded_offset": "0x102decc",
+          "old": "c202",
+          "new": "9702",
+          "note": "d0b3 -> Partial Color hue (enum 0..17): mode_id (0x2c2 PixelSet2 -> 0x297 colorphase)"
+        },
+        {
+          "decoded_offset": "0x102ded0",
+          "old": "30d5b16e",
+          "new": "b0d3b16e",
+          "note": "d0b3 -> Partial Color hue (enum 0..17): list ptr (d0b0 list from entry 20 = value 0)"
+        },
+        {
+          "decoded_offset": "0x102ded4",
+          "old": "0200",
+          "new": "1200",
+          "note": "d0b3 -> Partial Color hue (enum 0..17): n (2 -> 18)"
+        }
+      ]
+    }
+  ],
+  "golden": {
+    "focus-stacking": "c9c04c6d5ad01234995905b9be0d2d8bbeaa3341966e41dd99e73ac174ee7841",
+    "usb-color-creator+usb-partial-color": "ff3e859242031ff36fc8f6eb7e4c9695c302e175284c9f81f190118844ca5cc8",
+    "focus-stacking+usb-color-creator+usb-partial-color": "9a4a1b85e2264bec27ce4afb7d323bd6cd2aca369300a0b368e8af92a2431cfe",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color": "56071d3da47999b9a623924ca2d530af9135cfaa83d540458f2af83db46c592f"
+  }
+}
