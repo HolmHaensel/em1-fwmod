@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Holm Hänsel
 """Patch tool for the E-M1 (Mark I) firmware 4.6. It never touches a camera and never flashes anything.
 
 It takes the ORIGINAL firmware file that you downloaded yourself, checks that it is exactly the expected build,

@@ -1,0 +1,15 @@
+em1-fwmod
+Copyright 2026 Holm Hänsel
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). This applies to the script, the tests, the
+documentation and the patch entries marked "Own work" in patches.json.
+
+Not covered by this licence:
+- The patch entries "focus-stacking" and "video-unlimited" in patches.json: third-party bytes from the xdel
+  collection of Olympus firmware files (http://xdel.ru/downloads/olympus-firmware/), original author unknown,
+  terms unknown.
+- Olympus / OM Digital Solutions firmware. This repository contains none; it patches a file the user downloads.
+
+Facts used (no code copied): container format documented by Altsoph and mx3, CHDK forum thread 2471.
+
+Olympus, OM System and OM-D are trademarks of their owners and are used only to identify the camera.

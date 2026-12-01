@@ -51,6 +51,11 @@ All four together build exactly the file that runs on the author's second body (
 The original author is not known to us. If you know who made these patches, please tell us so we can credit them.
 The container format was documented by Altsoph and mx3 (CHDK forum thread 2471).
 
+## Licence
+
+- Apache-2.0 (`LICENSE`, `NOTICE`): script, tests, docs and the patches marked "Own work".
+- Not covered: `focus-stacking` and `video-unlimited` (xdel, terms unknown) and any Olympus firmware.
+
 ## Putting the file on the camera
 
 Not written yet. The author has to describe the way he flashed it himself, step by step, including how to go back
@@ -60,6 +65,6 @@ to the original firmware. Do not publish without that section.
 
 1. **xdel:** permission or terms for the two third-party patches, and the original author if it can be found. Until then
    the two patches can be taken out (the USB patches work without them, only Focus Stacking and unlimited video need them).
-2. Licence for the code (the app uses GPL-3.0).
+2. ~~Licence for the code~~: Apache-2.0 (2026-12-01).
 3. Flashing and restore instructions (`INSTALL.md`, to be completed by the author).
 4. Legal check of the firmware licence before the repository is made public.
