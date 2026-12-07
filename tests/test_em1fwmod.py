@@ -107,6 +107,12 @@ class RealFirmware(unittest.TestCase):
         self.assertEqual(m.sha256(out), spec["golden"]["+".join(ids)])
         self.assertEqual(out, FLASHED.read_bytes())
 
+    def test_sleep_patch_gives_the_camera_tested_file(self):
+        spec = m.load_patches()
+        ids = ["focus-stacking", "video-unlimited", "usb-color-creator", "usb-partial-color", "sleep-15s"]
+        out = m.apply(ORIGINAL.read_bytes(), spec, ids)
+        self.assertEqual(m.sha256(out), spec["golden"]["+".join(ids)])
+
     def test_a_modified_original_is_refused(self):
         spec = m.load_patches()
         data = bytearray(ORIGINAL.read_bytes())

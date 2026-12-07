@@ -11,7 +11,7 @@
   "patches": [
     {
       "id": "focus-stacking",
-      "title": "Focus Stacking",
+      "title": "Focus Stacking with any lens (removes the lens list check; stock firmware 4.6 has Focus Stacking for listed lenses only)",
       "block": 0,
       "status": "camera-tested (E-M1 Mark I, firmware 4.6)",
       "origin": "Third-party patch. The same two bytes at decoded 0x1d215d are in the patched E-M1 4.6 file published in the xdel collection (http://xdel.ru/downloads/olympus-firmware/patched/e-m1_v46.rar; recorded in oly_fw_analysis/provenance/historical-patches.json). Original author not known. Not our work: please credit xdel.",
@@ -138,9 +138,49 @@
           "note": "d0b3 -> Partial Color hue (enum 0..17): n (2 -> 18)"
         }
       ]
+    },
+    {
+      "id": "sleep-15s",
+      "title": "Sleep: the 1 min entry becomes 15 sec (set Sleep to 3 min before flashing or restoring)",
+      "block": 0,
+      "status": "camera-tested (body 2)",
+      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-07). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
+      "edits": [
+        {
+          "decoded_offset": "0x5c9874",
+          "old": "3c00",
+          "new": "0f00",
+          "note": "Sleep value list: 60 s -> 15 s"
+        },
+        {
+          "decoded_offset": "0xb1e6fd",
+          "old": "60ea0000",
+          "new": "983a0000",
+          "note": "seconds-to-ms converter: 60000 ms -> 15000 ms"
+        },
+        {
+          "decoded_offset": "0xb1e701",
+          "old": "a03c",
+          "new": "a00f",
+          "note": "seconds-to-ms converter: compare with 15 instead of 60"
+        },
+        {
+          "decoded_offset": "0xe163c4",
+          "old": "3c0000000100ad00146e906e",
+          "new": "0f0000000100f7002c77906e",
+          "note": "menu list, first copy: {60, '1' min} -> {15, '15' sec}"
+        },
+        {
+          "decoded_offset": "0xe17868",
+          "old": "3c0000000100ad00146e906e",
+          "new": "0f0000000100f7002c77906e",
+          "note": "menu list, second copy: {60, '1' min} -> {15, '15' sec}"
+        }
+      ]
     }
   ],
   "golden": {
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s": "0a46b6cb13f34ed500d939371cee79216199f48e014306afdf58acd05d90bc4a",
     "focus-stacking": "c9c04c6d5ad01234995905b9be0d2d8bbeaa3341966e41dd99e73ac174ee7841",
     "usb-color-creator+usb-partial-color": "ff3e859242031ff36fc8f6eb7e4c9695c302e175284c9f81f190118844ca5cc8",
     "focus-stacking+usb-color-creator+usb-partial-color": "9a4a1b85e2264bec27ce4afb7d323bd6cd2aca369300a0b368e8af92a2431cfe",

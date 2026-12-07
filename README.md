@@ -38,11 +38,15 @@ if the original firmware is in `../firmware/`).
 |---|---|---|---|
 | `usb-color-creator` | Color Creator hue (0-29) and saturation (-4..+3) over USB (PTP `d0b4`, `d0b5`) | this project | camera-tested (one body, 4.6) |
 | `usb-partial-color` | Partial Color hue (0-17) over USB (PTP `d0b3`) | this project | camera-tested (one body, 4.6) |
-| `focus-stacking` | enables Focus Stacking | **xdel** (see Credits) | camera-tested (two bodies, 4.6) |
+| `focus-stacking` | Focus Stacking with any lens: removes the lens list check (stock: listed lenses only; results with other lenses not verified) | **xdel** (see Credits) | camera-tested (two bodies, 4.6) |
 | `video-unlimited` | video without the 29:59 limit (the 4 GB FAT32 file size limit still applies) | **xdel** (see Credits) | camera-tested (two bodies, 4.6) |
+| `sleep-15s` | Sleep offers 15 sec instead of 1 min (menu label included) | this project | camera-tested (one body, 4.6) |
 
-The two USB patches rewrite unused rows of the USB property table and are independent of the other two.
-All four together build exactly the file that runs on the author's second body (checked by a test).
+The two USB patches rewrite unused rows of the USB property table and are independent of the two xdel patches.
+All five together build exactly the file that runs on the author's second body (checked by a test).
+
+With `sleep-15s`, set Sleep to 3 min in the camera before flashing it and before going back, so that no stored
+value is missing from the new list.
 
 ## Credits
 
@@ -64,7 +68,7 @@ to the original firmware. Do not publish without that section.
 ## Open before publishing
 
 1. **xdel:** permission or terms for the two third-party patches, and the original author if it can be found. Until then
-   the two patches can be taken out (the USB patches work without them, only Focus Stacking and unlimited video need them).
+   the two patches can be taken out (the USB patches work without them, only Focus Stacking with unlisted lenses and unlimited video need them).
 2. ~~Licence for the code~~: Apache-2.0 (2026-12-01).
 3. Flashing and restore instructions (`INSTALL.md`, to be completed by the author).
 4. Legal check of the firmware licence before the repository is made public.
