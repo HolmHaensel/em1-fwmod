@@ -27,7 +27,7 @@
       "id": "video-unlimited",
       "title": "Video recording without the 29:59 limit (early return in the duration routine; the 4 GB FAT32 file size limit still applies)",
       "block": 0,
-      "status": "camera-tested (body 1 and body 2)",
+      "status": "runs on body 1 and body 2; limit removal not verified (no clip over 29:59 recorded)",
       "origin": "Third-party patch. The 12 bytes at decoded 0x378839 are part of the patched E-M1 4.6 file published in the xdel collection (http://xdel.ru/downloads/olympus-firmware/patched/e-m1_v46.rar; recorded in oly_fw_analysis/provenance/historical-patches.json). Original author not known. Not our work: please credit xdel.",
       "edits": [
         {

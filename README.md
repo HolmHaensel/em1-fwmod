@@ -42,7 +42,7 @@ Why something is in or out: [`docs/decisions.md`](docs/decisions.md). Changes: [
 | `usb-color-creator` | Color Creator hue (0-29) and saturation (-4..+3) over USB (PTP `d0b4`, `d0b5`) | this project | camera-tested (one body, 4.6) |
 | `usb-partial-color` | Partial Color hue (0-17) over USB (PTP `d0b3`) | this project | camera-tested (one body, 4.6) |
 | `focus-stacking` | Focus Stacking with any lens: removes the lens list check (stock: listed lenses only; results with other lenses not verified) | **xdel** (see Credits) | camera-tested (two bodies, 4.6) |
-| `video-unlimited` | video without the 29:59 limit (the 4 GB FAT32 file size limit still applies) | **xdel** (see Credits) | camera-tested (two bodies, 4.6) |
+| `video-unlimited` | video without the 29:59 limit (the 4 GB FAT32 file size limit still applies) | **xdel** (see Credits) | runs on two bodies (4.6); no clip over 29:59 recorded yet, so the limit removal is not verified |
 | `sleep-15s` | Sleep offers 15 sec instead of 1 min (menu label included) | this project | camera-tested (one body, 4.6) |
 | `backlight-5s` | LCD Backlight offers 5 sec instead of 8 sec (menu label included) | this project | camera-tested (one body, 4.6) |
 | `button-unlock-arrows` | the → and ▼ buttons can take any of the 29 button functions | this project | camera-tested (one body, 4.6) |
