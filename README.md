@@ -46,7 +46,7 @@ Why something is in or out: [`docs/decisions.md`](docs/decisions.md). Changes: [
 | `sleep-15s` | Sleep offers 15 sec instead of 1 min (menu label included) | this project | camera-tested (two bodies, 4.6) |
 | `backlight-5s` | LCD Backlight offers 5 sec instead of 8 sec (menu label included) | this project | camera-tested (two bodies, 4.6) |
 | `button-unlock-arrows` | the → and ▼ buttons can take any of the 29 button functions | this project | camera-tested (two bodies, 4.6) |
-| `bitrate-1080p-f75-n36` | 1080p movie bitrate cap Fine 24 → 75 Mbps, Normal 16 → 36 Mbps (measured: Fine about 37–58 Mbps sustained) | this project | camera-tested (one body, 4.6: 30p, 24p, 25p Fine) |
+| `bitrate-1080p-f75-n36` | 1080p movie bitrate cap Fine 24 → 75 Mbps, Normal 16 → 36 Mbps (measured: Fine about 37–58 Mbps sustained) | this project | camera-tested (two bodies, 4.6: 30p Fine and Normal on both; 24p, 25p Fine on one) |
 | `usb-d0de-vbat` | battery voltage over USB (PTP `d0de`, volts ≈ value × 0.002445); adds 35 bytes of code | this project | camera-tested (two bodies, 4.6) |
 
 The two USB patches rewrite unused rows of the USB property table and are independent of the two xdel patches.
@@ -85,5 +85,5 @@ Step by step, including the way back to the original firmware: [`INSTALL.md`](IN
 1. ~~xdel~~: kept and credited, excluded from the licence (decided 2026-12-14).
 2. ~~Licence for the code~~: Apache-2.0 (2026-12-01).
 3. ~~`INSTALL.md`~~: written, way back to the original tested (2026-12-16).
-4. ~~Second body~~: combo1 runs on body 1 too (2026-12-16); only the bitrate patch is still body 2 only.
+4. ~~Second body~~: all nine patches run on body 1 too (2026-12-16).
 5. The author's own check of the manufacturer's firmware licence for the author's country.
