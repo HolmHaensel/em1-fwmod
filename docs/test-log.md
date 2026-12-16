@@ -25,12 +25,12 @@ Not checked: sharpness of the merged picture; which lenses the stock firmware li
 
 | Date | Body | Build | What | Result | Label |
 |---|---|---|---|---|---|
-| not recorded | 1 and 2 | body 1 file, body2-pc | 29:59 limit gone | stated in `patches.json` since 2026-11-29; clip lengths not recorded | Confirmed (author; clip not recorded) |
+| not recorded | 1 and 2 | body 1 file, body2-pc | 29:59 limit gone | no clip longer than 29:59 found; the longest on the body-2 card (2026-12-16) is 14:28 | Assumption (patch bytes match the xdel file; not verified) |
 | 2026-12-16 | 2 | f75n36 | FHD Fine 30p, left untouched ≥ 15 min | one file, 14:28 min, 4,205,465,180 B; the camera stopped by itself just under 4 GiB, no second file | Confirmed |
 | 2026-12-13 (reported) | Ash's bodies | same 12 bytes | 1080 24p, external power | stopped at about 21 min with one 4 GB file, no next file | Secondary (Ash, research notes 2026-12-13) |
 
-So the patch removes the 29:59 timer only; the 4 GiB file stop stays. A recording longer than 30 min (low bitrate)
-was not tried.
+The 4 GiB file stop stays. At 1080p bitrates a clip reaches 4 GiB before 30 min, so the patch can only matter at
+lower bitrates (HD). A recording longer than 30 min has not been made on our bodies yet.
 
 ## usb-color-creator, usb-partial-color
 
