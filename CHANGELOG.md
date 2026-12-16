@@ -3,7 +3,7 @@
 One entry per day with a change. Patch ids as in `patches.json`. Test results: `docs/test-log.md`.
 Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/decisions.md`.
 
-## Unreleased
+## 2026-12-16: first public version
 
 ### Added
 - `check` walks every block of the file and names the build when its hash is a known one.

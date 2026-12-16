@@ -48,6 +48,10 @@ Labels as in `test-log.md` (Confirmed / Secondary / Assumption).
   exists in the firmware but is never used; enabling it would be research with a risk of broken files (Assumption,
   static read only).
 
+## 2026-12-16: Repository public
+
+- **Decision (author):** the repository goes public with E-M1 Capture 0.11. Own work under Apache-2.0; `focus-stacking` and `video-unlimited` stay credited to xdel and excluded from the licence (see `NOTICE`). The repository contains no firmware.
+
 ## 2026-12-14: Repository private; xdel patches stay
 
 - **Decision (author):** the repository is private for now. `focus-stacking` and `video-unlimited` stay in
