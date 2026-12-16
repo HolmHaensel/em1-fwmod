@@ -64,6 +64,9 @@ The same applies to `backlight-5s` (set LCD Backlight to 30 sec, 1 min or Hold) 
 **xdel** collection of Olympus firmware files, http://xdel.ru/downloads/olympus-firmware/ (file `patched/e-m1_v46.rar`).
 The original author is not known to us. If you know who made these patches, please tell us so we can credit them.
 The container format was documented by Altsoph and mx3 (CHDK forum thread 2471).
+Thanks to **Ash**, an independent researcher, for tests on his own E-M1 Mark I bodies and for research notes
+shared with this project, among them the report that `video-unlimited` still stops at the 4 GB file limit with no
+next file. His results come from his bodies, not from the bodies the patches here were tested on.
 
 ## Licence
 
