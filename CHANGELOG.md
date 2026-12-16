@@ -1,0 +1,41 @@
+# Changelog
+
+One entry per day with a change. Patch ids as in `patches.json`. Test results: `docs/test-log.md`.
+Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/decisions.md`.
+
+## Unreleased
+
+### Added
+- Golden hash and test for `focus-stacking` + `video-unlimited`, the file body 1 runs (`f054725d…`).
+- `CHANGELOG.md`, `docs/test-log.md`, `docs/decisions.md`, `docs/builds.md`.
+
+## 2026-12-16
+
+### Added
+- `backlight-5s`, `button-unlock-arrows`, `bitrate-1080p-f75-n36`, `usb-d0de-vbat` (2995027). Each flashed alone on
+  body 2 on top of the body-2 base, then all four together (`28448adc…`, "combo1").
+- Golden hashes for each of the four on the body-2 base, for all nine together, and for the four alone.
+- Credits: Ash, for tests on Ash's own bodies and research notes (62436b7).
+
+### Changed
+- `bitrate-1080p-f75-n36` status: 30p Fine and Normal, 25p Fine (cd3c2ae); 24p Fine and Normal (0524d1c).
+
+## 2026-12-07
+
+### Added
+- `sleep-15s` (2f9f92b); golden hash for the five-patch body-2 base (`0a46b6cb…`).
+
+### Changed
+- `focus-stacking` described as Focus Stacking with any lens (removes the lens list check).
+
+## 2026-12-01
+
+### Changed
+- Licence: Apache-2.0 for script, tests, docs and own patches; `focus-stacking`, `video-unlimited` and all
+  firmware excluded (`NOTICE`) (c7ea429).
+
+## 2026-11-29
+
+### Added
+- `em1fwmod.py` (`list`, `apply`, `check`), offline tests, `INSTALL.md` draft (58dd56c).
+- Patches `focus-stacking`, `video-unlimited` (third-party, xdel), `usb-color-creator`, `usb-partial-color` (own).

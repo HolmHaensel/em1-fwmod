@@ -11,6 +11,7 @@ import em1fwmod as m
 ROOT = Path(__file__).resolve().parents[2]
 ORIGINAL = ROOT / "firmware" / "OLY_E_109_4600_0000_0000.BIN"
 FLASHED = ROOT / "out" / "fw" / "em1_4600_pc" / "E1099999_pc.BIN"
+BODY1 = ROOT / "download" / "em1_v46" / "E1099999.bin"  # xdel patched file, runs on body 1
 
 
 def tiny_image(payload):
@@ -98,6 +99,14 @@ class RealFirmware(unittest.TestCase):
         self.assertTrue(changed and all(0x102dec0 <= i < 0x102df30 for i in changed))  # only the table rows d0b3-d0b5
         self.assertNotIn(0x1d215d, changed)
         self.assertNotIn(0x378839, changed)
+
+    def test_xdel_patches_give_the_body1_file(self):
+        spec = m.load_patches()
+        ids = ["focus-stacking", "video-unlimited"]
+        out = m.apply(ORIGINAL.read_bytes(), spec, ids)
+        self.assertEqual(m.sha256(out), spec["golden"]["+".join(ids)])
+        if BODY1.exists():
+            self.assertEqual(out, BODY1.read_bytes())
 
     @unittest.skipUnless(FLASHED.exists(), "flashed build not present")
     def test_all_four_patches_give_the_flashed_build(self):

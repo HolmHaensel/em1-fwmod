@@ -344,6 +344,7 @@
   "golden": {
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s": "0a46b6cb13f34ed500d939371cee79216199f48e014306afdf58acd05d90bc4a",
     "focus-stacking": "c9c04c6d5ad01234995905b9be0d2d8bbeaa3341966e41dd99e73ac174ee7841",
+    "focus-stacking+video-unlimited": "f054725d1d01a58f4cdc978fc99bd39c4b3dfc83219c9d8e6ea168af332bd337",
     "usb-color-creator+usb-partial-color": "ff3e859242031ff36fc8f6eb7e4c9695c302e175284c9f81f190118844ca5cc8",
     "focus-stacking+usb-color-creator+usb-partial-color": "9a4a1b85e2264bec27ce4afb7d323bd6cd2aca369300a0b368e8af92a2431cfe",
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color": "56071d3da47999b9a623924ca2d530af9135cfaa83d540458f2af83db46c592f",

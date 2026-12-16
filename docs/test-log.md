@@ -1,0 +1,116 @@
+# Test log
+
+What was tried on a camera, per patch. All own tests ran on two Olympus OM-D E-M1 Mark I bodies with firmware 4.6:
+**body 1** (runs `focus-stacking` + `video-unlimited`) and **body 2** (test body; every own patch was flashed there).
+The author flashed every build; this tool never flashes. Build names and hashes: `builds.md`.
+
+Evidence labels:
+- **Confirmed**: seen on body 1 or body 2 (clips measured with ffprobe/ffmpeg; USB values read with gphoto2).
+- **Secondary**: reported by someone else on another body, with source and date.
+- **Assumption**: inferred, not measured.
+
+Not tested anywhere so far: other bodies, other firmware versions, playback of the clips on the camera.
+
+## focus-stacking
+
+| Date | Body | Build | What | Result | Label |
+|---|---|---|---|---|---|
+| before 2026-11-28 (not recorded) | 1 | body 1 file | Focus Stacking in the menu | present and works | Confirmed |
+| 2026-11-29 | 2 | body2-pc | Mode A, f/22, M.Zuiko 14-42 EZ, step 5, over USB | 8 frames + merged JPG, 17.8 s | Confirmed |
+| 2026-12-16 | 2 | each body-2 build | still in the menu after each flash | present | Confirmed |
+
+Not checked: sharpness of the merged picture; which lenses the stock firmware lists.
+
+## video-unlimited
+
+| Date | Body | Build | What | Result | Label |
+|---|---|---|---|---|---|
+| not recorded | 1 and 2 | body 1 file, body2-pc | 29:59 limit gone | stated in `patches.json` since 2026-11-29; clip lengths not recorded | Confirmed (author; clip not recorded) |
+| 2026-12-16 | 2 | f75n36 | FHD Fine 30p, left untouched ≥ 15 min | one file, 14:28 min, 4,205,465,180 B; the camera stopped by itself just under 4 GiB, no second file | Confirmed |
+| 2026-12-13 (reported) | Ash's bodies | same 12 bytes | 1080 24p, external power | stopped at about 21 min with one 4 GB file, no next file | Secondary (Ash, research notes 2026-12-13) |
+
+So the patch removes the 29:59 timer only; the 4 GiB file stop stays. A recording longer than 30 min (low bitrate)
+was not tried.
+
+## usb-color-creator, usb-partial-color
+
+| Date | Body | Build | What | Result | Label |
+|---|---|---|---|---|---|
+| 2026-11-28 | 2 | body2-cc, then body2-pc | E-M1 Capture over USB, Picture Mode Color Creator, mode P | hue and saturation read and set; WB reads AUTO | Confirmed |
+| 2026-11-28 | 2 | body2-pc | Partial Color | colour Blue set, read back, visible in live view | Confirmed |
+| 2026-11-29 | 1 | body 1 file | read-only USB | stock rows (no colour rows), as expected | Confirmed |
+
+The set handler has no range check (found in an emulator run, 2026-11-24): a client must clamp hue 0–29 and
+saturation −4…+3. Label: Confirmed (emulator), not tried on the camera with values out of range.
+
+## sleep-15s
+
+| Date | Body | Build | What | Result | Label |
+|---|---|---|---|---|---|
+| 2026-12-07 | 2 | body2-base | Sleep menu | shows "15sec" | Confirmed |
+| 2026-12-16 | 2 | apo1m test build | timing by hand | sleep after about 15 s (lens retracts) | Confirmed |
+
+## backlight-5s
+
+| Date | Body | Build | What | Result | Label |
+|---|---|---|---|---|---|
+| 2026-12-16 | 2 | body2-base + backlight-5s | menu and timing | menu "5sec"; screen dims after about 5 s; Focus Stacking, Sleep 15 s and USB colour rows still there | Confirmed |
+
+The updater read the file from an exFAT card (238 GB).
+
+## button-unlock-arrows
+
+| Date | Body | Build | What | Result | Label |
+|---|---|---|---|---|---|
+| 2026-12-16 | 2 | body2-base + button-unlock-arrows | → and ▼ set to Off before the flash, then assigned | both take any of the 29 functions; other patches still there | Confirmed |
+
+## bitrate-1080p-f75-n36
+
+The cap was raised step by step on body 2 (builds on the body-2 base). Video bitrate measured from the clips.
+
+| Date | Build | Clip | Average | Peak (per second) | H.264 level | Label |
+|---|---|---|---|---|---|---|
+| 2026-12-16 | Fine 36 | FHD F 25p, 2:06 min | 34.4 Mbps | – | – | Confirmed |
+| 2026-12-16 | Fine 48 | FHD F 25p, 2:08 min | 37.6 Mbps | 49.3 Mbps | 4.1 | Confirmed |
+| 2026-12-16 | Fine 56 | FHD F 25p, 2:03 min | 41.1 Mbps | 59.2 Mbps | 5.0 | Confirmed |
+| 2026-12-16 | Fine 75 | FHD F 25p, 2:33 min | 44.3 Mbps | 65.4 Mbps | 5.0 | Confirmed |
+| 2026-12-16 | Fine 75 | 10:04 min, real use | 30.4 Mbps | 71.9 Mbps | 5.0 | Confirmed |
+| 2026-12-16 | F 56 / N 36 | FHD N 30p, 1:07 min | 36.1 Mbps | 43.0 Mbps | 4.1 | Confirmed |
+| 2026-12-16 | F 56 / N 36 | FHD F 30p, 1:09 min | 55.4 Mbps | 59.4 Mbps | 5.0 | Confirmed |
+| 2026-12-16 | F 75 / N 36 | FHD F 30p, 14:28 min (4 GiB test above) | 37.2 Mbps | 47.6 Mbps | – | Confirmed |
+| 2026-12-16 | combo1 | FHD F 30p, 4 s | 38.6 Mbps | – | 5.0 | Confirmed |
+| 2026-12-16 | combo1 | FHD N 30p, 4.5 s | 33.2 Mbps | – | 4.1 | Confirmed |
+| 2026-12-16 | combo1 | FHD F 24p, 21 s | 30.7 Mbps | – | 5.0 | Confirmed |
+| 2026-12-16 | combo1 | FHD N 24p, 16 s | 30.6 Mbps | – | 4.1 | Confirmed |
+
+All clips: every frame present, full decode without errors. With an art filter the cap applies too (Fine 56:
+47.3 Mbps average over 22 s). The camera picks H.264 level 5.0 by itself above 50 Mbps. The encoder stays well
+below 75 Mbps (sustained about 58 Mbps); a fixed encoder constant 63000 may be the reason (Assumption, from a static
+read of the firmware). Not tested: 25p Normal, HD sizes, 60p, a slow card.
+
+## usb-d0de-vbat
+
+| Date | Body | Build | What | Result | Label |
+|---|---|---|---|---|---|
+| 2026-12-16 | 2 | first stub (rejected, see `decisions.md`) | `d0de` read six times with full, near-empty, body and grip batteries | value did not follow the battery; the stub ran but read the battery thermistors | Confirmed |
+| 2026-12-16 | 2 | body2-base + usb-d0de-vbat | `d0de` with full, near-empty, body and grip batteries; multimeter at rest | value follows the battery; body and grip read the same scale | Confirmed |
+| 2026-12-16 | 2 | same | calibration, 3 points + 1 check | V ≈ value × 0.002445 (zero offset); check: 7.96 V measured, 7.96 V from the formula | Confirmed (readings under light load, multimeter at rest) |
+| 2026-12-16 | 2 | combo1 | `d0de` | 3227, 3225 ≈ 7.89 V, display 100 % | Confirmed |
+
+Flashed with USB unplugged. Open: low-battery cutoff value, whether the value updates live while connected.
+
+## combo1 (all nine patches)
+
+| Date | Body | What | Result | Label |
+|---|---|---|---|---|
+| 2026-12-16 | 2 | flash, boot, menus, clips and `d0de` above | works ("ok klappt", author) | Confirmed |
+
+## Builds that were tried and not kept
+
+| Date | Body | Build | Result | Label |
+|---|---|---|---|---|
+| 2026-12-16 | 2 | Auto Power Off list 1/30/60/240 min (decoded `0x5c9bb0`, labels `0xe16370`, `0xe17814`) | menu shows "1 min"; no power-off seen (after 4 min a half-press still woke the camera) | Confirmed |
+| 2026-12-16 | 2 | Fine 36, 48, 56, 75 and F 56 / N 36 | steps toward the kept cap, results in the bitrate table | Confirmed |
+| 2026-12-16 | 2 | first `d0de` stub (25 bytes at decoded `0x26ff0`) | read the wrong values, see above | Confirmed |
+
+The bytes of these builds are not in `patches.json` (`decisions.md`).

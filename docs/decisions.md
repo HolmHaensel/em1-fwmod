@@ -1,0 +1,80 @@
+# Decisions
+
+Why something is in this repository or not. Newest first. Each entry: context, decision, reason.
+Labels as in `test-log.md` (Confirmed / Secondary / Assumption).
+
+## 2026-12-16: No build scripts in the repository
+
+- **Context:** every test build was made by a small local script.
+- **Decision:** the scripts stay local. `patches.json` plus the golden hashes are the record; `builds.md` lists the
+  patch set and hash of every flashed build.
+- **Reason:** each kept build can be rebuilt with `em1fwmod.py apply` and is checked by a test against its hash.
+  The scripts only repeat the same bytes, contain local paths, and one of them contains third-party code.
+
+## 2026-12-16: Bitrate cap Fine 75 / Normal 36 Mbps
+
+- **Context:** stock 1080p caps are Fine 24 and Normal 16 Mbps. The cap was raised in steps: Fine 36, 48, 56, 75,
+  then Normal 36 (`test-log.md`).
+- **Decision:** keep Fine 75 and Normal 36 (`bitrate-1080p-f75-n36`).
+- **Reason:** no step showed an error, a dropped frame or a stop. The camera switches to H.264 level 5.0 by itself.
+  The encoder stays far below 75 (sustained about 58 Mbps), so 75 works as "no cap" rather than a target, and 75 is a
+  value the same table already uses for All-I. Normal 36 was the author's choice for yoga recordings.
+- **Risk:** above about 63 Mbps an encoder constant may matter (Assumption); a slow card was not tested.
+
+## 2026-12-16: `usb-d0de-vbat`, the first code patch
+
+- **Context:** over USB the camera reports the battery only as 100 or 50 %. A finer reading needs the raw value,
+  which no USB property gives.
+- **Decision:** add 35 bytes of code in an unused `0xFF` area and point the getter of USB property `d0de` to it. The
+  code returns the sum of four samples of the battery-voltage A/D channel.
+- **Reason:** the smallest change that gives the raw value; it touches no table the camera uses elsewhere.
+- **History:** the first stub read two bytes that turned out to be the battery thermistors (value did not follow the
+  battery). A static read of the firmware found the real voltage channel; the second stub works (Confirmed).
+- **Note:** a third-party patch uses the same code area (decoded `0x26ff0`), so the two cannot be combined.
+
+## 2026-12-16: Auto Power Off 1 min not kept
+
+- **Context:** a list patch like `sleep-15s` offered 1 min for Auto Power Off.
+- **Decision:** not added.
+- **Reason:** the menu showed "1 min", but the camera did not power off (Confirmed). A static read suggests Auto
+  Power Off is armed only at sleep entry and the power-off path was not found (Assumption).
+
+## 2026-12-16: The 4 GiB file stop is not patched
+
+- **Context:** `video-unlimited` removes the 29:59 timer, but a clip stops just under 4 GiB with no next file
+  (Confirmed on body 2, Secondary from Ash).
+- **Decision:** no patch.
+- **Reason:** the MOV writer uses 32-bit offsets, so files over 4 GiB are not possible. A split-to-next-file path
+  exists in the firmware but is never used; enabling it would be research with a risk of broken files (Assumption,
+  static read only).
+
+## 2026-12-14: Repository private; xdel patches stay
+
+- **Decision (author):** the repository is private for now. `focus-stacking` and `video-unlimited` stay in
+  `patches.json`, credited to the xdel collection and excluded from the licence.
+- **Reason:** both are part of the builds that run on body 1 and body 2; the own patches do not need them
+  (checked by tests).
+
+## 2026-12-07: List patches need a stock value before flashing
+
+- **Context:** `sleep-15s`, later `backlight-5s` and `button-unlock-arrows`, replace a value in a settings list.
+- **Decision:** the README asks to set the setting to a value that exists in both lists before flashing either way.
+- **Reason:** a stored value that is missing from the new list could leave the menu in an unknown state (Assumption;
+  never tried on purpose).
+
+## 2026-12-01: Licence
+
+- **Decision:** Apache-2.0 for the script, tests, docs and own patches. Third-party bytes and all firmware are excluded
+  (`NOTICE`).
+
+## 2026-11-29: A third-party aperture-ring patch was checked and not added
+
+- **Context:** a published third-party tool contains a patch for an aperture ring on adapted lenses.
+- **Decision:** not added; built once offline for a check, never flashed.
+- **Reason:** it is third-party code (about 3 KB) with unclear terms, and it was never tested on our bodies.
+
+## 2026-11-29: Patch file, not patched firmware
+
+- **Decision:** the repository holds offsets, old and new bytes, and a script. The user supplies the original
+  firmware; the script checks its hash and every byte before it writes a new file.
+- **Reason:** no manufacturer firmware is distributed, and a wrong input file cannot be patched by accident.

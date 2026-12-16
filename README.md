@@ -34,6 +34,9 @@ if the original firmware is in `../firmware/`).
 
 ## Patches
 
+Test results per patch: [`docs/test-log.md`](docs/test-log.md). Builds and hashes: [`docs/builds.md`](docs/builds.md).
+Why something is in or out: [`docs/decisions.md`](docs/decisions.md). Changes: [`CHANGELOG.md`](CHANGELOG.md).
+
 | Id | Effect | Origin | Status |
 |---|---|---|---|
 | `usb-color-creator` | Color Creator hue (0-29) and saturation (-4..+3) over USB (PTP `d0b4`, `d0b5`) | this project | camera-tested (one body, 4.6) |

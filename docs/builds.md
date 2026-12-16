@@ -1,0 +1,27 @@
+# Builds
+
+Every build that ran on body 1 or body 2, as a patch set. Rebuild one with
+`python3 em1fwmod.py apply OLY_E_109_4600_0000_0000.BIN --patch <id> --patch <id> …` and compare the SHA-256.
+Hashes marked **golden** are checked by `tests/test_em1fwmod.py`; the others were checked by hand on 2026-12-16.
+Test results: `test-log.md`.
+
+| Name | Body | First flashed | Patches | SHA-256 | Check |
+|---|---|---|---|---|---|
+| body1 | 1 | before 2026-11-28 | `focus-stacking`, `video-unlimited` | `f054725d1d01a58f4cdc978fc99bd39c4b3dfc83219c9d8e6ea168af332bd337` | golden (= the xdel file) |
+| body2-cc | 2 | 2026-11-28 | body1 + `usb-color-creator` | `b9299bab34fb765e985cd1df5aa0e40aa70cc6d72ff2b8ebfcb3b8027ba69fad` | by hand |
+| body2-pc | 2 | 2026-11-28 | body2-cc + `usb-partial-color` | `56071d3da47999b9a623924ca2d530af9135cfaa83d540458f2af83db46c592f` | golden |
+| body2-base | 2 | 2026-12-07 | body2-pc + `sleep-15s` | `0a46b6cb13f34ed500d939371cee79216199f48e014306afdf58acd05d90bc4a` | golden |
+| + backlight | 2 | 2026-12-16 | body2-base + `backlight-5s` | `ff01f77b2659af904584e5bca969c0a38e0a417dffaac4bdbebd8ce0c51c2e64` | golden |
+| + buttons | 2 | 2026-12-16 | body2-base + `button-unlock-arrows` | `b6be91393960fde7a10f42fc3e533bde5a330a723ba99144b89590ea5cb5bd86` | golden |
+| + vbat | 2 | 2026-12-16 | body2-base + `usb-d0de-vbat` | `46507fbe865464d176fa44c1a2a6b9e3f3f8dcacac7126891fbf026a07b54ca6` | golden |
+| + bitrate | 2 | 2026-12-16 | body2-base + `bitrate-1080p-f75-n36` | `751039b931c98a4f0329a51075451f3ced35515728e1381d07130728805f1071` | golden |
+| combo1 | 2 | 2026-12-16 | all nine patches | `28448adc7ebb0734801dbd7834b318da7ed81d6672c6068ffd4a751451dca741` | golden |
+
+Body 2 runs combo1 since 2026-12-16. The way back for body 2 is body2-base (set Sleep, LCD Backlight, → and ▼ to a
+value from the stock list first, see `README.md`).
+
+## Not reproducible from this repository
+
+Test builds whose bytes are not in `patches.json` (`decisions.md`, "No build scripts"): Fine 36 (`78abcbfb…`),
+48 (`07f9a0fd…`), 56 (`59db19f5…`), 75 (`86d3d575…`), F 56 / N 36 (`2a02072c…`), Auto Power Off 1 min
+(`9c0a450d…`), first `d0de` stub (`3d7d3148…`). All were flashed on body 2 on 2026-12-16 and replaced the same day.
