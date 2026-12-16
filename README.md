@@ -24,13 +24,13 @@ original file **you** downloaded yourself.
 
 ```sh
 python3 em1fwmod.py list
-python3 em1fwmod.py apply OLY_E_109_4600_0000_0000.BIN --patch focus-stacking --patch video-unlimited \
-  --patch usb-color-creator --patch usb-partial-color
-python3 em1fwmod.py check E1099999.BIN
+python3 em1fwmod.py apply OLY_E_109_4600_0000_0000.BIN --patch usb-color-creator --patch usb-partial-color \
+  --patch sleep-15s
+python3 em1fwmod.py check E1099999.BIN   # checks every block, names known builds
 ```
 
-Python 3.8+, standard library only. Offline test: `python3 tests/test_em1fwmod.py` (the real-file tests run only
-if the original firmware is in `../firmware/`).
+Python 3.8+, standard library only. Offline test: `python3 -m unittest discover -s tests` (the real-file tests run
+only if the original firmware is in `../firmware/`; CI runs the rest).
 
 ## Patches
 
@@ -78,13 +78,12 @@ next file. His results come from his bodies, not from the bodies the patches her
 
 ## Putting the file on the camera
 
-Not written yet. The author has to describe the way he flashed it himself, step by step, including how to go back
-to the original firmware. Do not publish without that section.
+Step by step, including the way back to the original firmware: [`INSTALL.md`](INSTALL.md).
 
-## Open before publishing
+## Before this repository goes public
 
-1. **xdel:** permission or terms for the two third-party patches, and the original author if it can be found. Until then
-   the two patches can be taken out (the USB patches work without them, only Focus Stacking with unlisted lenses and unlimited video need them).
+1. ~~xdel~~: kept and credited, excluded from the licence (decided 2026-12-14).
 2. ~~Licence for the code~~: Apache-2.0 (2026-12-01).
-3. Flashing and restore instructions (`INSTALL.md`, to be completed by the author).
-4. Legal check of the firmware licence before the repository is made public.
+3. `INSTALL.md`: the author's own steps for starting the update on the camera and for one restore of the original.
+4. The four newest patches tested on a second body.
+5. The author's own check of the manufacturer's firmware licence for the author's country.

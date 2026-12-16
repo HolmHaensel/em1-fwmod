@@ -6,6 +6,16 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
 ## Unreleased
 
 ### Added
+- `check` walks every block of the file and names the build when its hash is a known one.
+- Command-line tests and a CI workflow (offline tests, Python 3.8 and 3.12).
+- `INSTALL.md`: card, folder, copy step on a Mac, way back, what to check, what to do on a freeze.
+
+### Fixed
+- `apply --help` showed a literal `%s` for the default output name.
+- A patch id given twice gave a confusing byte error; it is now refused with a clear message.
+- A failed write no longer leaves a `.part` file behind.
+
+### Added (earlier)
 - Golden hash and test for `focus-stacking` + `video-unlimited`, the file body 1 runs (`f054725d…`).
 - `CHANGELOG.md`, `docs/test-log.md`, `docs/decisions.md`, `docs/builds.md`.
 

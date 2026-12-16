@@ -78,6 +78,78 @@ class TinyContainer(unittest.TestCase):
             m.write_new(p, b"b", force=True)
             self.assertEqual(p.read_bytes(), b"b")
 
+    def test_a_patch_given_twice_is_refused(self):
+        with self.assertRaises(m.PatchError) as e:
+            m.apply(self.image, self.spec, ["p", "p"])
+        self.assertIn("more than once", str(e.exception))
+
+    def test_no_part_file_is_left_when_writing_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            real = m.os.replace
+            m.os.replace = lambda a, b: (_ for _ in ()).throw(OSError("disk full"))
+            try:
+                with self.assertRaises(OSError):
+                    m.write_new(Path(d) / "x.BIN", b"a")
+            finally:
+                m.os.replace = real
+            self.assertEqual(list(Path(d).iterdir()), [])
+
+    def test_check_walks_every_block(self):
+        two = self.image + tiny_image(bytes(64))
+        count, model, known = m.check_all(two, self.spec)
+        self.assertEqual((count, model, known), (2, "1090", "not a known build"))
+        self.assertEqual(m.check_all(self.image, self.spec)[2], "the original tiny.BIN")
+        bad = bytearray(two)
+        bad[-1] ^= 1  # break the checksum of the second block only
+        with self.assertRaises(m.PatchError):
+            m.check_all(bytes(bad), self.spec)
+
+
+class CommandLine(unittest.TestCase):
+    """main() with the real patches.json and small files; no firmware needed."""
+
+    def run_main(self, *argv):
+        from contextlib import redirect_stderr, redirect_stdout
+        import io
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = m.main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_list_names_every_patch(self):
+        code, out, _ = self.run_main("list")
+        self.assertEqual(code, 0)
+        for p in m.load_patches()["patches"]:
+            self.assertIn(p["id"], out)
+
+    def test_check_reports_blocks(self):
+        payload = bytes(128)
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "t.BIN"
+            f.write_bytes(tiny_image(payload))
+            code, out, _ = self.run_main("check", str(f))
+        self.assertEqual(code, 0)
+        self.assertIn("1 block(s)", out)
+        self.assertIn("not a known build", out)
+
+    def test_apply_refuses_a_file_that_is_not_the_original(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "t.BIN"
+            f.write_bytes(tiny_image(bytes(128)))
+            code, _, err = self.run_main("apply", str(f), "--patch", "sleep-15s", "--out", str(Path(d) / "o.BIN"))
+            self.assertEqual(code, 1)
+            self.assertIn("not the expected original", err)
+            self.assertFalse((Path(d) / "o.BIN").exists())
+
+    def test_apply_refuses_to_write_over_its_input(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "t.BIN"
+            f.write_bytes(b"x")
+            code, _, err = self.run_main("apply", str(f), "--patch", "sleep-15s", "--out", str(f))
+            self.assertEqual(code, 1)
+            self.assertIn("must not be the input", err)
+            self.assertEqual(f.read_bytes(), b"x")
+
 
 @unittest.skipUnless(ORIGINAL.exists(), "original firmware not present")
 class RealFirmware(unittest.TestCase):
