@@ -1,4 +1,4 @@
-# Installing the patched firmware (DRAFT: sections marked [HOLM] still need the author's own steps)
+# Installing the patched firmware
 
 Read the warnings in `README.md` first. You flash at your own risk. This tool only writes a file; putting it on
 the camera is a separate step that you do yourself.
@@ -6,9 +6,9 @@ the camera is a separate step that you do yourself.
 ## 0. Before you start
 
 - Camera: Olympus OM-D E-M1 (Mark I) with **firmware 4.6**. Check in the camera menu. Any other body or firmware: stop here.
-- Fully charged battery. [HOLM: minimum charge you used / recommend]
-- A memory card formatted in the camera. The author used an exFAT SDXC card; a FAT32 SDHC card is the camera's
-  usual format as well. [HOLM: confirm that FAT32 SDHC also works]
+- A fully charged battery.
+- A memory card formatted in the camera. The author used an SDXC card, which the camera formats as exFAT; other
+  cards were not tried.
 - Keep a copy of the **original** firmware file. You need it for step 4.
 
 ## 1. Get the original firmware
@@ -41,7 +41,7 @@ above is the file the author's second body runs.
 Leave out `focus-stacking` and `video-unlimited` if you only want the USB features (they are third-party patches, see
 `README.md` Credits). The tool refuses to run if the input is not the exact original and never changes the input file.
 It writes `E1099999.BIN` in the current folder. Keep that name: it is the name the camera's card update looks for
-(`E109` is the model code of the E-M1 Mark I). [HOLM: confirm]
+(`E109` is the model code of the E-M1 Mark I).
 
 ## 3. Put it on the camera
 
@@ -56,15 +56,17 @@ It writes `E1099999.BIN` in the current folder. Keep that name: it is the name t
    ```
 
 3. Unplug the USB cable. Put the card and a full battery in the camera.
-4. [HOLM: how you start the update on the camera (buttons or menu), what the screen shows, how long it takes, how
-   you know it is finished]
-5. Do not open the battery or card door and do not turn the camera off while the update runs.
+4. Hold the **OK** button and turn the camera on. The update runs from the card.
+5. When the indicator lamp blinks, the update is finished. Turn the camera off and on again.
+6. Do not open the battery or card door and do not turn the camera off while the update runs.
 
 ## 4. Go back to the original firmware
 
 Copy the untouched original `OLY_E_109_4600_0000_0000.BIN`, rename the copy to `E1099999.BIN` and flash it the same
 way as in step 3. Keep the previous patched file as well, so you can go back one step instead of all the way.
-[HOLM: did you flash the untouched original once? how long did it take?]
+
+**Not tested yet:** the author has flashed many patched files one after another, back and forth, but has not yet
+flashed the untouched original back onto a camera.
 
 ## 5. Check that it worked
 
@@ -80,5 +82,4 @@ way as in step 3. Keep the previous patched file as well, so you can go back one
 
 - `usb-d0de-vbat` is a small code patch. If the camera freezes when you plug in USB: take the battery out, then flash
   the previous file or the original (step 4) with USB unplugged.
-- [HOLM: anything else you saw fail, and what the camera does when an update is interrupted]
 - Open an issue with your camera's firmware version, the patch ids and the SHA-256 that `check` printed.
