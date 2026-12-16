@@ -41,7 +41,7 @@
       "id": "usb-color-creator",
       "title": "USB: Color Creator hue (0-29) and saturation (-4..+3) as PTP properties d0b4/d0b5 (replaces the unused rows PixelSet3/4)",
       "block": 0,
-      "status": "camera-tested (body 2)",
+      "status": "camera-tested (body 1 and body 2)",
       "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-11-28). Independent of the third-party patches: touches only rows of the USB property table.",
       "edits": [
         {
@@ -116,7 +116,7 @@
       "id": "usb-partial-color",
       "title": "USB: Partial Color hue (0-17) as PTP property d0b3 (replaces the unused row PixelSet2)",
       "block": 0,
-      "status": "camera-tested (body 2)",
+      "status": "camera-tested (body 1 and body 2)",
       "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-11-28). Independent of the third-party patches: touches only rows of the USB property table.",
       "edits": [
         {
@@ -143,7 +143,7 @@
       "id": "sleep-15s",
       "title": "Sleep: the 1 min entry becomes 15 sec (set Sleep to 3 min before flashing or restoring)",
       "block": 0,
-      "status": "camera-tested (body 2)",
+      "status": "camera-tested (body 1 and body 2)",
       "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-07). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
       "edits": [
         {
@@ -182,7 +182,7 @@
       "id": "backlight-5s",
       "title": "LCD Backlight: the 8 sec entry becomes 5 sec (set LCD Backlight to 30 sec, 1 min or Hold before flashing or restoring)",
       "block": 0,
-      "status": "camera-tested (body 2)",
+      "status": "camera-tested (body 1 and body 2)",
       "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
       "edits": [
         {
@@ -209,7 +209,7 @@
       "id": "button-unlock-arrows",
       "title": "Buttons: the right and down arrow buttons can take any of the 29 button functions (set both to ISO, WB, AF Area or Off before flashing or restoring)",
       "block": 0,
-      "status": "camera-tested (body 2)",
+      "status": "camera-tested (body 1 and body 2)",
       "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
       "edits": [
         {
@@ -323,7 +323,7 @@
       "id": "usb-d0de-vbat",
       "title": "USB: PTP property d0de returns the battery voltage (sum of 4 samples; volts ~ value x 0.002445)",
       "block": 0,
-      "status": "camera-tested (body 2)",
+      "status": "camera-tested (body 1 and body 2)",
       "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). Adds 35 bytes of code in an unused 0xFF area of the main block and points the d0de getter to it (first code patch, not a table change). Calibrated with a multimeter at 4 points.",
       "edits": [
         {
