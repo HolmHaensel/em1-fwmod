@@ -154,6 +154,8 @@ def write_new(path, data, force=False):
 
 def check_all(data, spec):
     """Check every block of a container. Returns (block count, model bytes, what the file is)."""
+    if not data:
+        raise PatchError("the file is empty")
     offset, count, model = 0, 0, None
     while offset < len(data):
         header, _, _, offset = read_block(data, offset)

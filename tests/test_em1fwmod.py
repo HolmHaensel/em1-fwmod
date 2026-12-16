@@ -99,6 +99,8 @@ class TinyContainer(unittest.TestCase):
         count, model, known = m.check_all(two, self.spec)
         self.assertEqual((count, model, known), (2, "1090", "not a known build"))
         self.assertEqual(m.check_all(self.image, self.spec)[2], "the original tiny.BIN")
+        with self.assertRaises(m.PatchError):
+            m.check_all(b"", self.spec)
         bad = bytearray(two)
         bad[-1] ^= 1  # break the checksum of the second block only
         with self.assertRaises(m.PatchError):
