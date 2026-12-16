@@ -242,7 +242,7 @@
       "id": "bitrate-1080p-f75-n36",
       "title": "Movie: 1080p Fine 24 -> 75 Mbps cap, Normal 16 -> 36 Mbps (30p/25p/24p); measured about 37-58 Mbps sustained in Fine, single seconds up to about 72; files still stop at 4 GB",
       "block": 0,
-      "status": "camera-tested (body 2, 30p; 25p and 24p use the same table rows, tested only with a Fine-only build)",
+      "status": "camera-tested (body 2: 30p Fine and Normal, 25p Fine; 24p not recorded)",
       "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). Changes only the bitrate tables; the camera picks H.264 level 5.0 by itself above 50 Mbps. Use a fast card.",
       "edits": [
         {
