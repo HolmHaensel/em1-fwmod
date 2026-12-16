@@ -41,12 +41,22 @@ if the original firmware is in `../firmware/`).
 | `focus-stacking` | Focus Stacking with any lens: removes the lens list check (stock: listed lenses only; results with other lenses not verified) | **xdel** (see Credits) | camera-tested (two bodies, 4.6) |
 | `video-unlimited` | video without the 29:59 limit (the 4 GB FAT32 file size limit still applies) | **xdel** (see Credits) | camera-tested (two bodies, 4.6) |
 | `sleep-15s` | Sleep offers 15 sec instead of 1 min (menu label included) | this project | camera-tested (one body, 4.6) |
+| `backlight-5s` | LCD Backlight offers 5 sec instead of 8 sec (menu label included) | this project | camera-tested (one body, 4.6) |
+| `button-unlock-arrows` | the → and ▼ buttons can take any of the 29 button functions | this project | camera-tested (one body, 4.6) |
+| `bitrate-1080p-f75-n36` | 1080p movie bitrate cap Fine 24 → 75 Mbps, Normal 16 → 36 Mbps (measured: Fine about 37–58 Mbps sustained) | this project | camera-tested (one body, 4.6, 30p) |
+| `usb-d0de-vbat` | battery voltage over USB (PTP `d0de`, volts ≈ value × 0.002445); adds 35 bytes of code | this project | camera-tested (one body, 4.6) |
 
 The two USB patches rewrite unused rows of the USB property table and are independent of the two xdel patches.
-All five together build exactly the file that runs on the author's second body (checked by a test).
+The first five together build the file the author's second body ran until 2026-12-16; all nine together build
+the file it runs now (both checked by a test). The four newest patches were flashed one at a time before they were
+combined, and none of them needs the xdel bytes.
 
 With `sleep-15s`, set Sleep to 3 min in the camera before flashing it and before going back, so that no stored
 value is missing from the new list.
+
+The same applies to `backlight-5s` (set LCD Backlight to 30 sec, 1 min or Hold) and `button-unlock-arrows`
+(set → and ▼ to ISO, WB, AF Area or Off). `bitrate-1080p-f75-n36`: use a fast card; files still stop at 4 GB.
+`usb-d0de-vbat` is a small code patch, not a table change: flash it with USB unplugged.
 
 ## Credits
 

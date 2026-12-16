@@ -113,6 +113,28 @@ class RealFirmware(unittest.TestCase):
         out = m.apply(ORIGINAL.read_bytes(), spec, ids)
         self.assertEqual(m.sha256(out), spec["golden"]["+".join(ids)])
 
+    def test_body2_patches_give_the_camera_tested_combined_file(self):
+        spec = m.load_patches()
+        base = ["focus-stacking", "video-unlimited", "usb-color-creator", "usb-partial-color", "sleep-15s"]
+        extra = ["backlight-5s", "button-unlock-arrows", "bitrate-1080p-f75-n36", "usb-d0de-vbat"]
+        data = ORIGINAL.read_bytes()
+        for pid in extra:  # each one alone on top of the body-2 base, as flashed one by one
+            out = m.apply(data, spec, base + [pid])
+            self.assertEqual(m.sha256(out), spec["golden"]["+".join(base + [pid])], pid)
+        out = m.apply(data, spec, base + extra)
+        self.assertEqual(m.sha256(out), spec["golden"]["+".join(base + extra)])
+
+    def test_own_body2_patches_do_not_depend_on_the_third_party_bytes(self):
+        spec = m.load_patches()
+        ids = ["backlight-5s", "button-unlock-arrows", "bitrate-1080p-f75-n36", "usb-d0de-vbat"]
+        data = ORIGINAL.read_bytes()
+        out = m.apply(data, spec, ids)
+        self.assertEqual(m.sha256(out), spec["golden"]["+".join(ids)])
+        _, a, _, _ = m.read_block(data)
+        _, b, _, _ = m.read_block(out)
+        changed = {i for i in range(len(a)) if a[i] != b[i]}
+        self.assertFalse(changed & set(range(0x1d215d, 0x1d215f)) or changed & set(range(0x378839, 0x378845)))
+
     def test_a_modified_original_is_refused(self):
         spec = m.load_patches()
         data = bytearray(ORIGINAL.read_bytes())

@@ -177,6 +177,168 @@
           "note": "menu list, second copy: {60, '1' min} -> {15, '15' sec}"
         }
       ]
+    },
+    {
+      "id": "backlight-5s",
+      "title": "LCD Backlight: the 8 sec entry becomes 5 sec (set LCD Backlight to 30 sec, 1 min or Hold before flashing or restoring)",
+      "block": 0,
+      "status": "camera-tested (body 2)",
+      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
+      "edits": [
+        {
+          "decoded_offset": "0x5c9c45",
+          "old": "08",
+          "new": "05",
+          "note": "Backlight value list (sid 161): 8 s -> 5 s"
+        },
+        {
+          "decoded_offset": "0xe16334",
+          "old": "080000000100f7008c71906e",
+          "new": "050000000100f7000871906e",
+          "note": "Backlight menu label copy 1: {8, '8' sec} -> {5, '5' sec}"
+        },
+        {
+          "decoded_offset": "0xe177d8",
+          "old": "080000000100f7008c71906e",
+          "new": "050000000100f7000871906e",
+          "note": "Backlight menu label copy 2: {8, '8' sec} -> {5, '5' sec}"
+        }
+      ]
+    },
+    {
+      "id": "button-unlock-arrows",
+      "title": "Buttons: the right and down arrow buttons can take any of the 29 button functions (set both to ISO, WB, AF Area or Off before flashing or restoring)",
+      "block": 0,
+      "status": "camera-tested (body 2)",
+      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
+      "edits": [
+        {
+          "decoded_offset": "0x5cb3ec",
+          "old": "80a70b6e",
+          "new": "a0a70b6e",
+          "note": "sid 51 (Down): values ptr -> sid 56 29-func list"
+        },
+        {
+          "decoded_offset": "0x5cb3f4",
+          "old": "1000",
+          "new": "3a00",
+          "note": "sid 51 (Down): list bytes 16 (8) -> 58 (29)"
+        },
+        {
+          "decoded_offset": "0x5cb400",
+          "old": "90a70b6e",
+          "new": "a0a70b6e",
+          "note": "sid 53 (Right): values ptr -> sid 56 29-func list"
+        },
+        {
+          "decoded_offset": "0x5cb408",
+          "old": "1000",
+          "new": "3a00",
+          "note": "sid 53 (Right): list bytes 16 (8) -> 58 (29)"
+        }
+      ]
+    },
+    {
+      "id": "bitrate-1080p-f75-n36",
+      "title": "Movie: 1080p Fine 24 -> 75 Mbps cap, Normal 16 -> 36 Mbps (30p/25p/24p); measured about 37-58 Mbps sustained in Fine, single seconds up to about 72; files still stop at 4 GB",
+      "block": 0,
+      "status": "camera-tested (body 2, 30p; 25p and 24p use the same table rows, tested only with a Fine-only build)",
+      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). Changes only the bitrate tables; the camera picks H.264 level 5.0 by itself above 50 Mbps. Use a fast card.",
+      "edits": [
+        {
+          "decoded_offset": "0x61626c",
+          "old": "00366e01",
+          "new": "c0687804",
+          "note": "Table A 1080p 30p Fine: 24 -> 75 Mbps"
+        },
+        {
+          "decoded_offset": "0x616270",
+          "old": "0024f400",
+          "new": "00512502",
+          "note": "Table A 1080p 30p Normal: 16 -> 36 Mbps"
+        },
+        {
+          "decoded_offset": "0x61627c",
+          "old": "00366e01",
+          "new": "c0687804",
+          "note": "Table A 1080p 25p Fine: 24 -> 75 Mbps"
+        },
+        {
+          "decoded_offset": "0x616280",
+          "old": "0024f400",
+          "new": "00512502",
+          "note": "Table A 1080p 25p Normal: 16 -> 36 Mbps"
+        },
+        {
+          "decoded_offset": "0x61628c",
+          "old": "00366e01",
+          "new": "c0687804",
+          "note": "Table A 1080p 24p Fine: 24 -> 75 Mbps"
+        },
+        {
+          "decoded_offset": "0x616290",
+          "old": "0024f400",
+          "new": "00512502",
+          "note": "Table A 1080p 24p Normal: 16 -> 36 Mbps"
+        },
+        {
+          "decoded_offset": "0x6191e4",
+          "old": "00366e01",
+          "new": "c0687804",
+          "note": "Table B 1080p 30p Fine: 24 -> 75 Mbps"
+        },
+        {
+          "decoded_offset": "0x6191e8",
+          "old": "0024f400",
+          "new": "00512502",
+          "note": "Table B 1080p 30p Normal: 16 -> 36 Mbps"
+        },
+        {
+          "decoded_offset": "0x6191f4",
+          "old": "00366e01",
+          "new": "c0687804",
+          "note": "Table B 1080p 25p Fine: 24 -> 75 Mbps"
+        },
+        {
+          "decoded_offset": "0x6191f8",
+          "old": "0024f400",
+          "new": "00512502",
+          "note": "Table B 1080p 25p Normal: 16 -> 36 Mbps"
+        },
+        {
+          "decoded_offset": "0x619204",
+          "old": "00366e01",
+          "new": "c0687804",
+          "note": "Table B 1080p 24p Fine: 24 -> 75 Mbps"
+        },
+        {
+          "decoded_offset": "0x619208",
+          "old": "0024f400",
+          "new": "00512502",
+          "note": "Table B 1080p 24p Normal: 16 -> 36 Mbps"
+        }
+      ]
+    },
+    {
+      "id": "usb-d0de-vbat",
+      "title": "USB: PTP property d0de returns the battery voltage (sum of 4 samples; volts ~ value x 0.002445)",
+      "block": 0,
+      "status": "camera-tested (body 2)",
+      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). Adds 35 bytes of code in an unused 0xFF area of the main block and points the d0de getter to it (first code patch, not a table change). Calibrated with a multimeter at 4 points.",
+      "edits": [
+        {
+          "decoded_offset": "0x26ff0",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "fcacc65ea9a0fcadc85ea9a0e4fcadca5ea9a0e4fcadcc5ea9a0e4f070800261de0000",
+          "note": "stub @0x6db18010: return sum of battery-voltage samples 1-4 (0xa0a95ec6..cc); V ~ value x 0.002445"
+        },
+        {
+          "decoded_offset": "0x102e39c",
+          "old": "5feaa46e",
+          "new": "1080b16d",
+          "note": "PTP 0xd0de getter -> stub"
+        }
+      ]
     }
   ],
   "golden": {
@@ -184,6 +346,12 @@
     "focus-stacking": "c9c04c6d5ad01234995905b9be0d2d8bbeaa3341966e41dd99e73ac174ee7841",
     "usb-color-creator+usb-partial-color": "ff3e859242031ff36fc8f6eb7e4c9695c302e175284c9f81f190118844ca5cc8",
     "focus-stacking+usb-color-creator+usb-partial-color": "9a4a1b85e2264bec27ce4afb7d323bd6cd2aca369300a0b368e8af92a2431cfe",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color": "56071d3da47999b9a623924ca2d530af9135cfaa83d540458f2af83db46c592f"
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color": "56071d3da47999b9a623924ca2d530af9135cfaa83d540458f2af83db46c592f",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s": "ff01f77b2659af904584e5bca969c0a38e0a417dffaac4bdbebd8ce0c51c2e64",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+button-unlock-arrows": "b6be91393960fde7a10f42fc3e533bde5a330a723ba99144b89590ea5cb5bd86",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+bitrate-1080p-f75-n36": "751039b931c98a4f0329a51075451f3ced35515728e1381d07130728805f1071",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+usb-d0de-vbat": "46507fbe865464d176fa44c1a2a6b9e3f3f8dcacac7126891fbf026a07b54ca6",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat": "28448adc7ebb0734801dbd7834b318da7ed81d6672c6068ffd4a751451dca741",
+    "backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat": "a4a57c94c76b22332296b1be4d8bd87e23b330041a6afd3df5e5333528f16b0e"
   }
 }
