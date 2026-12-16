@@ -84,6 +84,6 @@ Step by step, including the way back to the original firmware: [`INSTALL.md`](IN
 
 1. ~~xdel~~: kept and credited, excluded from the licence (decided 2026-12-14).
 2. ~~Licence for the code~~: Apache-2.0 (2026-12-01).
-3. ~~`INSTALL.md`~~: written (2026-12-16). Still open: flash the untouched original back once and note it there.
+3. ~~`INSTALL.md`~~: written, way back to the original tested (2026-12-16).
 4. The four newest patches tested on a second body.
 5. The author's own check of the manufacturer's firmware licence for the author's country.

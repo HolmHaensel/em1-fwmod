@@ -7,8 +7,8 @@ the camera is a separate step that you do yourself.
 
 - Camera: Olympus OM-D E-M1 (Mark I) with **firmware 4.6**. Check in the camera menu. Any other body or firmware: stop here.
 - A fully charged battery.
-- A memory card formatted in the camera. The author used an SDXC card, which the camera formats as exFAT; other
-  cards were not tried.
+- A memory card formatted in the camera. Both worked for the author: an SDXC card (exFAT) and an 8 GB SD card (FAT32).
+  If the card has no `DCOLYMP` folder yet, create it.
 - Keep a copy of the **original** firmware file. You need it for step 4.
 
 ## 1. Get the original firmware
@@ -57,7 +57,7 @@ It writes `E1099999.BIN` in the current folder. Keep that name: it is the name t
 
 3. Unplug the USB cable. Put the card and a full battery in the camera.
 4. Hold the **OK** button and turn the camera on. The update runs from the card.
-5. When the indicator lamp blinks, the update is finished. Turn the camera off and on again.
+5. When the indicator lamp blinks, the update is finished (about 1:15 min). Turn the camera off and on again.
 6. Do not open the battery or card door and do not turn the camera off while the update runs.
 
 ## 4. Go back to the original firmware
@@ -65,8 +65,9 @@ It writes `E1099999.BIN` in the current folder. Keep that name: it is the name t
 Copy the untouched original `OLY_E_109_4600_0000_0000.BIN`, rename the copy to `E1099999.BIN` and flash it the same
 way as in step 3. Keep the previous patched file as well, so you can go back one step instead of all the way.
 
-**Not tested yet:** the author has flashed many patched files one after another, back and forth, but has not yet
-flashed the untouched original back onto a camera.
+Tested 2026-12-16 on the author's second body: from the nine-patch file back to the untouched original. The update
+took about 1:15 min; afterwards the camera started normally and the menus showed the stock values again (Sleep 1 min,
+LCD Backlight 8 sec).
 
 ## 5. Check that it worked
 
