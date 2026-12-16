@@ -1,4 +1,4 @@
-# E-M1 firmware patch tool (draft, local only)
+# E-M1 firmware patch tool
 
 Byte patches for the **Olympus OM-D E-M1 (Mark I), firmware 4.6**, for use with the E-M1 Capture app.
 This repository contains **no firmware**. It contains offsets, bytes and a script that patches the
@@ -79,11 +79,3 @@ next file. His results come from his bodies, not from the bodies the patches her
 ## Putting the file on the camera
 
 Step by step, including the way back to the original firmware: [`INSTALL.md`](INSTALL.md).
-
-## Before this repository goes public
-
-1. ~~xdel~~: kept and credited, excluded from the licence (decided 2026-12-14).
-2. ~~Licence for the code~~: Apache-2.0 (2026-12-01).
-3. ~~`INSTALL.md`~~: written, way back to the original tested (2026-12-16).
-4. ~~Second body~~: all nine patches run on body 1 too (2026-12-16).
-5. The author's own check of the manufacturer's firmware licence for the author's country.
