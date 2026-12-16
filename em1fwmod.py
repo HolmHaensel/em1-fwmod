@@ -114,6 +114,9 @@ def apply(data, spec, ids):
     """The patched file as bytes. Only block 0 changes; its checksum is repaired."""
     check(data, spec)
     by_id = {p["id"]: p for p in spec["patches"]}
+    dupes = sorted({i for i in ids if ids.count(i) > 1})
+    if dupes:
+        raise PatchError("patch given more than once: %s" % ", ".join(dupes))
     for i in ids:
         if i not in by_id:
             raise PatchError("unknown patch %r (have: %s)" % (i, ", ".join(by_id)))
@@ -139,24 +142,47 @@ def write_new(path, data, force=False):
     if path.exists() and not force:
         raise PatchError("%s exists already (use --force to replace it)" % path)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix=".part")
-    with os.fdopen(fd, "wb") as f:
-        f.write(data)
-    os.replace(tmp, path)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
+def check_all(data, spec):
+    """Check every block of a container. Returns (block count, model bytes, what the file is)."""
+    if not data:
+        raise PatchError("the file is empty")
+    offset, count, model = 0, 0, None
+    while offset < len(data):
+        header, _, _, offset = read_block(data, offset)
+        model = model or header[2:4].hex()
+        count += 1
+    digest = sha256(data)
+    if digest == spec["source_sha256"]:
+        known = "the original %s" % spec["source_file"]
+    else:
+        names = [k for k, v in spec.get("golden", {}).items() if v == digest]
+        known = ("a known build: %s" % names[0].replace("+", " + ")) if names else "not a known build"
+    return count, model, known
 
 
 def main(argv=None):
+    spec = load_patches()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list", help="show the patches")
     a = sub.add_parser("apply", help="write a patched copy of the original firmware")
     a.add_argument("original")
     a.add_argument("--patch", action="append", required=True, help="patch id (repeatable)")
-    a.add_argument("--out", help="output file (default: %%s in the current folder)")
+    a.add_argument("--out", help="output file (default: %s in the current folder)" % spec["default_output_name"])
     a.add_argument("--force", action="store_true", help="replace an existing output file")
     c = sub.add_parser("check", help="check container and checksum of a firmware file")
     c.add_argument("file")
     args = ap.parse_args(argv)
-    spec = load_patches()
     try:
         if args.cmd == "list":
             print("%s, firmware %s, original SHA-256 %s" % (spec["model"], spec["firmware"], spec["source_sha256"]))
@@ -165,8 +191,9 @@ def main(argv=None):
             return 0
         data = Path(getattr(args, "original", None) or args.file).read_bytes()
         if args.cmd == "check":
-            read_block(data)
-            print("container and block 0 checksum OK, SHA-256 %s" % sha256(data))
+            count, model, known = check_all(data, spec)
+            print("container OK: %d block(s), checksums OK, model bytes %s\n  SHA-256 %s\n  %s"
+                  % (count, model, sha256(data), known))
             return 0
         out_path = Path(args.out or spec["default_output_name"])
         if out_path.resolve() == Path(args.original).resolve():

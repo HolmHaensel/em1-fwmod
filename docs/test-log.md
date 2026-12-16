@@ -11,6 +11,19 @@ Evidence labels:
 
 Not tested anywhere so far: other bodies, other firmware versions, playback of the clips on the camera.
 
+## 2026-12-16: all nine patches on body 1
+
+Body 1 flashed by the author from `focus-stacking` + `video-unlimited` (`f054725d…`) to all nine patches (combo1, `28448adc…`).
+Camera boots; first USB connect without a freeze. Menus: Sleep 15 sec, LCD Backlight 5 sec, → and ▼ freely assignable,
+Focus Stacking present (author). USB read-only: `d0de` 3184 / 3182 at battery display 100 % (≈ 7.75 V, a pack not quite full);
+rows `d0b3` (0–17), `d0b4` (0–29), `d0b5` (−4…+3) present. Movies, 1080p 29.97p: FHD Fine 11 s, level 5.0, average
+62.3 Mbps (per second median 60.5, max 72.2); FHD Normal 16.5 s, level 4.1, average 36.2 Mbps (median 36.5, max 38.9);
+both decode fully. Label: Confirmed. Note: the Fine clip runs above the 58 Mbps seen on body 2 and above the
+~63 Mbps encoder constant for short stretches, without errors.
+
+Same day, body 2: flashed back from combo1 to the untouched original (`0fa4b14c…`) from an 8 GB FAT32 card, OK held at
+power-on, about 1:15 min, lamp blinks when done; stock menus again (Sleep 1 min, Backlight 8 sec). Label: Confirmed.
+
 ## focus-stacking
 
 | Date | Body | Build | What | Result | Label |

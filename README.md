@@ -24,13 +24,13 @@ original file **you** downloaded yourself.
 
 ```sh
 python3 em1fwmod.py list
-python3 em1fwmod.py apply OLY_E_109_4600_0000_0000.BIN --patch focus-stacking --patch video-unlimited \
-  --patch usb-color-creator --patch usb-partial-color
-python3 em1fwmod.py check E1099999.BIN
+python3 em1fwmod.py apply OLY_E_109_4600_0000_0000.BIN --patch usb-color-creator --patch usb-partial-color \
+  --patch sleep-15s
+python3 em1fwmod.py check E1099999.BIN   # checks every block, names known builds
 ```
 
-Python 3.8+, standard library only. Offline test: `python3 tests/test_em1fwmod.py` (the real-file tests run only
-if the original firmware is in `../firmware/`).
+Python 3.8+, standard library only. Offline test: `python3 -m unittest discover -s tests` (the real-file tests run
+only if the original firmware is in `../firmware/`; CI runs the rest).
 
 ## Patches
 
@@ -39,15 +39,15 @@ Why something is in or out: [`docs/decisions.md`](docs/decisions.md). Changes: [
 
 | Id | Effect | Origin | Status |
 |---|---|---|---|
-| `usb-color-creator` | Color Creator hue (0-29) and saturation (-4..+3) over USB (PTP `d0b4`, `d0b5`) | this project | camera-tested (one body, 4.6) |
-| `usb-partial-color` | Partial Color hue (0-17) over USB (PTP `d0b3`) | this project | camera-tested (one body, 4.6) |
+| `usb-color-creator` | Color Creator hue (0-29) and saturation (-4..+3) over USB (PTP `d0b4`, `d0b5`) | this project | camera-tested (two bodies, 4.6) |
+| `usb-partial-color` | Partial Color hue (0-17) over USB (PTP `d0b3`) | this project | camera-tested (two bodies, 4.6) |
 | `focus-stacking` | Focus Stacking with any lens: removes the lens list check (stock: listed lenses only; results with other lenses not verified) | **xdel** (see Credits) | camera-tested (two bodies, 4.6) |
 | `video-unlimited` | video without the 29:59 limit (the 4 GB FAT32 file size limit still applies) | **xdel** (see Credits) | runs on two bodies (4.6); no clip over 29:59 recorded yet, so the limit removal is not verified |
-| `sleep-15s` | Sleep offers 15 sec instead of 1 min (menu label included) | this project | camera-tested (one body, 4.6) |
-| `backlight-5s` | LCD Backlight offers 5 sec instead of 8 sec (menu label included) | this project | camera-tested (one body, 4.6) |
-| `button-unlock-arrows` | the → and ▼ buttons can take any of the 29 button functions | this project | camera-tested (one body, 4.6) |
-| `bitrate-1080p-f75-n36` | 1080p movie bitrate cap Fine 24 → 75 Mbps, Normal 16 → 36 Mbps (measured: Fine about 37–58 Mbps sustained) | this project | camera-tested (one body, 4.6: 30p, 24p, 25p Fine) |
-| `usb-d0de-vbat` | battery voltage over USB (PTP `d0de`, volts ≈ value × 0.002445); adds 35 bytes of code | this project | camera-tested (one body, 4.6) |
+| `sleep-15s` | Sleep offers 15 sec instead of 1 min (menu label included) | this project | camera-tested (two bodies, 4.6) |
+| `backlight-5s` | LCD Backlight offers 5 sec instead of 8 sec (menu label included) | this project | camera-tested (two bodies, 4.6) |
+| `button-unlock-arrows` | the → and ▼ buttons can take any of the 29 button functions | this project | camera-tested (two bodies, 4.6) |
+| `bitrate-1080p-f75-n36` | 1080p movie bitrate cap Fine 24 → 75 Mbps, Normal 16 → 36 Mbps (measured: Fine about 37–58 Mbps sustained) | this project | camera-tested (two bodies, 4.6: 30p Fine and Normal on both; 24p, 25p Fine on one) |
+| `usb-d0de-vbat` | battery voltage over USB (PTP `d0de`, volts ≈ value × 0.002445); adds 35 bytes of code | this project | camera-tested (two bodies, 4.6) |
 
 The two USB patches rewrite unused rows of the USB property table and are independent of the two xdel patches.
 The first five together build the file the author's second body ran until 2026-12-16; all nine together build
@@ -78,13 +78,12 @@ next file. His results come from his bodies, not from the bodies the patches her
 
 ## Putting the file on the camera
 
-Not written yet. The author has to describe the way he flashed it himself, step by step, including how to go back
-to the original firmware. Do not publish without that section.
+Step by step, including the way back to the original firmware: [`INSTALL.md`](INSTALL.md).
 
-## Open before publishing
+## Before this repository goes public
 
-1. **xdel:** permission or terms for the two third-party patches, and the original author if it can be found. Until then
-   the two patches can be taken out (the USB patches work without them, only Focus Stacking with unlisted lenses and unlimited video need them).
+1. ~~xdel~~: kept and credited, excluded from the licence (decided 2026-12-14).
 2. ~~Licence for the code~~: Apache-2.0 (2026-12-01).
-3. Flashing and restore instructions (`INSTALL.md`, to be completed by the author).
-4. Legal check of the firmware licence before the repository is made public.
+3. ~~`INSTALL.md`~~: written, way back to the original tested (2026-12-16).
+4. ~~Second body~~: all nine patches run on body 1 too (2026-12-16).
+5. The author's own check of the manufacturer's firmware licence for the author's country.
