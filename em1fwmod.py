@@ -120,6 +120,13 @@ def apply(data, spec, ids):
     for i in ids:
         if i not in by_id:
             raise PatchError("unknown patch %r (have: %s)" % (i, ", ".join(by_id)))
+    owner = {}
+    for i in ids:
+        for e in by_id[i]["edits"]:
+            off = int(e["decoded_offset"], 16)
+            for b in range(off, off + len(bytes.fromhex(e["old"]))):
+                if owner.setdefault(b, i) != i:
+                    raise PatchError("patches %s and %s change the same bytes; choose one" % (owner[b], i))
     header, payload, trailer, end = read_block(data)
     payload = bytearray(payload)
     for i in ids:
@@ -188,6 +195,8 @@ def main(argv=None):
             print("%s, firmware %s, original SHA-256 %s" % (spec["model"], spec["firmware"], spec["source_sha256"]))
             for p in spec["patches"]:
                 print("  %-16s %s [%s]" % (p["id"], p["title"], p["status"]))
+                if p.get("superseded_by"):
+                    print("  %-16s superseded by %s; kept to rebuild flashed files" % ("", p["superseded_by"]))
             return 0
         data = Path(getattr(args, "original", None) or args.file).read_bytes()
         if args.cmd == "check":
