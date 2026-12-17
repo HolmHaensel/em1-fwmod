@@ -46,8 +46,24 @@ Why something is in or out: [`docs/decisions.md`](docs/decisions.md). Changes: [
 | `sleep-15s` | Sleep offers 15 sec instead of 1 min (menu label included) | this project | camera-tested (two bodies, 4.6) |
 | `backlight-5s` | LCD Backlight offers 5 sec instead of 8 sec (menu label included) | this project | camera-tested (two bodies, 4.6) |
 | `button-unlock-arrows` | the → and ▼ buttons can take any of the 29 button functions | this project | camera-tested (two bodies, 4.6) |
+| `button-unlock-arrows-33` | successor of `button-unlock-arrows`: → and ▼ take any of 33 functions (the 29 plus Flash, Drive and the two other arrow-only ones), so the stock settings stay valid | this project | **not camera-tested** |
 | `bitrate-1080p-f75-n36` | 1080p movie bitrate cap Fine 24 → 75 Mbps, Normal 16 → 36 Mbps (measured: Fine about 37–58 Mbps sustained) | this project | camera-tested (two bodies, 4.6: 30p Fine and Normal on both; 24p, 25p Fine on one) |
+| `bitrate-1080p-f75-n36-rt52` | successor of `bitrate-1080p-f75-n36`: same recording cap, but the remaining-time display counts Fine as 52 Mbps instead of 75 (52 is an estimate) | this project | **not camera-tested** (recording bytes as the camera-tested patch) |
 | `usb-d0de-vbat` | battery voltage over USB (PTP `d0de`, volts ≈ value × 0.002445); adds 35 bytes of code | this project | camera-tested (two bodies, 4.6) |
+
+`button-unlock-arrows` and `bitrate-1080p-f75-n36` are superseded by their `-33` and `-rt52` successors and stay only
+so that the flashed builds can be rebuilt. A patch and its successor change the same bytes; the tool refuses to combine
+them. Use one or the other.
+
+With `bitrate-1080p-f75-n36` the camera estimates the remaining movie time on the card from 75 Mbps, so it shows
+about a third of the real time in Fine. `bitrate-1080p-f75-n36-rt52` changes only the table the estimate reads
+(static read of the firmware; the recording cap is in a different table and stays at 75). 52 Mbps is a guess at the
+sustained Fine bitrate, not a measurement: clips measured so far averaged 30–62 Mbps, so the display is a rough guide.
+
+With `button-unlock-arrows` some functions on → and ▼ (Flash, Drive and two more) were lost, and a body set to the
+stock Flash or Drive had to be changed before flashing. `button-unlock-arrows-33` adds these four back. A static read
+suggests that a few of the 29 functions (among them the values 2009, 44, 684, and 568 on →) can be chosen but do
+nothing when the button is pressed (Assumption, applies to both versions).
 
 The two USB patches rewrite unused rows of the USB property table and are independent of the two xdel patches.
 The first five together build the file the author's second body ran until 2026-12-16; all nine together build
@@ -58,7 +74,8 @@ With `sleep-15s`, set Sleep to 3 min in the camera before flashing it and before
 value is missing from the new list.
 
 The same applies to `backlight-5s` (set LCD Backlight to 30 sec, 1 min or Hold) and `button-unlock-arrows`
-(set → and ▼ to ISO, WB, AF Area or Off). `bitrate-1080p-f75-n36`: use a fast card; files still stop at 4 GB.
+(set → and ▼ to ISO, WB, AF Area or Off). With `button-unlock-arrows-33` no change is needed before flashing it; before
+going back to a firmware without it, set → and ▼ to Flash, Drive, ISO, WB, AF Area or Off (a stock value). `bitrate-1080p-f75-n36`: use a fast card; files still stop at 4 GB.
 `usb-d0de-vbat` is a small code patch, not a table change: flash it with USB unplugged.
 
 ## Credits

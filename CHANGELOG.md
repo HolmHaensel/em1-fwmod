@@ -3,6 +3,23 @@
 One entry per day with a change. Patch ids as in `patches.json`. Test results: `docs/test-log.md`.
 Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/decisions.md`.
 
+## 2026-12-17
+
+### Added
+- `bitrate-1080p-f75-n36-rt52`: successor of `bitrate-1080p-f75-n36`. Same recording cap (Table A, Fine 75 /
+  Normal 36); Table B, read only by the remaining-time estimate, gets Fine 52 Mbps instead of 75. 52 is an estimate,
+  not measured. Not camera-tested yet.
+- `button-unlock-arrows-33`: successor of `button-unlock-arrows`. → and ▼ point to a 33-value list: the 4 arrow-only
+  functions (Flash, Drive and two more) that the 29-value list lacked, then the unchanged 29-value list. 12 bytes. Not
+  camera-tested yet.
+- Golden hashes for each successor on the body-2 base and for all nine with both successors ("combo2", `03ae845e…`).
+- `apply` refuses two patches that change the same bytes, with a clear message.
+- `list` names the successor of a superseded patch.
+
+### Changed
+- `bitrate-1080p-f75-n36` and `button-unlock-arrows` are marked superseded; they stay unchanged so combo1 can be
+  rebuilt.
+
 ## 2026-12-16: first public version
 
 ### Added

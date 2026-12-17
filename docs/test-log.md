@@ -77,6 +77,18 @@ The updater read the file from an exFAT card (238 GB).
 |---|---|---|---|---|---|
 | 2026-12-16 | 2 | body2-base + button-unlock-arrows | → and ▼ set to Off before the flash, then assigned | both take any of the 29 functions; other patches still there | Confirmed |
 
+## button-unlock-arrows-33
+
+Not flashed yet. To test (author): flash with → = Flash and ▼ = Drive set (stock defaults), check a clean boot; both
+menus show 33 entries; → as Flash opens the flash menu, then as Magnify or Peaking; ▼ as Drive opens the drive menu,
+then as AEL/AFL or One-Touch WB; optional: one of 2009, 44, 684 to see whether it does nothing.
+
+## bitrate-1080p-f75-n36-rt52
+
+Not flashed yet. To test (author): remaining time in FHD Fine 30p/25p/24p on a known card (64 GB: expected about
+154 min instead of about 108 with `bitrate-1080p-f75-n36`, Assumption from the formula); Normal unchanged; one short
+Fine clip to check that the recorded bitrate is as with `bitrate-1080p-f75-n36`.
+
 ## bitrate-1080p-f75-n36
 
 The cap was raised step by step on body 2 (builds on the body-2 base). Video bitrate measured from the clips.

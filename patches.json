@@ -475,6 +475,9 @@
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+bitrate-1080p-f75-n36": "751039b931c98a4f0329a51075451f3ced35515728e1381d07130728805f1071",
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+usb-d0de-vbat": "46507fbe865464d176fa44c1a2a6b9e3f3f8dcacac7126891fbf026a07b54ca6",
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat": "28448adc7ebb0734801dbd7834b318da7ed81d6672c6068ffd4a751451dca741",
-    "backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat": "a4a57c94c76b22332296b1be4d8bd87e23b330041a6afd3df5e5333528f16b0e"
+    "backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat": "a4a57c94c76b22332296b1be4d8bd87e23b330041a6afd3df5e5333528f16b0e",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+button-unlock-arrows-33": "b00648f9a0d11ce9a34acb2b70a50181abae3373a2783f7c7d615b4cf4358c33",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+bitrate-1080p-f75-n36-rt52": "20955e3dc77ee2504b69f3ad4142db7dc3e8297cbed50de367b2cea61b9ffbfd",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-33+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat": "03ae845e23dfe11fdf105df840a76696094b20677747c5368368a63cc4ba4d91"
   }
 }
