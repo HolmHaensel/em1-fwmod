@@ -3,6 +3,22 @@
 Why something is in this repository or not. Newest first. Each entry: context, decision, reason.
 Labels as in `test-log.md` (Confirmed / Secondary / Assumption).
 
+## 2026-12-17: Successor patches instead of changing released ones
+
+- **Context:** two fixes to released patches: the remaining-time display with Fine 75 shows about a third of the
+  real time, and `button-unlock-arrows` drops four functions (Flash, Drive and two more) from → and ▼. Both found by
+  a static read of the firmware (Gemini, 2026-12-17); offsets and old bytes checked against the original file.
+- **Decision:** new ids `bitrate-1080p-f75-n36-rt52` and `button-unlock-arrows-33`; the old ids stay unchanged and
+  are marked superseded. The tool refuses to combine a patch with its successor.
+- **Reason:** combo1 runs on both bodies and must stay rebuildable from `patches.json`; changing the old entries
+  would change its hash. The successors are not camera-tested yet.
+- **Table B:** only one place in the code reads it (decoded `0x4285ba`, the remaining-time estimate:
+  bytes/s = (value × 1.03 + 1,536,000) / 8). The second literal (`0x425fb8`) is the end bound of the function table
+  before it. Table A sets the real cap and stays at 75 / 36. Fine 52 is an estimate (about 0.7 × 75), not measured.
+- **Buttons:** the four values go into the 8 bytes right before the 29-value list. These held the tail of the old
+  → list, which after the patch nothing points to (literal scan of the main block). The 29-value list of the other
+  buttons stays unchanged.
+
 ## 2026-12-16: No build scripts in the repository
 
 - **Context:** every test build was made by a small local script.

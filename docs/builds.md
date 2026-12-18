@@ -17,6 +17,16 @@ Test results: `test-log.md`.
 | + bitrate | 2 | 2026-12-16 | body2-base + `bitrate-1080p-f75-n36` | `751039b931c98a4f0329a51075451f3ced35515728e1381d07130728805f1071` | golden |
 | combo1 | 2 | 2026-12-16 | all nine patches | `28448adc7ebb0734801dbd7834b318da7ed81d6672c6068ffd4a751451dca741` | golden |
 
+Not flashed yet (hashes checked by tests, built from `patches.json` only):
+
+| Name | Patches | SHA-256 |
+|---|---|---|
+| + buttons-33 | body2-base + `button-unlock-arrows-33` | `b00648f9a0d11ce9a34acb2b70a50181abae3373a2783f7c7d615b4cf4358c33` |
+| + bitrate-rt52 | body2-base + `bitrate-1080p-f75-n36-rt52` | `20955e3dc77ee2504b69f3ad4142db7dc3e8297cbed50de367b2cea61b9ffbfd` |
+| combo2 | combo1 with both successors | `03ae845e23dfe11fdf105df840a76696094b20677747c5368368a63cc4ba4d91` |
+
+combo2 differs from combo1 only in 12 bytes of Table B (Fine 30p/25p/24p) and in the button-list bytes (checked by a test).
+
 Body 2 runs combo1 since 2026-12-16. The way back for body 2 is body2-base (set Sleep, LCD Backlight, → and ▼ to a
 value from the stock list first, see `README.md`).
 

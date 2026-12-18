@@ -83,6 +83,14 @@ class TinyContainer(unittest.TestCase):
             m.apply(self.image, self.spec, ["p", "p"])
         self.assertIn("more than once", str(e.exception))
 
+    def test_patches_that_change_the_same_bytes_are_refused(self):
+        spec = tiny_spec(self.image)
+        spec["patches"].append({"id": "q", "title": "q", "block": 0, "status": "test",
+                                "edits": [{"decoded_offset": "0x21", "old": "0122", "new": "0000"}]})
+        with self.assertRaises(m.PatchError) as e:
+            m.apply(self.image, spec, ["p", "q"])
+        self.assertIn("same bytes", str(e.exception))
+
     def test_no_part_file_is_left_when_writing_fails(self):
         with tempfile.TemporaryDirectory() as d:
             real = m.os.replace
@@ -217,6 +225,38 @@ class RealFirmware(unittest.TestCase):
         _, b, _, _ = m.read_block(out)
         changed = {i for i in range(len(a)) if a[i] != b[i]}
         self.assertFalse(changed & set(range(0x1d215d, 0x1d215f)) or changed & set(range(0x378839, 0x378845)))
+
+    def test_successors_give_their_golden_builds_and_differ_only_where_expected(self):
+        spec = m.load_patches()
+        base = ["focus-stacking", "video-unlimited", "usb-color-creator", "usb-partial-color", "sleep-15s"]
+        data = ORIGINAL.read_bytes()
+        for pid in ["button-unlock-arrows-33", "bitrate-1080p-f75-n36-rt52"]:
+            out = m.apply(data, spec, base + [pid])
+            self.assertEqual(m.sha256(out), spec["golden"]["+".join(base + [pid])], pid)
+        combo2 = base + ["backlight-5s", "button-unlock-arrows-33", "bitrate-1080p-f75-n36-rt52", "usb-d0de-vbat"]
+        combo1 = base + ["backlight-5s", "button-unlock-arrows", "bitrate-1080p-f75-n36", "usb-d0de-vbat"]
+        out2 = m.apply(data, spec, combo2)
+        self.assertEqual(m.sha256(out2), spec["golden"]["+".join(combo2)])
+        _, a, _, _ = m.read_block(m.apply(data, spec, combo1))
+        _, b, _, _ = m.read_block(out2)
+        changed = {i for i in range(len(a)) if a[i] != b[i]}
+        table_b_fine = {o + k for o in (0x6191e4, 0x6191f4, 0x619204) for k in range(4)}
+        buttons = set(range(0x5c9778, 0x5c9780)) | set(range(0x5cb3ec, 0x5cb3f6)) | set(range(0x5cb400, 0x5cb40a))
+        self.assertTrue(changed and changed <= table_b_fine | buttons)  # Table A (real bitrate) is the same as combo1
+        _, payload, _, _ = m.read_block(out2)
+        ptr = struct.unpack_from("<I", payload, 0x5cb3ec)[0] - 0x6daf1020  # decoded offset of the 33-value list
+        values = struct.unpack_from("<33H", payload, ptr)
+        self.assertEqual(values[:4], (16, 2075, 426, 2352))
+        self.assertEqual(values[4:], struct.unpack_from("<29H", a, 0x5c9780))  # sid 56 list untouched
+        old_arrow = struct.unpack_from("<8H", a, 0x5c9770)  # stock right-button list (combo1 does not touch it)
+        self.assertTrue(set(old_arrow) <= set(values))  # every stock arrow value stays valid
+
+    def test_superseded_and_successor_cannot_be_combined(self):
+        spec = m.load_patches()
+        for a, b in [("button-unlock-arrows", "button-unlock-arrows-33"),
+                     ("bitrate-1080p-f75-n36", "bitrate-1080p-f75-n36-rt52")]:
+            with self.assertRaises(m.PatchError):
+                m.apply(ORIGINAL.read_bytes(), spec, [a, b])
 
     def test_a_modified_original_is_refused(self):
         spec = m.load_patches()
