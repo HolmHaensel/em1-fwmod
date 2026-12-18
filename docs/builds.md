@@ -16,6 +16,7 @@ Test results: `test-log.md`.
 | + vbat | 2 | 2026-12-16 | body2-base + `usb-d0de-vbat` | `46507fbe865464d176fa44c1a2a6b9e3f3f8dcacac7126891fbf026a07b54ca6` | golden |
 | + bitrate | 2 | 2026-12-16 | body2-base + `bitrate-1080p-f75-n36` | `751039b931c98a4f0329a51075451f3ced35515728e1381d07130728805f1071` | golden |
 | combo1 | 2 | 2026-12-16 | all nine patches | `28448adc7ebb0734801dbd7834b318da7ed81d6672c6068ffd4a751451dca741` | golden |
+| combo1-osd | 1 | 2026-12-18 | combo1 + `osd-battery-percent-lv` | `e2480307bd66643aef24d5c0700f0541dedb04c55030c8a22a7203ad2b120898` | golden |
 
 Not flashed yet (hashes checked by tests, built from `patches.json` only):
 
@@ -24,6 +25,8 @@ Not flashed yet (hashes checked by tests, built from `patches.json` only):
 | + buttons-33 | body2-base + `button-unlock-arrows-33` | `b00648f9a0d11ce9a34acb2b70a50181abae3373a2783f7c7d615b4cf4358c33` |
 | + bitrate-rt52 | body2-base + `bitrate-1080p-f75-n36-rt52` | `20955e3dc77ee2504b69f3ad4142db7dc3e8297cbed50de367b2cea61b9ffbfd` |
 | combo2 | combo1 with both successors | `03ae845e23dfe11fdf105df840a76696094b20677747c5368368a63cc4ba4d91` |
+| combo2-osd | combo2 + `osd-battery-percent-lv` | `21df0d7c0af79994377819802b05746ec6d8b5c65e44e4c551d0f68e0b5e8368` |
+| osd alone | `osd-battery-percent-lv` on the original | `7176524a56162ac6a46105914b8daf9f6817420ac321cd434ffa05ce0ca25e55` |
 
 combo2 differs from combo1 only in 12 bytes of Table B (Fine 30p/25p/24p) and in the button-list bytes (checked by a test).
 
