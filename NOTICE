@@ -11,5 +11,9 @@ Not covered by this licence:
 - Olympus / OM Digital Solutions firmware. This repository contains none; it patches a file the user downloads.
 
 Facts used (no code copied): container format documented by Altsoph and mx3, CHDK forum thread 2471.
+Look of `osd-battery-percent-lv` (percent in the LV font, top left) inspired by fenykl, an E-M10 II mod by
+Josef Gajdusek (MIT licence); no code from it.
+`osd-battery-percent-lv` stores no glyph bytes of the camera: the patcher decodes the LV digits from block 1 of
+the original file the user supplies; the "%" glyph is own work.
 
 Olympus, OM System and OM-D are trademarks of their owners and are used only to identify the camera.

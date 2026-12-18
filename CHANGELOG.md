@@ -3,6 +3,17 @@
 One entry per day with a change. Patch ids as in `patches.json`. Test results: `docs/test-log.md`.
 Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/decisions.md`.
 
+## 2026-12-18
+
+### Added
+- `osd-battery-percent-lv`: battery level as NN% top left in live view and the Super Control Panel, in place of the
+  battery icon; green, red below 10 %; hidden when Info shows the image only. Code in an unused area of the main block
+  (0x27400..0x277ff, font 0x28000..0x28d67). Camera-tested on body 1 (combo1 + this patch, `e2480307…`).
+- Golden hashes: the patch alone, combo1 + it, combo2 + it.
+- An edit can take its new bytes from the original file (`new_from_original`): the LV digits for
+  `osd-battery-percent-lv` are decoded from block 1 of the user's file at apply time, so the repository holds no
+  camera font data.
+
 ## 2026-12-17
 
 ### Added

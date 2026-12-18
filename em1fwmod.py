@@ -110,6 +110,46 @@ def check(data, spec):
         raise PatchError("model bytes in the file header do not match")
 
 
+def decode_osd_rle3(buf, offset):
+    """Pixel indices of one OSD bitmap in format 3 (4-byte header, 10-bit run tokens packed 6 per 8 bytes)."""
+    lines = (buf[offset] | (buf[offset + 1] & 0x0F) << 8) + 1
+    width = (buf[offset + 1] >> 4 | buf[offset + 2] << 4) + 1
+    if buf[offset + 3] != 3:
+        raise PatchError("no format-3 bitmap at %#x" % offset)
+    px, i = bytearray(), offset + 4
+    while len(px) < width * lines:
+        word = int.from_bytes(buf[i:i + 8].ljust(8, b"\0"), "little")
+        used = 0
+        while used < 6 and len(px) < width * lines:
+            t = word >> (10 * used) & 0x3FF
+            px.extend([t >> 2] * ((t & 3) + 1))
+            used += 1
+        i += 8 if used == 6 else (10 * used + 7) // 8
+    if len(px) != width * lines:
+        raise PatchError("bitmap at %#x does not decode cleanly" % offset)
+    return width, lines, bytes(px)
+
+
+def derived_new(data, edit):
+    """Bytes of an edit whose content comes from the user's own original file (no firmware bytes in this repo)."""
+    src = edit["new_from_original"]
+    offset = 0
+    for _ in range(src["block"] + 1):
+        _, payload, _, end = read_block(data, offset)
+        offset = end
+    out = bytearray()
+    for g in src["glyphs"]:
+        w, h, px = decode_osd_rle3(payload, int(g["offset"], 16))
+        if (w, h) != tuple(src["size"]):
+            raise PatchError("glyph at %s is %dx%d, expected %dx%d" % (g["offset"], w, h, *src["size"]))
+        colors = {int(k, 16): v for k, v in src["colors"][g["colors"]].items()}
+        try:
+            out += bytes(colors[c] for c in px)
+        except KeyError:
+            raise PatchError("glyph at %s uses an unexpected colour" % g["offset"])
+    return bytes(out) + bytes.fromhex(src.get("tail", ""))
+
+
 def apply(data, spec, ids):
     """The patched file as bytes. Only block 0 changes; its checksum is repaired."""
     check(data, spec)
@@ -134,7 +174,8 @@ def apply(data, spec, ids):
         if p["block"] != 0:
             raise PatchError("patch %s is not in block 0" % i)
         for e in p["edits"]:
-            off, old, new = int(e["decoded_offset"], 16), bytes.fromhex(e["old"]), bytes.fromhex(e["new"])
+            new = derived_new(data, e) if "new_from_original" in e else bytes.fromhex(e["new"])
+            off, old = int(e["decoded_offset"], 16), bytes.fromhex(e["old"])
             if len(old) != len(new) or payload[off:off + len(old)] != old:
                 raise PatchError("patch %s: the bytes at %#x are not what the patch expects" % (i, off))
             payload[off:off + len(new)] = new

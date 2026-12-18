@@ -251,6 +251,32 @@ class RealFirmware(unittest.TestCase):
         old_arrow = struct.unpack_from("<8H", a, 0x5c9770)  # stock right-button list (combo1 does not touch it)
         self.assertTrue(set(old_arrow) <= set(values))  # every stock arrow value stays valid
 
+    def test_osd_battery_gives_the_body1_build_and_changes_only_its_bytes(self):
+        spec = m.load_patches()
+        combo1 = ["focus-stacking", "video-unlimited", "usb-color-creator", "usb-partial-color", "sleep-15s",
+                  "backlight-5s", "button-unlock-arrows", "bitrate-1080p-f75-n36", "usb-d0de-vbat"]
+        data = ORIGINAL.read_bytes()
+        for ids in (["osd-battery-percent-lv"], combo1 + ["osd-battery-percent-lv"]):
+            self.assertEqual(m.sha256(m.apply(data, spec, ids)), spec["golden"]["+".join(ids)])
+        _, a, _, _ = m.read_block(m.apply(data, spec, combo1))
+        _, b, _, _ = m.read_block(m.apply(data, spec, combo1 + ["osd-battery-percent-lv"]))
+        changed = {i for i in range(len(a)) if a[i] != b[i]}
+        allowed = set(range(0x27400, 0x27800)) | set(range(0x28000, 0x28d68)) | {0xbce978, 0xbce979} | set(range(0xb29eb6, 0xb29ebc))
+        self.assertTrue(changed and changed <= allowed)
+
+    def test_osd_font_comes_from_the_original_not_from_the_repo(self):
+        spec = m.load_patches()
+        edit = [e for p in spec["patches"] if p["id"] == "osd-battery-percent-lv" for e in p["edits"]
+                if "new_from_original" in e][0]
+        self.assertNotIn("new", edit)
+        font = m.derived_new(ORIGINAL.read_bytes(), edit)
+        self.assertEqual(len(font), len(bytes.fromhex(edit["old"])))
+        self.assertTrue(set(font) <= set(range(7)))
+
+    def test_a_bitmap_that_is_not_format_3_is_refused(self):
+        with self.assertRaises(m.PatchError):
+            m.decode_osd_rle3(bytes([0x15, 0xc0, 0x00, 0x02]) + bytes(16), 0)
+
     def test_superseded_and_successor_cannot_be_combined(self):
         spec = m.load_patches()
         for a, b in [("button-unlock-arrows", "button-unlock-arrows-33"),

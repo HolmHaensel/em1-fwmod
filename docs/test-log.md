@@ -11,6 +11,14 @@ Evidence labels:
 
 Not tested anywhere so far: other bodies, other firmware versions, playback of the clips on the camera.
 
+## 2026-12-18: battery % on screen, body 1
+
+Body 1 flashed by the author from combo1 to combo1 + `osd-battery-percent-lv` (`e2480307…`). In live view and the Super
+Control Panel the battery level shows as NN% top left (stock battery icon off). No flicker (an earlier draft that first
+cleared the box and then drew it flickered on body 1). Info button: the number disappears at "image only" and comes back
+at the next level; SCP always shows it. LV Info settings at default. Label: Confirmed. Not tested: other LV Info settings,
+EVF, the HLD-7 grip with this build, how close the percent follows the camera's own level, body 2.
+
 ## 2026-12-16: all nine patches on body 1
 
 Body 1 flashed by the author from `focus-stacking` + `video-unlimited` (`f054725d…`) to all nine patches (combo1, `28448adc…`).

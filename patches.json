@@ -461,6 +461,118 @@
           "note": "PTP 0xd0de getter -> stub"
         }
       ]
+    },
+    {
+      "id": "osd-battery-percent-lv",
+      "title": "LV/SCP: battery level as NN% top left instead of the battery icon; hides with Info 'image only'",
+      "block": 0,
+      "status": "camera-tested (body 1, LV Info settings at default)",
+      "origin": "Own work (2026-12-18). Code in an unused 0xFF area of the main block, hooked at the exit of the display update. Percent from the battery-voltage samples (smoothed, +-1 % hysteresis; with a HLD-7 grip the mean of body and grip pack), green, red below 10 %. Look (digits in the camera's own LV font, top left) inspired by the fenykl mod for the E-M10 II (MIT, Josef Gajdusek); no code from it.",
+      "edits": [
+        {
+          "decoded_offset": "0x27400",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "cff8fca21c7c4960f1daaa00c810f06afaca0108c80dfaca0403c8118000cc3800fca935dd9a60a500c8f38000fcaec65ea9a0fcafc85ea9a0eefcafca5ea9a0eefcafcc5ea9a0eefaca6009c00afacad80ec1048001a000c911fca11c88b16df1d5a500c905cc4002fcdc8c9f7660f80c00fccb00aa86adc40cfccb001297adc604ca05cc2202f8fee0f89214800af8920bf8b814f86408fa950000fcdd2c87b16dfa941800a000c90b850a8a0a800acc3401fcacc65ea9a0fcadc85ea9a0e4fcadca5ea9a0e4fcadcc5ea9a0e4fca11888b16df1d5a500c909818a40f619ca0c86f8c6068ffff61ee9e1fc851888b16d84f8c406fac8300bc31bfac8e80dc219fac0d0f4f8c403fcded486b16df162f042ca088000ca04806483fcae98186b60f8ee01c874f8ee10c86ffcae96186b60fcada0186b60f8ee10c80ffcaed45ea9a0f8ed01c94bca0dfcaed65ea9a0f8ed10c93efaca5802c040facab603c13a888504f614fac0e4fffac8300bc31bfac8e80dc219fac0d0f4f8c403fcded486b16df162f042ca088000ca048064ca048000ecf8c401ca038cfca11488b16df1d5a565c60f822a01a6c009862a01a2c00384fc811488b16da00ac20cfcdd3487b16dfa941800a064c0048063a00ac209818a0b800aca0f850028f62901a00ac2fa82800bf89608f89a09f8920afcdf00aa86adfab500008009f6142806f163fa9c04008000f89213fab40800fa910c008000f89210f8b810a003c005cc6100f8b80cf8b90df8960cf8b90ef8960df8b90ff8960e8a0df6188a16f618fcde2090b16df162fab30400f8b8108a0df618f163fab700008a169c850df04249fab11800f161f041f0504129ffc9f0f16f2affc9e7f8b8102801f89210cc9bfff8b813a001c2188001f89213fab30400fcd300340800fa9c0400cc71fff8b814fc811c88b16df8fe20cef8fc82e6684960dc0e28b0000000010102020303030404050506060707080809090a0b0d0e10121315181a1d1f222426292b2d2f3132343637393b3c3e3f404243454647484a4b4c4d4f50515252535455565758595a5a5b5c5c5d5e5f5f6061616263636407040406010607070703030601060707ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+          "note": "code @0x6db18420: exit hook of cw_updateDisplay draws NN% (Layer 3, both banks, single pass); level byte 0x609add35 == 0 (Info: image only) clears it; LUT and inks behind the code; state words in the last 16 bytes"
+        },
+        {
+          "decoded_offset": "0x28000",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "note": "12 glyphs 13x22 as colour codes 0-6: digits 0-9 decoded at apply time from block 1 of the user's original file (the camera's LV info digits; no firmware bytes stored here), then blank and an own '%'",
+          "new_from_original": {
+            "block": 1,
+            "size": [
+              13,
+              22
+            ],
+            "colors": {
+              "red": {
+                "00": 0,
+                "0d": 1,
+                "0e": 2,
+                "0f": 3,
+                "10": 4,
+                "11": 5,
+                "12": 6
+              },
+              "green": {
+                "00": 0,
+                "07": 1,
+                "08": 2,
+                "09": 3,
+                "10": 4,
+                "11": 5,
+                "12": 6
+              }
+            },
+            "glyphs": [
+              {
+                "char": "0",
+                "offset": "0x27028",
+                "colors": "red"
+              },
+              {
+                "char": "1",
+                "offset": "0x271e0",
+                "colors": "green"
+              },
+              {
+                "char": "2",
+                "offset": "0x26844",
+                "colors": "red"
+              },
+              {
+                "char": "3",
+                "offset": "0x26934",
+                "colors": "red"
+              },
+              {
+                "char": "4",
+                "offset": "0x26a2c",
+                "colors": "red"
+              },
+              {
+                "char": "5",
+                "offset": "0x26b1c",
+                "colors": "red"
+              },
+              {
+                "char": "6",
+                "offset": "0x26c10",
+                "colors": "red"
+              },
+              {
+                "char": "7",
+                "offset": "0x26d18",
+                "colors": "red"
+              },
+              {
+                "char": "8",
+                "offset": "0x26e04",
+                "colors": "red"
+              },
+              {
+                "char": "9",
+                "offset": "0x26f1c",
+                "colors": "red"
+              }
+            ],
+            "tail": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005040404050000000504040505040101010405000504010104040101040101040604010104050401010401010405040101040604010104010104040101040506040101040101040401010406060504010101040401010405060000050404040504010104060600000006060504010104050600000000000004010104050606000000000005040101040404040500000000040101040401010104050000050401010401010401010400000401010404010104010104000504010104040101040101040004010104050401010401010400040101040605040101010405000504040506000504040405060000060606060000060606060600000000000000000000000000"
+          }
+        },
+        {
+          "decoded_offset": "0xbce978",
+          "old": "c805",
+          "new": "cbcb",
+          "note": "UpdateBatteryIcon: always take the hide branch (stock battery icon off)"
+        },
+        {
+          "decoded_offset": "0xb29eb6",
+          "old": "fc82e6684960",
+          "new": "dc4ad54fffcb",
+          "note": "cw_updateDisplay exit -> code"
+        }
+      ]
     }
   ],
   "golden": {
@@ -478,6 +590,9 @@
     "backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat": "a4a57c94c76b22332296b1be4d8bd87e23b330041a6afd3df5e5333528f16b0e",
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+button-unlock-arrows-33": "b00648f9a0d11ce9a34acb2b70a50181abae3373a2783f7c7d615b4cf4358c33",
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+bitrate-1080p-f75-n36-rt52": "20955e3dc77ee2504b69f3ad4142db7dc3e8297cbed50de367b2cea61b9ffbfd",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-33+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat": "03ae845e23dfe11fdf105df840a76696094b20677747c5368368a63cc4ba4d91"
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-33+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat": "03ae845e23dfe11fdf105df840a76696094b20677747c5368368a63cc4ba4d91",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv": "e2480307bd66643aef24d5c0700f0541dedb04c55030c8a22a7203ad2b120898",
+    "osd-battery-percent-lv": "7176524a56162ac6a46105914b8daf9f6817420ac321cd434ffa05ce0ca25e55",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-33+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat+osd-battery-percent-lv": "21df0d7c0af79994377819802b05746ec6d8b5c65e44e4c551d0f68e0b5e8368"
   }
 }
