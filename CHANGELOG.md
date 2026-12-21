@@ -6,6 +6,9 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
 ## 2026-12-21
 
 ### Added
+- `usb-shutter-count`: the camera's release counter over USB as PTP `d05f` (UINT32, read only). The counter
+  (0x6099fd2c, the "R" value of the hidden maintenance page) was found with `usb-dev-peek` and went up by one per
+  shot on body 1. Not camera-tested as a patch yet.
 - `usb-dev-peek` (dev only): read a 32-bit word of camera RAM over USB. PTP `d0b6` (UINT32, rw) takes the address,
   `d0b7` (UINT32, read only) returns the word; only 4-aligned addresses in 0x6xxxxxxx / 0xAxxxxxxx are read, anything
   else gives 0. Own code in 0x28e00..0x28fff. Read only: no write, no code execution. Camera-tested on body 1.

@@ -727,6 +727,63 @@
           "note": "PTP 0xd0b7 record form"
         }
       ]
+    },
+    {
+      "id": "usb-shutter-count",
+      "title": "Shutter release count over USB (PTP d05f, UINT32)",
+      "block": 0,
+      "status": "not camera-tested (counter address and read confirmed on body 1 with usb-dev-peek: +1 per shot)",
+      "origin": "Own work (2026-12-21). PTP d05f (stock: a fixed number 5000, read-only, used by no known app) becomes a read-only UINT32 that returns the camera's release counter (address 0x6099fd2c, found with usb-dev-peek). 16 bytes of code at 0x27800; record shaped like the camera-tested d0b7 of usb-dev-peek (range list of d059).",
+      "edits": [
+        {
+          "decoded_offset": "0x27800",
+          "old": "ffffffffffffffffffffffffff",
+          "new": "fca42cfd996060800461de0000",
+          "note": "own getter @0x6db18820: returns the u32 at 0x6099fd2c (release counter, the 'R' value of the hidden maintenance page; fixed address, set up at start from a static table)"
+        },
+        {
+          "decoded_offset": "0x102d5d4",
+          "old": "07a8a46e",
+          "new": "00000000",
+          "note": "PTP 0xd05f record upd"
+        },
+        {
+          "decoded_offset": "0x102d5d8",
+          "old": "dea9a46e",
+          "new": "7eaba46e",
+          "note": "PTP 0xd05f record dsc"
+        },
+        {
+          "decoded_offset": "0x102d5dc",
+          "old": "29caa46e",
+          "new": "2088b16d",
+          "note": "PTP 0xd05f record get (stock: fixed value 5000, read by no known app)"
+        },
+        {
+          "decoded_offset": "0x102d5e8",
+          "old": "e8cab16e",
+          "new": "a0cab16e",
+          "note": "PTP 0xd05f record list_ptr"
+        },
+        {
+          "decoded_offset": "0x102d5ec",
+          "old": "0100",
+          "new": "0300",
+          "note": "PTP 0xd05f record n"
+        },
+        {
+          "decoded_offset": "0x102d5f4",
+          "old": "0400",
+          "new": "0600",
+          "note": "PTP 0xd05f record datatype"
+        },
+        {
+          "decoded_offset": "0x102d5f7",
+          "old": "02",
+          "new": "01",
+          "note": "PTP 0xd05f record form"
+        }
+      ]
     }
   ],
   "golden": {
