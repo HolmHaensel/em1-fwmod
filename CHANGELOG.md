@@ -14,8 +14,10 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
   0x29000..0x290ff. Read only: no write, no code execution. Requires `usb-dev-peek`. Emulator-tested (om-emu, stub
   logic via direct call). Camera test (body 2, 2026-12-21): the first build failed at the `0x949f` data phase;
   root cause found (the handler passed the address, not the payload length, in `d1` to the Data-In sender) and
-  fixed (handler now sets `d1 = length` before the sender call). Golden hashes updated accordingly. Awaiting
-  camera re-test. Details in `docs/test-log.md`.
+  a first fix applied (handler now sets `d1 = length` before the sender call). Golden hashes updated accordingly.
+  Re-test on body 2 (build `39966367…`): the fix changed the symptom but the data phase still stalls — not
+  working yet, likely a missing data-phase setup step; no more trial-flashing until a focused RE closes it.
+  Details in `docs/test-log.md`.
 - Golden hashes: `usb-dev-peek` + `usb-dev-dump`, and the full body-2 stack + it.
 - `usb-sensor-temp`: sensor temperature over USB as PTP `d056` (UINT32, read only; low 16 bits = signed °C). The
   value (0xa0a57918, what the firmware's `ccd_temp` debug command prints) was read on body 2 with `usb-dev-peek`:
