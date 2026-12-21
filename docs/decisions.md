@@ -23,6 +23,16 @@ Labels as in `test-log.md` (Confirmed / Secondary / Assumption).
   `--dev`, never in a normal or golden build). om-emu has no USB host, so the end-to-end path is untested; Holm
   flashes and tests on body 2. Open edge: a block whose start is near a region's top can read a few bytes past the
   region (start-only check, like peek); the host tool keeps reads inside known RAM.
+- **Update 2026-12-21 — parked, did not work on the camera.** Two camera builds on body 2 failed: the handler
+  first passed the address instead of the payload length in d1 to the sender (fixed), but even with the length
+  fix the IN endpoint stalls and the camera drops off USB. RE showed the sender is driven by a multi-state PTP
+  data-phase machine (`0xa092f202`/`0xa092f1fc`/`0xa092f204`, dispatcher `0x6ea56320`..`0x6ea564d0`, async DMA via
+  `0x6ea5681c`→`0x6db255b0`); the factory handlers go through it via setup our stub skips, and replicating it is
+  high-effort, only verifiable by camera flashes that wedge the device. **Decision:** park the `0x949f` opcode and
+  dump ranges host-side over `usb-dev-peek` instead (`peekdump` in the local `tools/usb_dump.py`, one word per PTP
+  round-trip). **Reason:** peek is camera-tested and reliable; speed is acceptable for occasional RAM dumps and
+  needs no new firmware. The `usb-dev-dump` patch stays in the repo marked not-working for a later, emulator-first
+  attempt (extend om-emu to model the PTP data phase before touching the camera again).
 
 ## 2026-12-17: Successor patches instead of changing released ones
 

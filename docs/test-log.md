@@ -67,12 +67,16 @@ the earlier pattern of one oversized packet. So the length fix was right in dire
 but did not produce a readable data phase; the camera stalls the IN endpoint and drops off USB again. Deeper
 static RE of the sender path (`0x6ea56100` → announce `0x6ea567c5`, push `0x6ea5681c`, buffer check
 `0x6ea56ae8`) shows it should accept our inputs (length in d1/d3, a 0x6xxxxxxx buffer passes the `&0x40000000`
-check). The remaining difference from the working factory handler `0x9484`: it calls a setup routine
-`0x6ea48770` → `0x6ea49187` → `0x6db21606` **before** the sender, which our handler skips; this is the likely
-missing piece (arming / data-phase begin). Not yet resolved. Decision: stop trial-flashing (each `0x9481`…`0x949f`
-attempt wedges the camera) and do a focused RE of that setup path — ideally by extending om-emu to model the
-PTP data phase — before the next build. The flashed build is otherwise harmless (peek/shutter/temp/OSD still
-work); only the dump opcode is dead.
+check). The remaining difference from the working factory handler `0x9484`: it calls `0x6ea48770` before the sender.
+Follow-up RE: that chain `0x6ea48770` → `0x6ea49187` → `0x6db21606` (with d1 = -1) turns out to be a debug/trace
+logger, **not** data-phase arming, so it is not the missing piece. The real orchestration is a multi-state
+machine in the PTP dispatcher (`0x6ea56320`..`0x6ea564d0`) around `0xa092f202` / `0xa092f1fc` / `0xa092f204` /
+`0xa092f1f6`, entangled with the async DMA enqueue in `0x6ea5681c` → `0x6db255b0`; replicating it for an
+arbitrary RAM block is high-effort and can only be verified by camera flashes that wedge the device. Decision:
+park the `0x949f` block opcode and use a **host-side range dump over `usb-dev-peek`** instead (one 32-bit word
+per PTP round-trip, d0b6/d0b7; added as `peekdump` in the local `tools/usb_dump.py`). Slow but reliable, needs no
+new firmware, and runs on the already camera-tested peek build. The flashed build is otherwise harmless
+(peek/shutter/temp/OSD work); only the dump opcode is dead.
 
 ## 2026-12-21: sensor temperature over USB, body 2
 
