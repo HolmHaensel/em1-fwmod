@@ -78,6 +78,13 @@ class TinyContainer(unittest.TestCase):
             m.write_new(p, b"b", force=True)
             self.assertEqual(p.read_bytes(), b"b")
 
+    def test_a_dev_only_patch_needs_dev(self):
+        self.spec["patches"][0]["dev_only"] = True
+        with self.assertRaises(m.PatchError):
+            m.apply(self.image, self.spec, ["p"])
+        _, payload, _, _ = m.read_block(m.apply(self.image, self.spec, ["p"], dev=True))
+        self.assertEqual(payload[0x20:0x22], b"\xff\xee")
+
     def test_a_patch_given_twice_is_refused(self):
         with self.assertRaises(m.PatchError) as e:
             m.apply(self.image, self.spec, ["p", "p"])
@@ -276,6 +283,24 @@ class RealFirmware(unittest.TestCase):
     def test_a_bitmap_that_is_not_format_3_is_refused(self):
         with self.assertRaises(m.PatchError):
             m.decode_osd_rle3(bytes([0x15, 0xc0, 0x00, 0x02]) + bytes(16), 0)
+
+    def test_dev_peek_needs_dev_and_changes_only_its_bytes(self):
+        spec = m.load_patches()
+        combo1 = ["focus-stacking", "video-unlimited", "usb-color-creator", "usb-partial-color", "sleep-15s",
+                  "backlight-5s", "button-unlock-arrows", "bitrate-1080p-f75-n36", "usb-d0de-vbat"]
+        data = ORIGINAL.read_bytes()
+        with self.assertRaises(m.PatchError):
+            m.apply(data, spec, ["usb-dev-peek"])  # a debug tool is never applied by accident
+        for ids in (["usb-dev-peek"], combo1 + ["osd-battery-percent-lv", "usb-dev-peek"]):
+            self.assertEqual(m.sha256(m.apply(data, spec, ids, dev=True)), spec["golden"]["+".join(ids)])
+        _, a, _, _ = m.read_block(m.apply(data, spec, combo1 + ["osd-battery-percent-lv"]))
+        _, b, _, _ = m.read_block(m.apply(data, spec, combo1 + ["osd-battery-percent-lv", "usb-dev-peek"], dev=True))
+        changed = {i for i in range(len(a)) if a[i] != b[i]}
+        self.assertTrue(changed and changed <= set(range(0x28e00, 0x29000)) | set(range(0x102df30, 0x102df80)))
+        rec = b[0x102df30:0x102df80]
+        self.assertEqual((rec[0x24], rec[0x26], rec[0x27]), (6, 1, 1))  # d0b6: UINT32, rw, range
+        self.assertEqual((rec[0x28 + 0x24], rec[0x28 + 0x26], rec[0x28 + 0x27]), (6, 0, 1))  # d0b7: UINT32, ro, range
+        self.assertEqual(struct.unpack_from("<I", rec, 0x18)[0], 0x6eb1caa0)  # the camera's own d059 range list
 
     def test_superseded_and_successor_cannot_be_combined(self):
         spec = m.load_patches()

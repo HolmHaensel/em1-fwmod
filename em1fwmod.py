@@ -150,8 +150,9 @@ def derived_new(data, edit):
     return bytes(out) + bytes.fromhex(src.get("tail", ""))
 
 
-def apply(data, spec, ids):
-    """The patched file as bytes. Only block 0 changes; its checksum is repaired."""
+def apply(data, spec, ids, dev=False):
+    """The patched file as bytes. Only block 0 changes; its checksum is repaired.
+    Patches marked dev_only (debug tools, never for a normal camera) need dev=True."""
     check(data, spec)
     by_id = {p["id"]: p for p in spec["patches"]}
     dupes = sorted({i for i in ids if ids.count(i) > 1})
@@ -160,6 +161,8 @@ def apply(data, spec, ids):
     for i in ids:
         if i not in by_id:
             raise PatchError("unknown patch %r (have: %s)" % (i, ", ".join(by_id)))
+        if by_id[i].get("dev_only") and not dev:
+            raise PatchError("patch %s is a debug tool for development only (add --dev if you really want it)" % i)
     owner = {}
     for i in ids:
         for e in by_id[i]["edits"]:
@@ -228,6 +231,7 @@ def main(argv=None):
     a.add_argument("--patch", action="append", required=True, help="patch id (repeatable)")
     a.add_argument("--out", help="output file (default: %s in the current folder)" % spec["default_output_name"])
     a.add_argument("--force", action="store_true", help="replace an existing output file")
+    a.add_argument("--dev", action="store_true", help="allow patches marked dev only (debug tools)")
     c = sub.add_parser("check", help="check container and checksum of a firmware file")
     c.add_argument("file")
     args = ap.parse_args(argv)
@@ -238,6 +242,8 @@ def main(argv=None):
                 print("  %-16s %s [%s]" % (p["id"], p["title"], p["status"]))
                 if p.get("superseded_by"):
                     print("  %-16s superseded by %s; kept to rebuild flashed files" % ("", p["superseded_by"]))
+                if p.get("dev_only"):
+                    print("  %-16s dev only: a debug tool, apply needs --dev; never in a normal build" % "")
             return 0
         data = Path(getattr(args, "original", None) or args.file).read_bytes()
         if args.cmd == "check":
@@ -248,7 +254,7 @@ def main(argv=None):
         out_path = Path(args.out or spec["default_output_name"])
         if out_path.resolve() == Path(args.original).resolve():
             raise PatchError("the output must not be the input file")
-        out = apply(data, spec, args.patch)
+        out = apply(data, spec, args.patch, args.dev)
         write_new(out_path, out, args.force)
         print("wrote %s\n  SHA-256 %s\n  changed bytes in the file: %d"
               % (out_path, sha256(out), sum(1 for x, y in zip(data, out) if x != y)))

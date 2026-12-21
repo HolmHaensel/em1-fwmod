@@ -3,6 +3,15 @@
 One entry per day with a change. Patch ids as in `patches.json`. Test results: `docs/test-log.md`.
 Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/decisions.md`.
 
+## 2026-12-21
+
+### Added
+- `usb-dev-peek` (dev only): read a 32-bit word of camera RAM over USB. PTP `d0b6` (UINT32, rw) takes the address,
+  `d0b7` (UINT32, read only) returns the word; only 4-aligned addresses in 0x6xxxxxxx / 0xAxxxxxxx are read, anything
+  else gives 0. Own code in 0x28e00..0x28fff. Read only: no write, no code execution. Camera-tested on body 1.
+- Patches can be marked `dev_only`: `apply` refuses them unless `--dev` is given, and `list` says so.
+- Golden hashes: `usb-dev-peek` alone and combo1 + `osd-battery-percent-lv` + it.
+
 ## 2026-12-18
 
 ### Added
