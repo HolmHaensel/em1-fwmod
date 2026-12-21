@@ -579,7 +579,7 @@
       "title": "DEV ONLY: read camera RAM over USB (d0b6 = address, d0b7 = the 32-bit word there)",
       "block": 0,
       "dev_only": true,
-      "status": "camera-tested (body 1, 2026-12-21: selftest all PASS, in a test build with osd-battery-percent-lv and one extra marker edit); debug tool, never in a normal build",
+      "status": "camera-tested (body 2, 2026-12-21: selftest all PASS, in a test build with osd-battery-percent-lv and one extra marker edit); debug tool, never in a normal build",
       "origin": "Own work (2026-12-19). Two PTP properties that no app here uses (d0b6/d0b7, stock: 4-value lists) become UINT32 range properties backed by small own code in the free area 0x28e00..0x28fff; range list is the camera's own d059 list (0..0xFFFFFFFF). Read only: no write, no code execution. Idea of a USB memory peek after the fujihack project (GPL-3.0); no code, headers or tables taken from it.",
       "edits": [
         {
@@ -732,7 +732,7 @@
       "id": "usb-shutter-count",
       "title": "Shutter release count over USB (PTP d05f, UINT32)",
       "block": 0,
-      "status": "not camera-tested (counter address and read confirmed on body 1 with usb-dev-peek: +1 per shot)",
+      "status": "not camera-tested (counter address and read confirmed on body 2 with usb-dev-peek: +1 per shot)",
       "origin": "Own work (2026-12-21). PTP d05f (stock: a fixed number 5000, read-only, used by no known app) becomes a read-only UINT32 that returns the camera's release counter (address 0x6099fd2c, found with usb-dev-peek). 16 bytes of code at 0x27800; record shaped like the camera-tested d0b7 of usb-dev-peek (range list of d059).",
       "edits": [
         {
