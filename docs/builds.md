@@ -35,6 +35,8 @@ Not flashed yet (hashes checked by tests, built from `patches.json` only):
 | combo1-osd-count-temp | combo1-osd-count + `usb-sensor-temp` | `1e0d1aa4bf1162c8ac10c25ffd316bb14faeefe8db0e06fe182ece4a83669c09` |
 | combo1-osd-peek-count-temp (dev) | combo1-osd-peek-count + `usb-sensor-temp` (`--dev`) | `2d7ac4377b3e607e0f958f4defcf9744cfa47d3c237de58562d8abb2b939e079` |
 | temp alone | `usb-sensor-temp` on the original | `2c12e84d4071bdccfc8aa9fef16884a730042cef328641ddaceaea91fd22fa1f` |
+| peek-dump (dev) | `usb-dev-peek` + `usb-dev-dump` on the original (`--dev`) | `1ff8fbec8e5dff7123f96f41f02a2d18541249fa67ff4ef6294c98cc5f8caccc` |
+| combo1-osd-peek-count-temp-dump (dev) | the full body-2 stack + `usb-dev-dump` (`--dev`) | `19a70312083874dce4af2d2c0965ece41fb8051d9d8ac1535e974086a37eef17` |
 
 combo1-osd-peek differs from the camera-tested peek build only in a 4-byte test marker on `d0b2` (not in this
 repository). combo2 differs from combo1 only in 12 bytes of Table B (Fine 30p/25p/24p) and in the button-list bytes (checked by a test).

@@ -17,6 +17,20 @@ On 2026-12-21 the author found that body 1 shows no battery %: the OSD tests of 
 ran on body 2, not body 1 as first logged. Body 1 most likely still runs combo1
 (its serial number was read in the 2026-12-16 tests). Entries above and below are corrected.
 
+## 2026-12-21: USB block dump (dev only), emulator only
+
+`usb-dev-dump` extends `usb-dev-peek`: `d0b6` = start address (peek's register), `d0b8` = length, vendor opcode
+`0x949f` (Data-In) returns the block. No camera test yet. Checked in om-emu (which has no USB/PTP host, so the
+stubs were run in isolation by the debugger's `call`, with the firmware's own addresses): the handler reads the
+armed address and length, accepts 0x6xxxxxxx and 0xAxxxxxxx 4-aligned, refuses ROM (0x50000000) and misaligned
+addresses (length → 0), caps the length at 0x10000, and reaches the Data-In sender (0x6ea56100) with a0 = address
+and d0 = length; the length setter stores and the getter returns it; the init-call wrapper calls the original init
+and then registers opcode `0x949f` (Data-In) → handler with d0 = 0x949f, d1 = 1, a0 = handler. Label: Assumption
+(emulator, not the camera). A first build had `mov d0,a0` instead of `mov d1,a0` (a0 = length, not address); the
+emulator caught it and it was fixed. Not tested: the real PTP data phase and opcode dispatch (not modelled in
+om-emu), any camera, the full 64 KiB transfer, a block that crosses a region's top. Host tool: `tools/usb_dump.py`
+(local, not in this repository).
+
 ## 2026-12-21: sensor temperature over USB, body 2
 
 Body 2 flashed by the author with combo1 + `osd-battery-percent-lv` + `usb-dev-peek` + `usb-shutter-count` +
