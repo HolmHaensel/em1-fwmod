@@ -747,6 +747,8 @@
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-33+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat": "03ae845e23dfe11fdf105df840a76696094b20677747c5368368a63cc4ba4d91",
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv": "e2480307bd66643aef24d5c0700f0541dedb04c55030c8a22a7203ad2b120898",
     "osd-battery-percent-lv": "7176524a56162ac6a46105914b8daf9f6817420ac321cd434ffa05ce0ca25e55",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-33+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat+osd-battery-percent-lv": "21df0d7c0af79994377819802b05746ec6d8b5c65e44e4c551d0f68e0b5e8368"
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-33+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat+osd-battery-percent-lv": "21df0d7c0af79994377819802b05746ec6d8b5c65e44e4c551d0f68e0b5e8368",
+    "usb-dev-peek": "498f621ed1e4ac4b4ebbd4853b1b3620036c4adf67fe840fca670a3a88d67e68",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek": "1a7c589dcf46b331bed9c6f919e2150c76872bca8e24e05950809a2b374e1634"
   }
 }
