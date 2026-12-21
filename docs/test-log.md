@@ -78,6 +78,16 @@ per PTP round-trip, d0b6/d0b7; added as `peekdump` in the local `tools/usb_dump.
 new firmware, and runs on the already camera-tested peek build. The flashed build is otherwise harmless
 (peek/shutter/temp/OSD work); only the dump opcode is dead.
 
+## 2026-12-21: host-side RAM range dump over peek (peekdump) — works, body 2
+
+Body 2 (serial checked), fw 1.00, USB, on the flashed build `39966367…`. Verified the `peekdump` fallback in the
+local `tools/usb_dump.py` (loops `usb-dev-peek` d0b6/d0b7, one 32-bit word per PTP round-trip, no data phase).
+The known stub word at `0x6DB19E20` read back `0xA01C85FC` as expected; a 256-byte dump from `0x60000000`
+cross-checked word-for-word against single peeks (all OK); a 4 KiB dump via the CLI completed cleanly. The camera
+stayed on the USB bus throughout (unlike the `0x949f` attempts) — the peek path is robust. Speed ~97 words/s
+(~0.4 KiB/s): fine for occasional RAM dumps (64 KiB ≈ 3 min, 1 MiB ≈ 45 min), not for bulk. This is the agreed
+replacement for the parked `usb-dev-dump` block opcode.
+
 ## 2026-12-21: sensor temperature over USB, body 2
 
 Body 2 flashed by the author with combo1 + `osd-battery-percent-lv` + `usb-dev-peek` + `usb-shutter-count` +
