@@ -29,6 +29,9 @@ Not flashed yet (hashes checked by tests, built from `patches.json` only):
 | osd alone | `osd-battery-percent-lv` on the original | `7176524a56162ac6a46105914b8daf9f6817420ac321cd434ffa05ce0ca25e55` |
 | combo1-osd-peek (dev) | combo1-osd + `usb-dev-peek` (`--dev`) | `1a7c589dcf46b331bed9c6f919e2150c76872bca8e24e05950809a2b374e1634` |
 | peek alone (dev) | `usb-dev-peek` on the original (`--dev`) | `498f621ed1e4ac4b4ebbd4853b1b3620036c4adf67fe840fca670a3a88d67e68` |
+| combo1-osd-count | combo1-osd + `usb-shutter-count` | `5d2991713843898002b37481d12ffb1b3954815aef20fe947ac9ecbeb64559b7` |
+| combo1-osd-peek-count (dev) | combo1-osd + `usb-dev-peek` + `usb-shutter-count` (`--dev`) | `548daae0d102016a18ea0c9b62fd117ca0ffb9e906cec7218ceb984b4b2fb46c` |
+| count alone | `usb-shutter-count` on the original | `5005d83e47e613a34db0fb55b602d67a8f39dc65325b9ff677e1a7b11d79d96a` |
 
 combo1-osd-peek differs from the camera-tested peek build only in a 4-byte test marker on `d0b2` (not in this
 repository). combo2 differs from combo1 only in 12 bytes of Table B (Fine 30p/25p/24p) and in the button-list bytes (checked by a test).

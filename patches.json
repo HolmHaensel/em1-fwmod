@@ -579,7 +579,7 @@
       "title": "DEV ONLY: read camera RAM over USB (d0b6 = address, d0b7 = the 32-bit word there)",
       "block": 0,
       "dev_only": true,
-      "status": "camera-tested (body 1, 2026-12-21: selftest all PASS, in a test build with osd-battery-percent-lv and one extra marker edit); debug tool, never in a normal build",
+      "status": "camera-tested (body 2, 2026-12-21: selftest all PASS, in a test build with osd-battery-percent-lv and one extra marker edit); debug tool, never in a normal build",
       "origin": "Own work (2026-12-19). Two PTP properties that no app here uses (d0b6/d0b7, stock: 4-value lists) become UINT32 range properties backed by small own code in the free area 0x28e00..0x28fff; range list is the camera's own d059 list (0..0xFFFFFFFF). Read only: no write, no code execution. Idea of a USB memory peek after the fujihack project (GPL-3.0); no code, headers or tables taken from it.",
       "edits": [
         {
@@ -727,6 +727,63 @@
           "note": "PTP 0xd0b7 record form"
         }
       ]
+    },
+    {
+      "id": "usb-shutter-count",
+      "title": "Release count over USB (PTP d05f, UINT32; counts every release, silent shutter included)",
+      "block": 0,
+      "status": "camera-tested (body 2, 2026-12-21: d05f = UINT32 read only, equals the counter read by usb-dev-peek, +1 per shot; silent shots count too)",
+      "origin": "Own work (2026-12-21). PTP d05f (stock: a fixed number 5000, read-only, used by no known app) becomes a read-only UINT32 that returns the camera's release counter (address 0x6099fd2c, found with usb-dev-peek). 16 bytes of code at 0x27800; record shaped like the camera-tested d0b7 of usb-dev-peek (range list of d059).",
+      "edits": [
+        {
+          "decoded_offset": "0x27800",
+          "old": "ffffffffffffffffffffffffff",
+          "new": "fca42cfd996060800461de0000",
+          "note": "own getter @0x6db18820: returns the u32 at 0x6099fd2c (release counter, the 'R' value of the hidden maintenance page; fixed address, set up at start from a static table)"
+        },
+        {
+          "decoded_offset": "0x102d5d4",
+          "old": "07a8a46e",
+          "new": "00000000",
+          "note": "PTP 0xd05f record upd"
+        },
+        {
+          "decoded_offset": "0x102d5d8",
+          "old": "dea9a46e",
+          "new": "7eaba46e",
+          "note": "PTP 0xd05f record dsc"
+        },
+        {
+          "decoded_offset": "0x102d5dc",
+          "old": "29caa46e",
+          "new": "2088b16d",
+          "note": "PTP 0xd05f record get (stock: fixed value 5000, read by no known app)"
+        },
+        {
+          "decoded_offset": "0x102d5e8",
+          "old": "e8cab16e",
+          "new": "a0cab16e",
+          "note": "PTP 0xd05f record list_ptr"
+        },
+        {
+          "decoded_offset": "0x102d5ec",
+          "old": "0100",
+          "new": "0300",
+          "note": "PTP 0xd05f record n"
+        },
+        {
+          "decoded_offset": "0x102d5f4",
+          "old": "0400",
+          "new": "0600",
+          "note": "PTP 0xd05f record datatype"
+        },
+        {
+          "decoded_offset": "0x102d5f7",
+          "old": "02",
+          "new": "01",
+          "note": "PTP 0xd05f record form"
+        }
+      ]
     }
   ],
   "golden": {
@@ -749,6 +806,9 @@
     "osd-battery-percent-lv": "7176524a56162ac6a46105914b8daf9f6817420ac321cd434ffa05ce0ca25e55",
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-33+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat+osd-battery-percent-lv": "21df0d7c0af79994377819802b05746ec6d8b5c65e44e4c551d0f68e0b5e8368",
     "usb-dev-peek": "498f621ed1e4ac4b4ebbd4853b1b3620036c4adf67fe840fca670a3a88d67e68",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek": "1a7c589dcf46b331bed9c6f919e2150c76872bca8e24e05950809a2b374e1634"
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek": "1a7c589dcf46b331bed9c6f919e2150c76872bca8e24e05950809a2b374e1634",
+    "usb-shutter-count": "5005d83e47e613a34db0fb55b602d67a8f39dc65325b9ff677e1a7b11d79d96a",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count": "5d2991713843898002b37481d12ffb1b3954815aef20fe947ac9ecbeb64559b7",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count": "548daae0d102016a18ea0c9b62fd117ca0ffb9e906cec7218ceb984b4b2fb46c"
   }
 }

@@ -6,9 +6,14 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
 ## 2026-12-21
 
 ### Added
+- `usb-shutter-count`: the camera's release counter over USB as PTP `d05f` (UINT32, read only). The counter
+  (0x6099fd2c, the "R" value of the hidden maintenance page) was found with `usb-dev-peek` and went up by one per
+  shot on body 2. Camera-tested on body 2: `d05f` equals the peek value and goes up by one per shot (silent shots count too).
+  The value read after a re-flash was 2 lower than before it: the camera may not save every count at once.
+- Golden hashes: `usb-shutter-count` alone, combo1 + `osd-battery-percent-lv` + it, and the same with `usb-dev-peek`.
 - `usb-dev-peek` (dev only): read a 32-bit word of camera RAM over USB. PTP `d0b6` (UINT32, rw) takes the address,
   `d0b7` (UINT32, read only) returns the word; only 4-aligned addresses in 0x6xxxxxxx / 0xAxxxxxxx are read, anything
-  else gives 0. Own code in 0x28e00..0x28fff. Read only: no write, no code execution. Camera-tested on body 1.
+  else gives 0. Own code in 0x28e00..0x28fff. Read only: no write, no code execution. Camera-tested on body 2.
 - Patches can be marked `dev_only`: `apply` refuses them unless `--dev` is given, and `list` says so.
 - Golden hashes: `usb-dev-peek` alone and combo1 + `osd-battery-percent-lv` + it.
 
