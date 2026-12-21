@@ -3,6 +3,37 @@
 Why something is in this repository or not. Newest first. Each entry: context, decision, reason.
 Labels as in `test-log.md` (Confirmed / Secondary / Assumption).
 
+## 2026-12-21: Block RAM dump over USB as a new opcode, built on peek
+
+- **Context:** peek reads one 32-bit word per PTP transaction (d0b6 = address, d0b7 = value), so a full RAM range
+  is slow (hours for 1 MB). To dump whole regions a block transfer is needed. Static read of the firmware found the
+  opcode-registration function (`0x6ea55f80`: d0 = opcode, d1 = direction, a0 = handler) and the Data-In sender
+  (`0x6ea56100`: a0 = buffer, d0 = length), and the handler ABI (a0 = request, a1 = response) — the pieces a block
+  opcode needs.
+- **Decision:** new id `usb-dev-dump` (dev only, requires `usb-dev-peek`), never change the released peek. It adds
+  `d0b8` (UINT32) = length and vendor opcode `0x949f` (Data-In), whose handler reads peek's armed address and the
+  length, applies peek's RAM whitelist, caps the length at 0x10000, and streams the block through the firmware's
+  own sender. The opcode is registered by redirecting the last init call of the PC-Control registration function
+  (`0x6ea515fe`) to a cave wrapper that calls the original init and then registers the opcode — so no code is
+  shifted and no existing opcode (all 0x9481–0x9495 are used by OM Capture) is touched.
+- **Reason:** a block opcode is the only way to dump ranges at a useful speed (64 KiB per transaction). A new
+  opcode and a new property avoid collisions; wrapping the init call avoids moving code. The idea of a USB memory
+  read is after fujihack (GPL-3.0); no code, headers or tables were taken.
+- **Safety:** read only (no write, no code execution), same whitelist as peek, length capped, dev only (needs
+  `--dev`, never in a normal or golden build). om-emu has no USB host, so the end-to-end path is untested; Holm
+  flashes and tests on body 2. Open edge: a block whose start is near a region's top can read a few bytes past the
+  region (start-only check, like peek); the host tool keeps reads inside known RAM.
+- **Update 2026-12-21 — parked, did not work on the camera.** Two camera builds on body 2 failed: the handler
+  first passed the address instead of the payload length in d1 to the sender (fixed), but even with the length
+  fix the IN endpoint stalls and the camera drops off USB. RE showed the sender is driven by a multi-state PTP
+  data-phase machine (`0xa092f202`/`0xa092f1fc`/`0xa092f204`, dispatcher `0x6ea56320`..`0x6ea564d0`, async DMA via
+  `0x6ea5681c`→`0x6db255b0`); the factory handlers go through it via setup our stub skips, and replicating it is
+  high-effort, only verifiable by camera flashes that wedge the device. **Decision:** park the `0x949f` opcode and
+  dump ranges host-side over `usb-dev-peek` instead (`peekdump` in the local `tools/usb_dump.py`, one word per PTP
+  round-trip). **Reason:** peek is camera-tested and reliable; speed is acceptable for occasional RAM dumps and
+  needs no new firmware. The `usb-dev-dump` patch stays in the repo marked not-working for a later, emulator-first
+  attempt (extend om-emu to model the PTP data phase before touching the camera again).
+
 ## 2026-12-17: Successor patches instead of changing released ones
 
 - **Context:** two fixes to released patches: the remaining-time display with Fine 75 shows about a third of the

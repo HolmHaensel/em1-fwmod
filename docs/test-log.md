@@ -17,6 +17,77 @@ On 2026-12-21 the author found that body 1 shows no battery %: the OSD tests of 
 ran on body 2, not body 1 as first logged. Body 1 most likely still runs combo1
 (its serial number was read in the 2026-12-16 tests). Entries above and below are corrected.
 
+## 2026-12-21: USB block dump (dev only), emulator only
+
+`usb-dev-dump` extends `usb-dev-peek`: `d0b6` = start address (peek's register), `d0b8` = length, vendor opcode
+`0x949f` (Data-In) returns the block. No camera test yet. Checked in om-emu (which has no USB/PTP host, so the
+stubs were run in isolation by the debugger's `call`, with the firmware's own addresses): the handler reads the
+armed address and length, accepts 0x6xxxxxxx and 0xAxxxxxxx 4-aligned, refuses ROM (0x50000000) and misaligned
+addresses (length → 0), caps the length at 0x10000, and reaches the Data-In sender (0x6ea56100) with a0 = address
+and d0 = length; the length setter stores and the getter returns it; the init-call wrapper calls the original init
+and then registers opcode `0x949f` (Data-In) → handler with d0 = 0x949f, d1 = 1, a0 = handler. Label: Assumption
+(emulator, not the camera). A first build had `mov d0,a0` instead of `mov d1,a0` (a0 = length, not address); the
+emulator caught it and it was fixed. Not tested: the real PTP data phase and opcode dispatch (not modelled in
+om-emu), any camera, the full 64 KiB transfer, a block that crosses a region's top. Host tool: `tools/usb_dump.py`
+(local, not in this repository).
+
+## 2026-12-21: USB block dump camera test — FAILED at the data phase, body 2
+
+Body 2 (serial checked), fw 1.00, flashed with the full body-2 stack + `usb-dev-dump` (`19a70312…`), USB.
+`d0b6`/`d0b8` are both UINT32 rw and `d0b8` reads back a set length (all PASS). The first `0x949f`
+transaction then fails: the command phase (opcode write) goes through, but the Data-In phase never arrives —
+the host's bulk-in read returns `-1`, and the camera drops off the USB bus (later writes `-4` = no device,
+needs a power cycle). So the opcode is dispatched (not rejected as unsupported) but the handler does not deliver
+a PTP data phase the host can read. `usb-dev-peek` (single word via DevicePropValue) is unaffected. Conclusion:
+the block-dump data-phase wiring (opcode direction / how the Data-In sender must be invoked) is wrong on real
+hardware; the emulator could not catch it (no PTP host modelled). Needs static root-cause before the next camera
+attempt; do not re-flash/retry blindly (each attempt wedges the camera).
+
+## 2026-12-21: USB block dump — root cause found and fixed (static RE + hardware peek), body 2
+
+Read-only follow-up on body 2 (serial checked), no `0x949f` re-issued. With `usb-dev-peek` (single word) the
+installed stub and wrapper read back byte-for-byte as generated, and the opcode pool entry for `0x949f` is
+correct: direction = 1 (Data-In), handler pointer = 0x6db1a070. So installation and registration are not the
+problem. Static disassembly of the Data-In sender `0x6ea56100` and the working factory handler `0x9484`
+(`0x6ea5084e`) then showed the real cause: the sender takes the **payload length in `d1`** — it forwards `d1`
+to `0x6ea567c5`, which writes `length + 12` as the announced PTP container size for the data phase (`d3`, set
+from `d0`, is the actual byte count pushed to the endpoint). The factory handler passes `d1 = length`; our
+handler passed `d1 = address`, so the camera announced a container of `address + 12` bytes while sending only
+`length` — the mismatch stalls the IN endpoint and drops the camera off USB. Fix (2 bytes): the handler now does
+`mov d0,d1` (d1 = length) right before each call to the sender, in both the send and the empty-block paths.
+Golden hashes and the body-2 build updated (peek+dump `efbba772…`, full stack+dump `39966367…`). Still to do:
+camera re-test of the fixed build (read a known word as a block, the 64 KiB and range cases, peek cross-check).
+
+## 2026-12-21: USB block dump re-test with the length fix — still FAILS, body 2
+
+Body 2 (serial checked), fw 1.00, flashed with the fixed build (`39966367…`; the handler now carries
+`mov d0,d1` before the sender, confirmed in the build). `d0b6`/`d0b8` still PASS. The first `0x949f` block now
+fails differently: the host's first bulk-in read returns `-1` (endpoint stall) **immediately**, instead of
+the earlier pattern of one oversized packet. So the length fix was right in direction (it changed the behaviour)
+but did not produce a readable data phase; the camera stalls the IN endpoint and drops off USB again. Deeper
+static RE of the sender path (`0x6ea56100` → announce `0x6ea567c5`, push `0x6ea5681c`, buffer check
+`0x6ea56ae8`) shows it should accept our inputs (length in d1/d3, a 0x6xxxxxxx buffer passes the `&0x40000000`
+check). The remaining difference from the working factory handler `0x9484`: it calls `0x6ea48770` before the sender.
+Follow-up RE: that chain `0x6ea48770` → `0x6ea49187` → `0x6db21606` (with d1 = -1) turns out to be a debug/trace
+logger, **not** data-phase arming, so it is not the missing piece. The real orchestration is a multi-state
+machine in the PTP dispatcher (`0x6ea56320`..`0x6ea564d0`) around `0xa092f202` / `0xa092f1fc` / `0xa092f204` /
+`0xa092f1f6`, entangled with the async DMA enqueue in `0x6ea5681c` → `0x6db255b0`; replicating it for an
+arbitrary RAM block is high-effort and can only be verified by camera flashes that wedge the device. Decision:
+park the `0x949f` block opcode and use a **host-side range dump over `usb-dev-peek`** instead (one 32-bit word
+per PTP round-trip, d0b6/d0b7; added as `peekdump` in the local `tools/usb_dump.py`). Slow but reliable, needs no
+new firmware, and runs on the already camera-tested peek build. The flashed build is otherwise harmless
+(peek/shutter/temp/OSD work); only the dump opcode is dead.
+
+## 2026-12-21: host-side RAM range dump over peek (peekdump) — works, body 2
+
+Body 2 (serial checked), fw 1.00, USB, on the flashed build `39966367…`. Verified the `peekdump` fallback in the
+local `tools/usb_dump.py` (loops `usb-dev-peek` d0b6/d0b7, one 32-bit word per PTP round-trip, no data phase).
+The known stub word at `0x6DB19E20` read back `0xA01C85FC` as expected; a 256-byte dump from `0x60000000`
+cross-checked word-for-word against single peeks (all OK); a 4 KiB dump via the CLI completed cleanly. The camera
+stayed on the USB bus throughout (unlike the `0x949f` attempts) — the peek path is robust. Speed ~97 words/s
+(~0.4 KiB/s): fine for occasional RAM dumps (64 KiB ≈ 3 min, 1 MiB ≈ 45 min), not for bulk. This is the agreed
+replacement for the parked `usb-dev-dump` block opcode.
+
 ## 2026-12-21: sensor temperature over USB, body 2
 
 Body 2 flashed by the author with combo1 + `osd-battery-percent-lv` + `usb-dev-peek` + `usb-shutter-count` +

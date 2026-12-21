@@ -6,6 +6,19 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
 ## 2026-12-21
 
 ### Added
+- `usb-dev-dump` (dev only): read a block of camera RAM over USB, extends `usb-dev-peek`. PTP `d0b6` (as in peek)
+  takes the start address, `d0b8` (UINT32, rw) takes the length, and vendor opcode `0x949f` (Data-In) returns the
+  block in the PTP data phase. Same RAM whitelist as peek (4-aligned, 0x6xxxxxxx / 0xAxxxxxxx), length capped at
+  0x10000 (64 KiB) per transaction; the host script loops over a range. The opcode is registered without shifting
+  code, by wrapping the last init call of the PC-Control opcode registration function (`0x6ea515fe`). Own code in
+  0x29000..0x290ff. Read only: no write, no code execution. Requires `usb-dev-peek`. Emulator-tested (om-emu, stub
+  logic via direct call). Camera test (body 2, 2026-12-21): the first build failed at the `0x949f` data phase;
+  root cause found (the handler passed the address, not the payload length, in `d1` to the Data-In sender) and
+  a first fix applied (handler now sets `d1 = length` before the sender call). Golden hashes updated accordingly.
+  Re-test on body 2 (build `39966367…`): the fix changed the symptom but the data phase still stalls — not
+  working yet, likely a missing data-phase setup step; no more trial-flashing until a focused RE closes it.
+  Details in `docs/test-log.md`.
+- Golden hashes: `usb-dev-peek` + `usb-dev-dump`, and the full body-2 stack + it.
 - `usb-sensor-temp`: sensor temperature over USB as PTP `d056` (UINT32, read only; low 16 bits = signed °C). The
   value (0xa0a57918, what the firmware's `ccd_temp` debug command prints) was read on body 2 with `usb-dev-peek`:
   29 → 35 °C over 90 s of live view, updated every 10 s. Camera-tested on body 2: `d056` equals the peek value

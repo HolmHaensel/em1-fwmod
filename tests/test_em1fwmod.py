@@ -340,6 +340,35 @@ class RealFirmware(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<I", rec, 0x10)[0], 0)
         self.assertEqual((rec[0x24], rec[0x26], rec[0x27]), (6, 0, 1))
 
+    def test_dev_dump_needs_dev_requires_peek_and_changes_only_its_bytes(self):
+        spec = m.load_patches()
+        combo1 = ["focus-stacking", "video-unlimited", "usb-color-creator", "usb-partial-color", "sleep-15s",
+                  "backlight-5s", "button-unlock-arrows", "bitrate-1080p-f75-n36", "usb-d0de-vbat"]
+        full = combo1 + ["osd-battery-percent-lv", "usb-dev-peek", "usb-shutter-count", "usb-sensor-temp",
+                         "usb-dev-dump"]
+        data = ORIGINAL.read_bytes()
+        with self.assertRaises(m.PatchError):
+            m.apply(data, spec, ["usb-dev-peek", "usb-dev-dump"])  # a debug tool is never applied by accident
+        for ids in (["usb-dev-peek", "usb-dev-dump"], full):
+            self.assertEqual(m.sha256(m.apply(data, spec, ids, dev=True)), spec["golden"]["+".join(ids)])
+        base = combo1 + ["osd-battery-percent-lv", "usb-dev-peek"]
+        _, a, _, _ = m.read_block(m.apply(data, spec, base, dev=True))
+        _, b, _, _ = m.read_block(m.apply(data, spec, base + ["usb-dev-dump"], dev=True))
+        changed = {i for i in range(len(a)) if a[i] != b[i]}
+        allowed = (set(range(0x29000, 0x290e1)) | set(range(0x102df80, 0x102dfa8))
+                   | set(range(0xf605de, 0xf605e5)))  # cave stubs, d0b8 record, redirected init call
+        self.assertTrue(changed and changed <= allowed)
+        rec = b[0x102df80:0x102dfa8]
+        self.assertEqual(struct.unpack_from("<H", rec, 0)[0], 0xd0b8)
+        self.assertEqual(struct.unpack_from("<I", rec, 0x0c)[0], 0x6daf1020 + 0x29030)  # getter stub
+        self.assertEqual(struct.unpack_from("<I", rec, 0x10)[0], 0x6daf1020 + 0x29010)  # setter stub
+        self.assertEqual((rec[0x24], rec[0x26], rec[0x27]), (6, 1, 1))  # UINT32, rw, range
+        call = b[0xf605de:0xf605e5]
+        self.assertEqual(call[0], 0xdd)  # still a CALL (d32,PC), regs [] frame 4
+        self.assertEqual(call[5:7], b"\x00\x04")
+        self.assertEqual((0x6ea515fe + struct.unpack_from("<i", call, 1)[0]) & 0xffffffff,
+                         0x6daf1020 + 0x290c0)  # redirected to the register wrapper
+
     def test_superseded_and_successor_cannot_be_combined(self):
         spec = m.load_patches()
         for a, b in [("button-unlock-arrows", "button-unlock-arrows-33"),

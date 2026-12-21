@@ -1,874 +1,907 @@
 {
-  "model": "E-M1 (Mark I)",
-  "firmware": "4.6",
-  "source_file": "OLY_E_109_4600_0000_0000.BIN",
-  "source_sha256": "0fa4b14cb6361eddfbe6f9e94b4f5e3ded428a522fda79d2ce747bab34b21339",
-  "container": {
-    "signature": "OE",
-    "model_bytes": "1090"
-  },
-  "default_output_name": "E1099999.BIN",
-  "patches": [
+ "model": "E-M1 (Mark I)",
+ "firmware": "4.6",
+ "source_file": "OLY_E_109_4600_0000_0000.BIN",
+ "source_sha256": "0fa4b14cb6361eddfbe6f9e94b4f5e3ded428a522fda79d2ce747bab34b21339",
+ "container": {
+  "signature": "OE",
+  "model_bytes": "1090"
+ },
+ "default_output_name": "E1099999.BIN",
+ "patches": [
+  {
+   "id": "focus-stacking",
+   "title": "Focus Stacking with any lens (removes the lens list check; stock firmware 4.6 has Focus Stacking for listed lenses only)",
+   "block": 0,
+   "status": "camera-tested (E-M1 Mark I, firmware 4.6)",
+   "origin": "Third-party patch. The same two bytes at decoded 0x1d215d are in the patched E-M1 4.6 file published in the xdel collection (http://xdel.ru/downloads/olympus-firmware/patched/e-m1_v46.rar; recorded in oly_fw_analysis/provenance/historical-patches.json). Original author not known. Not our work: please credit xdel.",
+   "edits": [
     {
-      "id": "focus-stacking",
-      "title": "Focus Stacking with any lens (removes the lens list check; stock firmware 4.6 has Focus Stacking for listed lenses only)",
-      "block": 0,
-      "status": "camera-tested (E-M1 Mark I, firmware 4.6)",
-      "origin": "Third-party patch. The same two bytes at decoded 0x1d215d are in the patched E-M1 4.6 file published in the xdel collection (http://xdel.ru/downloads/olympus-firmware/patched/e-m1_v46.rar; recorded in oly_fw_analysis/provenance/historical-patches.json). Original author not known. Not our work: please credit xdel.",
-      "edits": [
-        {
-          "decoded_offset": "0x1d215d",
-          "old": "c807",
-          "new": "cbcb"
-        }
-      ]
-    },
-    {
-      "id": "video-unlimited",
-      "title": "Video recording without the 29:59 limit (early return in the duration routine; the 4 GB FAT32 file size limit still applies)",
-      "block": 0,
-      "status": "runs on body 1 and body 2; limit removal not verified (no clip over 29:59 recorded)",
-      "origin": "Third-party patch. The 12 bytes at decoded 0x378839 are part of the patched E-M1 4.6 file published in the xdel collection (http://xdel.ru/downloads/olympus-firmware/patched/e-m1_v46.rar; recorded in oly_fw_analysis/provenance/historical-patches.json). Original author not known. Not our work: please credit xdel.",
-      "edits": [
-        {
-          "decoded_offset": "0x378839",
-          "old": "1ca006c80ca003c808a004c8",
-          "new": "fccc1000007060881cdf8008"
-        }
-      ]
-    },
-    {
-      "id": "usb-color-creator",
-      "title": "USB: Color Creator hue (0-29) and saturation (-4..+3) as PTP properties d0b4/d0b5 (replaces the unused rows PixelSet3/4)",
-      "block": 0,
-      "status": "camera-tested (body 1 and body 2)",
-      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-11-28). Independent of the third-party patches: touches only rows of the USB property table.",
-      "edits": [
-        {
-          "decoded_offset": "0x102dee8",
-          "old": "76a8a46e",
-          "new": "7eaba46e",
-          "note": "d0b4 -> CC hue (range 0..29): desc handler"
-        },
-        {
-          "decoded_offset": "0x102deec",
-          "old": "2baea46e",
-          "new": "8caea46e",
-          "note": "d0b4 -> CC hue (range 0..29): get handler"
-        },
-        {
-          "decoded_offset": "0x102def0",
-          "old": "1aafa46e",
-          "new": "73afa46e",
-          "note": "d0b4 -> CC hue (range 0..29): set handler"
-        },
-        {
-          "decoded_offset": "0x102def4",
-          "old": "c302",
-          "new": "6902",
-          "note": "d0b4 -> CC hue (range 0..29): mode_id"
-        },
-        {
-          "decoded_offset": "0x102def8",
-          "old": "30d5b16e",
-          "new": "b8d6b16e",
-          "note": "d0b4 -> CC hue (range 0..29): list ptr (d0e2 list {0,29,1})"
-        },
-        {
-          "decoded_offset": "0x102defc",
-          "old": "0200",
-          "new": "0300",
-          "note": "d0b4 -> CC hue (range 0..29): n"
-        },
-        {
-          "decoded_offset": "0x102df07",
-          "old": "02",
-          "new": "01",
-          "note": "d0b4 -> CC hue (range 0..29): form (2 enum -> 1 range)"
-        },
-        {
-          "decoded_offset": "0x102df1c",
-          "old": "c402",
-          "new": "6a02",
-          "note": "d0b5 -> CC saturation (enum -4..+3): mode_id"
-        },
-        {
-          "decoded_offset": "0x102df20",
-          "old": "30d5b16e",
-          "new": "d0c4b16e",
-          "note": "d0b5 -> CC saturation (enum -4..+3): list ptr (d031 list from -4)"
-        },
-        {
-          "decoded_offset": "0x102df24",
-          "old": "0200",
-          "new": "0800",
-          "note": "d0b5 -> CC saturation (enum -4..+3): n"
-        },
-        {
-          "decoded_offset": "0x102df26",
-          "old": "0100",
-          "new": "0000",
-          "note": "d0b5 -> CC saturation (enum -4..+3): cmp width (1 -> 0 signed 16-bit, as d031)"
-        }
-      ]
-    },
-    {
-      "id": "usb-partial-color",
-      "title": "USB: Partial Color hue (0-17) as PTP property d0b3 (replaces the unused row PixelSet2)",
-      "block": 0,
-      "status": "camera-tested (body 1 and body 2)",
-      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-11-28). Independent of the third-party patches: touches only rows of the USB property table.",
-      "edits": [
-        {
-          "decoded_offset": "0x102decc",
-          "old": "c202",
-          "new": "9702",
-          "note": "d0b3 -> Partial Color hue (enum 0..17): mode_id (0x2c2 PixelSet2 -> 0x297 colorphase)"
-        },
-        {
-          "decoded_offset": "0x102ded0",
-          "old": "30d5b16e",
-          "new": "b0d3b16e",
-          "note": "d0b3 -> Partial Color hue (enum 0..17): list ptr (d0b0 list from entry 20 = value 0)"
-        },
-        {
-          "decoded_offset": "0x102ded4",
-          "old": "0200",
-          "new": "1200",
-          "note": "d0b3 -> Partial Color hue (enum 0..17): n (2 -> 18)"
-        }
-      ]
-    },
-    {
-      "id": "sleep-15s",
-      "title": "Sleep: the 1 min entry becomes 15 sec (set Sleep to 3 min before flashing or restoring)",
-      "block": 0,
-      "status": "camera-tested (body 1 and body 2)",
-      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-07). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
-      "edits": [
-        {
-          "decoded_offset": "0x5c9874",
-          "old": "3c00",
-          "new": "0f00",
-          "note": "Sleep value list: 60 s -> 15 s"
-        },
-        {
-          "decoded_offset": "0xb1e6fd",
-          "old": "60ea0000",
-          "new": "983a0000",
-          "note": "seconds-to-ms converter: 60000 ms -> 15000 ms"
-        },
-        {
-          "decoded_offset": "0xb1e701",
-          "old": "a03c",
-          "new": "a00f",
-          "note": "seconds-to-ms converter: compare with 15 instead of 60"
-        },
-        {
-          "decoded_offset": "0xe163c4",
-          "old": "3c0000000100ad00146e906e",
-          "new": "0f0000000100f7002c77906e",
-          "note": "menu list, first copy: {60, '1' min} -> {15, '15' sec}"
-        },
-        {
-          "decoded_offset": "0xe17868",
-          "old": "3c0000000100ad00146e906e",
-          "new": "0f0000000100f7002c77906e",
-          "note": "menu list, second copy: {60, '1' min} -> {15, '15' sec}"
-        }
-      ]
-    },
-    {
-      "id": "backlight-5s",
-      "title": "LCD Backlight: the 8 sec entry becomes 5 sec (set LCD Backlight to 30 sec, 1 min or Hold before flashing or restoring)",
-      "block": 0,
-      "status": "camera-tested (body 1 and body 2)",
-      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
-      "edits": [
-        {
-          "decoded_offset": "0x5c9c45",
-          "old": "08",
-          "new": "05",
-          "note": "Backlight value list (sid 161): 8 s -> 5 s"
-        },
-        {
-          "decoded_offset": "0xe16334",
-          "old": "080000000100f7008c71906e",
-          "new": "050000000100f7000871906e",
-          "note": "Backlight menu label copy 1: {8, '8' sec} -> {5, '5' sec}"
-        },
-        {
-          "decoded_offset": "0xe177d8",
-          "old": "080000000100f7008c71906e",
-          "new": "050000000100f7000871906e",
-          "note": "Backlight menu label copy 2: {8, '8' sec} -> {5, '5' sec}"
-        }
-      ]
-    },
-    {
-      "id": "button-unlock-arrows",
-      "title": "Buttons: the right and down arrow buttons can take any of the 29 button functions (set both to ISO, WB, AF Area or Off before flashing or restoring)",
-      "block": 0,
-      "status": "camera-tested (body 1 and body 2)",
-      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
-      "edits": [
-        {
-          "decoded_offset": "0x5cb3ec",
-          "old": "80a70b6e",
-          "new": "a0a70b6e",
-          "note": "sid 51 (Down): values ptr -> sid 56 29-func list"
-        },
-        {
-          "decoded_offset": "0x5cb3f4",
-          "old": "1000",
-          "new": "3a00",
-          "note": "sid 51 (Down): list bytes 16 (8) -> 58 (29)"
-        },
-        {
-          "decoded_offset": "0x5cb400",
-          "old": "90a70b6e",
-          "new": "a0a70b6e",
-          "note": "sid 53 (Right): values ptr -> sid 56 29-func list"
-        },
-        {
-          "decoded_offset": "0x5cb408",
-          "old": "1000",
-          "new": "3a00",
-          "note": "sid 53 (Right): list bytes 16 (8) -> 58 (29)"
-        }
-      ],
-      "superseded_by": "button-unlock-arrows-33"
-    },
-    {
-      "id": "button-unlock-arrows-33",
-      "title": "Buttons: the right and down arrow buttons can take any of 33 button functions: the 29 of the other buttons plus the 4 arrow-only ones (Flash, Drive and two more), so the stock settings stay valid",
-      "block": 0,
-      "status": "not camera-tested (successor of button-unlock-arrows, camera-tested with the 29-function list)",
-      "origin": "Own work. Builds on button-unlock-arrows; the 4 arrow-only values are written in the 8 bytes right before the 29-function list (they held the tail of the old right-button list, which nothing else points to), and both arrow buttons point to the 33-value list. The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
-      "edits": [
-        {
-          "decoded_offset": "0x5c9778",
-          "old": "0900aa0130091a3b",
-          "new": "10001b08aa013009",
-          "note": "4 arrow-only values [16 Flash, 2075 Drive, 426, 2352] right before the sid 56 29-func list (0x5c9780)"
-        },
-        {
-          "decoded_offset": "0x5cb3ec",
-          "old": "80a70b6e",
-          "new": "98a70b6e",
-          "note": "sid 51 (Down): values ptr -> 33-func list (0x6e0ba798)"
-        },
-        {
-          "decoded_offset": "0x5cb3f4",
-          "old": "1000",
-          "new": "4200",
-          "note": "sid 51 (Down): list bytes 16 (8) -> 66 (33)"
-        },
-        {
-          "decoded_offset": "0x5cb400",
-          "old": "90a70b6e",
-          "new": "98a70b6e",
-          "note": "sid 53 (Right): values ptr -> 33-func list (0x6e0ba798)"
-        },
-        {
-          "decoded_offset": "0x5cb408",
-          "old": "1000",
-          "new": "4200",
-          "note": "sid 53 (Right): list bytes 16 (8) -> 66 (33)"
-        }
-      ]
-    },
-    {
-      "id": "bitrate-1080p-f75-n36",
-      "title": "Movie: 1080p Fine 24 -> 75 Mbps cap, Normal 16 -> 36 Mbps (30p/25p/24p); measured about 37-58 Mbps sustained in Fine, single seconds up to about 72; files still stop at 4 GB",
-      "block": 0,
-      "status": "camera-tested (body 2: 30p and 24p Fine and Normal, 25p Fine; body 1: 30p Fine and Normal)",
-      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). Changes only the bitrate tables; the camera picks H.264 level 5.0 by itself above 50 Mbps. Use a fast card.",
-      "edits": [
-        {
-          "decoded_offset": "0x61626c",
-          "old": "00366e01",
-          "new": "c0687804",
-          "note": "Table A 1080p 30p Fine: 24 -> 75 Mbps"
-        },
-        {
-          "decoded_offset": "0x616270",
-          "old": "0024f400",
-          "new": "00512502",
-          "note": "Table A 1080p 30p Normal: 16 -> 36 Mbps"
-        },
-        {
-          "decoded_offset": "0x61627c",
-          "old": "00366e01",
-          "new": "c0687804",
-          "note": "Table A 1080p 25p Fine: 24 -> 75 Mbps"
-        },
-        {
-          "decoded_offset": "0x616280",
-          "old": "0024f400",
-          "new": "00512502",
-          "note": "Table A 1080p 25p Normal: 16 -> 36 Mbps"
-        },
-        {
-          "decoded_offset": "0x61628c",
-          "old": "00366e01",
-          "new": "c0687804",
-          "note": "Table A 1080p 24p Fine: 24 -> 75 Mbps"
-        },
-        {
-          "decoded_offset": "0x616290",
-          "old": "0024f400",
-          "new": "00512502",
-          "note": "Table A 1080p 24p Normal: 16 -> 36 Mbps"
-        },
-        {
-          "decoded_offset": "0x6191e4",
-          "old": "00366e01",
-          "new": "c0687804",
-          "note": "Table B 1080p 30p Fine: 24 -> 75 Mbps"
-        },
-        {
-          "decoded_offset": "0x6191e8",
-          "old": "0024f400",
-          "new": "00512502",
-          "note": "Table B 1080p 30p Normal: 16 -> 36 Mbps"
-        },
-        {
-          "decoded_offset": "0x6191f4",
-          "old": "00366e01",
-          "new": "c0687804",
-          "note": "Table B 1080p 25p Fine: 24 -> 75 Mbps"
-        },
-        {
-          "decoded_offset": "0x6191f8",
-          "old": "0024f400",
-          "new": "00512502",
-          "note": "Table B 1080p 25p Normal: 16 -> 36 Mbps"
-        },
-        {
-          "decoded_offset": "0x619204",
-          "old": "00366e01",
-          "new": "c0687804",
-          "note": "Table B 1080p 24p Fine: 24 -> 75 Mbps"
-        },
-        {
-          "decoded_offset": "0x619208",
-          "old": "0024f400",
-          "new": "00512502",
-          "note": "Table B 1080p 24p Normal: 16 -> 36 Mbps"
-        }
-      ],
-      "superseded_by": "bitrate-1080p-f75-n36-rt52"
-    },
-    {
-      "id": "bitrate-1080p-f75-n36-rt52",
-      "title": "Movie: 1080p Fine 24 -> 75 Mbps cap, Normal 16 -> 36 Mbps (30p/25p/24p), like bitrate-1080p-f75-n36, but the remaining-time display counts Fine as 52 Mbps (estimate) instead of 75; files still stop at 4 GB",
-      "block": 0,
-      "status": "not camera-tested (recording bytes as bitrate-1080p-f75-n36, camera-tested; only the 3 Table B Fine values differ)",
-      "origin": "Own work. Same Table A (real recording cap) as bitrate-1080p-f75-n36. Table B is read only by the remaining-time estimate (static read, decoded 0x4285ba; the literal at 0x425fb8 is the end bound of the table before it). 52 Mbps is an estimate of the sustained Fine bitrate, not a measured value. Use a fast card.",
-      "edits": [
-        {
-          "decoded_offset": "0x61626c",
-          "old": "00366e01",
-          "new": "c0687804",
-          "note": "Table A 1080p 30p Fine: 24 -> 75 Mbps"
-        },
-        {
-          "decoded_offset": "0x616270",
-          "old": "0024f400",
-          "new": "00512502",
-          "note": "Table A 1080p 30p Normal: 16 -> 36 Mbps"
-        },
-        {
-          "decoded_offset": "0x61627c",
-          "old": "00366e01",
-          "new": "c0687804",
-          "note": "Table A 1080p 25p Fine: 24 -> 75 Mbps"
-        },
-        {
-          "decoded_offset": "0x616280",
-          "old": "0024f400",
-          "new": "00512502",
-          "note": "Table A 1080p 25p Normal: 16 -> 36 Mbps"
-        },
-        {
-          "decoded_offset": "0x61628c",
-          "old": "00366e01",
-          "new": "c0687804",
-          "note": "Table A 1080p 24p Fine: 24 -> 75 Mbps"
-        },
-        {
-          "decoded_offset": "0x616290",
-          "old": "0024f400",
-          "new": "00512502",
-          "note": "Table A 1080p 24p Normal: 16 -> 36 Mbps"
-        },
-        {
-          "decoded_offset": "0x6191e4",
-          "old": "00366e01",
-          "new": "00751903",
-          "note": "Table B 1080p 30p Fine: 24 -> 52 Mbps (remaining-time estimate only)"
-        },
-        {
-          "decoded_offset": "0x6191e8",
-          "old": "0024f400",
-          "new": "00512502",
-          "note": "Table B 1080p 30p Normal: 16 -> 36 Mbps (remaining-time estimate only)"
-        },
-        {
-          "decoded_offset": "0x6191f4",
-          "old": "00366e01",
-          "new": "00751903",
-          "note": "Table B 1080p 25p Fine: 24 -> 52 Mbps (remaining-time estimate only)"
-        },
-        {
-          "decoded_offset": "0x6191f8",
-          "old": "0024f400",
-          "new": "00512502",
-          "note": "Table B 1080p 25p Normal: 16 -> 36 Mbps (remaining-time estimate only)"
-        },
-        {
-          "decoded_offset": "0x619204",
-          "old": "00366e01",
-          "new": "00751903",
-          "note": "Table B 1080p 24p Fine: 24 -> 52 Mbps (remaining-time estimate only)"
-        },
-        {
-          "decoded_offset": "0x619208",
-          "old": "0024f400",
-          "new": "00512502",
-          "note": "Table B 1080p 24p Normal: 16 -> 36 Mbps (remaining-time estimate only)"
-        }
-      ]
-    },
-    {
-      "id": "usb-d0de-vbat",
-      "title": "USB: PTP property d0de returns the battery voltage (sum of 4 samples; volts ~ value x 0.002445)",
-      "block": 0,
-      "status": "camera-tested (body 1 and body 2)",
-      "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). Adds 35 bytes of code in an unused 0xFF area of the main block and points the d0de getter to it (first code patch, not a table change). Calibrated with a multimeter at 4 points.",
-      "edits": [
-        {
-          "decoded_offset": "0x26ff0",
-          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-          "new": "fcacc65ea9a0fcadc85ea9a0e4fcadca5ea9a0e4fcadcc5ea9a0e4f070800261de0000",
-          "note": "stub @0x6db18010: return sum of battery-voltage samples 1-4 (0xa0a95ec6..cc); V ~ value x 0.002445"
-        },
-        {
-          "decoded_offset": "0x102e39c",
-          "old": "5feaa46e",
-          "new": "1080b16d",
-          "note": "PTP 0xd0de getter -> stub"
-        }
-      ]
-    },
-    {
-      "id": "osd-battery-percent-lv",
-      "title": "LV/SCP: battery level as NN% top left instead of the battery icon; hides with Info 'image only'",
-      "block": 0,
-      "status": "camera-tested (body 2, first logged as body 1; LV Info settings at default)",
-      "origin": "Own work (2026-12-18). Code in an unused 0xFF area of the main block, hooked at the exit of the display update. Percent from the battery-voltage samples (smoothed, +-1 % hysteresis; with a HLD-7 grip the mean of body and grip pack), green, red below 10 %. Look (digits in the camera's own LV font, top left) inspired by the fenykl mod for the E-M10 II (MIT, Josef Gajdusek); no code from it.",
-      "edits": [
-        {
-          "decoded_offset": "0x27400",
-          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-          "new": "cff8fca21c7c4960f1daaa00c810f06afaca0108c80dfaca0403c8118000cc3800fca935dd9a60a500c8f38000fcaec65ea9a0fcafc85ea9a0eefcafca5ea9a0eefcafcc5ea9a0eefaca6009c00afacad80ec1048001a000c911fca11c88b16df1d5a500c905cc4002fcdc8c9f7660f80c00fccb00aa86adc40cfccb001297adc604ca05cc2202f8fee0f89214800af8920bf8b814f86408fa950000fcdd2c87b16dfa941800a000c90b850a8a0a800acc3401fcacc65ea9a0fcadc85ea9a0e4fcadca5ea9a0e4fcadcc5ea9a0e4fca11888b16df1d5a500c909818a40f619ca0c86f8c6068ffff61ee9e1fc851888b16d84f8c406fac8300bc31bfac8e80dc219fac0d0f4f8c403fcded486b16df162f042ca088000ca04806483fcae98186b60f8ee01c874f8ee10c86ffcae96186b60fcada0186b60f8ee10c80ffcaed45ea9a0f8ed01c94bca0dfcaed65ea9a0f8ed10c93efaca5802c040facab603c13a888504f614fac0e4fffac8300bc31bfac8e80dc219fac0d0f4f8c403fcded486b16df162f042ca088000ca048064ca048000ecf8c401ca038cfca11488b16df1d5a565c60f822a01a6c009862a01a2c00384fc811488b16da00ac20cfcdd3487b16dfa941800a064c0048063a00ac209818a0b800aca0f850028f62901a00ac2fa82800bf89608f89a09f8920afcdf00aa86adfab500008009f6142806f163fa9c04008000f89213fab40800fa910c008000f89210f8b810a003c005cc6100f8b80cf8b90df8960cf8b90ef8960df8b90ff8960e8a0df6188a16f618fcde2090b16df162fab30400f8b8108a0df618f163fab700008a169c850df04249fab11800f161f041f0504129ffc9f0f16f2affc9e7f8b8102801f89210cc9bfff8b813a001c2188001f89213fab30400fcd300340800fa9c0400cc71fff8b814fc811c88b16df8fe20cef8fc82e6684960dc0e28b0000000010102020303030404050506060707080809090a0b0d0e10121315181a1d1f222426292b2d2f3132343637393b3c3e3f404243454647484a4b4c4d4f50515252535455565758595a5a5b5c5c5d5e5f5f6061616263636407040406010607070703030601060707ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000",
-          "note": "code @0x6db18420: exit hook of cw_updateDisplay draws NN% (Layer 3, both banks, single pass); level byte 0x609add35 == 0 (Info: image only) clears it; LUT and inks behind the code; state words in the last 16 bytes"
-        },
-        {
-          "decoded_offset": "0x28000",
-          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-          "note": "12 glyphs 13x22 as colour codes 0-6: digits 0-9 decoded at apply time from block 1 of the user's original file (the camera's LV info digits; no firmware bytes stored here), then blank and an own '%'",
-          "new_from_original": {
-            "block": 1,
-            "size": [
-              13,
-              22
-            ],
-            "colors": {
-              "red": {
-                "00": 0,
-                "0d": 1,
-                "0e": 2,
-                "0f": 3,
-                "10": 4,
-                "11": 5,
-                "12": 6
-              },
-              "green": {
-                "00": 0,
-                "07": 1,
-                "08": 2,
-                "09": 3,
-                "10": 4,
-                "11": 5,
-                "12": 6
-              }
-            },
-            "glyphs": [
-              {
-                "char": "0",
-                "offset": "0x27028",
-                "colors": "red"
-              },
-              {
-                "char": "1",
-                "offset": "0x271e0",
-                "colors": "green"
-              },
-              {
-                "char": "2",
-                "offset": "0x26844",
-                "colors": "red"
-              },
-              {
-                "char": "3",
-                "offset": "0x26934",
-                "colors": "red"
-              },
-              {
-                "char": "4",
-                "offset": "0x26a2c",
-                "colors": "red"
-              },
-              {
-                "char": "5",
-                "offset": "0x26b1c",
-                "colors": "red"
-              },
-              {
-                "char": "6",
-                "offset": "0x26c10",
-                "colors": "red"
-              },
-              {
-                "char": "7",
-                "offset": "0x26d18",
-                "colors": "red"
-              },
-              {
-                "char": "8",
-                "offset": "0x26e04",
-                "colors": "red"
-              },
-              {
-                "char": "9",
-                "offset": "0x26f1c",
-                "colors": "red"
-              }
-            ],
-            "tail": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005040404050000000504040505040101010405000504010104040101040101040604010104050401010401010405040101040604010104010104040101040506040101040101040401010406060504010101040401010405060000050404040504010104060600000006060504010104050600000000000004010104050606000000000005040101040404040500000000040101040401010104050000050401010401010401010400000401010404010104010104000504010104040101040101040004010104050401010401010400040101040605040101010405000504040506000504040405060000060606060000060606060600000000000000000000000000"
-          }
-        },
-        {
-          "decoded_offset": "0xbce978",
-          "old": "c805",
-          "new": "cbcb",
-          "note": "UpdateBatteryIcon: always take the hide branch (stock battery icon off)"
-        },
-        {
-          "decoded_offset": "0xb29eb6",
-          "old": "fc82e6684960",
-          "new": "dc4ad54fffcb",
-          "note": "cw_updateDisplay exit -> code"
-        }
-      ]
-    },
-    {
-      "id": "usb-dev-peek",
-      "title": "DEV ONLY: read camera RAM over USB (d0b6 = address, d0b7 = the 32-bit word there)",
-      "block": 0,
-      "dev_only": true,
-      "status": "camera-tested (body 2, 2026-12-21: selftest all PASS, in a test build with osd-battery-percent-lv and one extra marker edit); debug tool, never in a normal build",
-      "origin": "Own work (2026-12-19). Two PTP properties that no app here uses (d0b6/d0b7, stock: 4-value lists) become UINT32 range properties backed by small own code in the free area 0x28e00..0x28fff; range list is the camera's own d059 list (0..0xFFFFFFFF). Read only: no write, no code execution. Idea of a USB memory peek after the fujihack project (GPL-3.0); no code, headers or tables taken from it.",
-      "edits": [
-        {
-          "decoded_offset": "0x28e00",
-          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-          "new": "fc851ca0b16d8001de0000fffffffffffca41ca0b16d60800461de0000fffffffca51ca0b16d84fce0030000f0fcc800000060c80dfcc8000000a0c80504ca09f1d0f1e474f1e064800461de0000",
-          "note": "own MN10300 stubs @0x6db19e20: d0b6 setter stores the address, d0b6 getter returns it, d0b7 getter reads the u32 there (only 4-aligned 0x6xxxxxxx/0xAxxxxxxx, else 0); armed-address word @0x6db1a01c (0xFF in the file = rejected)"
-        },
-        {
-          "decoded_offset": "0x102df32",
-          "old": "0000",
-          "new": "0100",
-          "note": "PTP 0xd0b6 record dynflag"
-        },
-        {
-          "decoded_offset": "0x102df34",
-          "old": "07a8a46e",
-          "new": "00000000",
-          "note": "PTP 0xd0b6 record upd"
-        },
-        {
-          "decoded_offset": "0x102df38",
-          "old": "76a8a46e",
-          "new": "7eaba46e",
-          "note": "PTP 0xd0b6 record dsc"
-        },
-        {
-          "decoded_offset": "0x102df3c",
-          "old": "2baea46e",
-          "new": "309eb16d",
-          "note": "PTP 0xd0b6 record get"
-        },
-        {
-          "decoded_offset": "0x102df40",
-          "old": "1aafa46e",
-          "new": "209eb16d",
-          "note": "PTP 0xd0b6 record set"
-        },
-        {
-          "decoded_offset": "0x102df44",
-          "old": "c902",
-          "new": "ffff",
-          "note": "PTP 0xd0b6 record mode_id"
-        },
-        {
-          "decoded_offset": "0x102df46",
-          "old": "0000",
-          "new": "ffff",
-          "note": "PTP 0xd0b6 record unk16"
-        },
-        {
-          "decoded_offset": "0x102df48",
-          "old": "40d5b16e",
-          "new": "a0cab16e",
-          "note": "PTP 0xd0b6 record list_ptr"
-        },
-        {
-          "decoded_offset": "0x102df4c",
-          "old": "0400",
-          "new": "0300",
-          "note": "PTP 0xd0b6 record n"
-        },
-        {
-          "decoded_offset": "0x102df54",
-          "old": "0400",
-          "new": "0600",
-          "note": "PTP 0xd0b6 record datatype"
-        },
-        {
-          "decoded_offset": "0x102df57",
-          "old": "02",
-          "new": "01",
-          "note": "PTP 0xd0b6 record form"
-        },
-        {
-          "decoded_offset": "0x102df5a",
-          "old": "0000",
-          "new": "0100",
-          "note": "PTP 0xd0b7 record dynflag"
-        },
-        {
-          "decoded_offset": "0x102df5c",
-          "old": "07a8a46e",
-          "new": "00000000",
-          "note": "PTP 0xd0b7 record upd"
-        },
-        {
-          "decoded_offset": "0x102df60",
-          "old": "76a8a46e",
-          "new": "7eaba46e",
-          "note": "PTP 0xd0b7 record dsc"
-        },
-        {
-          "decoded_offset": "0x102df64",
-          "old": "2baea46e",
-          "new": "409eb16d",
-          "note": "PTP 0xd0b7 record get"
-        },
-        {
-          "decoded_offset": "0x102df68",
-          "old": "1aafa46e",
-          "new": "00000000",
-          "note": "PTP 0xd0b7 record set"
-        },
-        {
-          "decoded_offset": "0x102df6c",
-          "old": "ca02",
-          "new": "ffff",
-          "note": "PTP 0xd0b7 record mode_id"
-        },
-        {
-          "decoded_offset": "0x102df6e",
-          "old": "0000",
-          "new": "ffff",
-          "note": "PTP 0xd0b7 record unk16"
-        },
-        {
-          "decoded_offset": "0x102df70",
-          "old": "40d5b16e",
-          "new": "a0cab16e",
-          "note": "PTP 0xd0b7 record list_ptr"
-        },
-        {
-          "decoded_offset": "0x102df74",
-          "old": "0400",
-          "new": "0300",
-          "note": "PTP 0xd0b7 record n"
-        },
-        {
-          "decoded_offset": "0x102df7c",
-          "old": "0400",
-          "new": "0600",
-          "note": "PTP 0xd0b7 record datatype"
-        },
-        {
-          "decoded_offset": "0x102df7e",
-          "old": "01",
-          "new": "00",
-          "note": "PTP 0xd0b7 record rw"
-        },
-        {
-          "decoded_offset": "0x102df7f",
-          "old": "02",
-          "new": "01",
-          "note": "PTP 0xd0b7 record form"
-        }
-      ]
-    },
-    {
-      "id": "usb-shutter-count",
-      "title": "Release count over USB (PTP d05f, UINT32; counts every release, silent shutter included)",
-      "block": 0,
-      "status": "camera-tested (body 2, 2026-12-21: d05f = UINT32 read only, equals the counter read by usb-dev-peek, +1 per shot; silent shots count too)",
-      "origin": "Own work (2026-12-21). PTP d05f (stock: a fixed number 5000, read-only, used by no known app) becomes a read-only UINT32 that returns the camera's release counter (address 0x6099fd2c, found with usb-dev-peek). 16 bytes of code at 0x27800; record shaped like the camera-tested d0b7 of usb-dev-peek (range list of d059).",
-      "edits": [
-        {
-          "decoded_offset": "0x27800",
-          "old": "ffffffffffffffffffffffffff",
-          "new": "fca42cfd996060800461de0000",
-          "note": "own getter @0x6db18820: returns the u32 at 0x6099fd2c (release counter, the 'R' value of the hidden maintenance page; fixed address, set up at start from a static table)"
-        },
-        {
-          "decoded_offset": "0x102d5d4",
-          "old": "07a8a46e",
-          "new": "00000000",
-          "note": "PTP 0xd05f record upd"
-        },
-        {
-          "decoded_offset": "0x102d5d8",
-          "old": "dea9a46e",
-          "new": "7eaba46e",
-          "note": "PTP 0xd05f record dsc"
-        },
-        {
-          "decoded_offset": "0x102d5dc",
-          "old": "29caa46e",
-          "new": "2088b16d",
-          "note": "PTP 0xd05f record get (stock: fixed value 5000, read by no known app)"
-        },
-        {
-          "decoded_offset": "0x102d5e8",
-          "old": "e8cab16e",
-          "new": "a0cab16e",
-          "note": "PTP 0xd05f record list_ptr"
-        },
-        {
-          "decoded_offset": "0x102d5ec",
-          "old": "0100",
-          "new": "0300",
-          "note": "PTP 0xd05f record n"
-        },
-        {
-          "decoded_offset": "0x102d5f4",
-          "old": "0400",
-          "new": "0600",
-          "note": "PTP 0xd05f record datatype"
-        },
-        {
-          "decoded_offset": "0x102d5f7",
-          "old": "02",
-          "new": "01",
-          "note": "PTP 0xd05f record form"
-        }
-      ]
-    },
-    {
-      "id": "usb-sensor-temp",
-      "title": "Sensor temperature over USB (PTP d056: low 16 bits = signed deg C)",
-      "block": 0,
-      "status": "camera-tested (body 2, 2026-12-21: d056 = UINT32 read only, low 16 bits equal the word read by usb-dev-peek: 29, 29, 30 in live view)",
-      "origin": "Own work (2026-12-21). PTP d056 (stock: whether the level gauge pitch is valid, read by no known app) becomes a read-only UINT32 whose low 16 bits are the sensor temperature (signed, deg C) at 0xa0a57918, found with usb-dev-peek. 13 bytes of code at 0x27810; record shaped like the camera-tested usb-shutter-count record.",
-      "edits": [
-        {
-          "decoded_offset": "0x27810",
-          "old": "ffffffffffffffffffffffffff",
-          "new": "fcac1879a5a060800461de0000",
-          "note": "own getter @0x6db18830: movhu (0xa0a57918) = sensor temperature (s16, deg C; the value of the debug command ccd_temp), returned zero-extended in a u32"
-        },
-        {
-          "decoded_offset": "0x102d46c",
-          "old": "07a8a46e",
-          "new": "00000000",
-          "note": "PTP 0xd056 record upd"
-        },
-        {
-          "decoded_offset": "0x102d470",
-          "old": "dea9a46e",
-          "new": "7eaba46e",
-          "note": "PTP 0xd056 record dsc"
-        },
-        {
-          "decoded_offset": "0x102d474",
-          "old": "e3c0a46e",
-          "new": "3088b16d",
-          "note": "PTP 0xd056 record get (stock: level pitch valid flag 1/2, read by no known app)"
-        },
-        {
-          "decoded_offset": "0x102d480",
-          "old": "48cab16e",
-          "new": "a0cab16e",
-          "note": "PTP 0xd056 record list_ptr"
-        },
-        {
-          "decoded_offset": "0x102d484",
-          "old": "0200",
-          "new": "0300",
-          "note": "PTP 0xd056 record n"
-        },
-        {
-          "decoded_offset": "0x102d48c",
-          "old": "0400",
-          "new": "0600",
-          "note": "PTP 0xd056 record datatype"
-        },
-        {
-          "decoded_offset": "0x102d48f",
-          "old": "02",
-          "new": "01",
-          "note": "PTP 0xd056 record form"
-        }
-      ]
+     "decoded_offset": "0x1d215d",
+     "old": "c807",
+     "new": "cbcb"
     }
-  ],
-  "golden": {
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s": "0a46b6cb13f34ed500d939371cee79216199f48e014306afdf58acd05d90bc4a",
-    "focus-stacking": "c9c04c6d5ad01234995905b9be0d2d8bbeaa3341966e41dd99e73ac174ee7841",
-    "focus-stacking+video-unlimited": "f054725d1d01a58f4cdc978fc99bd39c4b3dfc83219c9d8e6ea168af332bd337",
-    "usb-color-creator+usb-partial-color": "ff3e859242031ff36fc8f6eb7e4c9695c302e175284c9f81f190118844ca5cc8",
-    "focus-stacking+usb-color-creator+usb-partial-color": "9a4a1b85e2264bec27ce4afb7d323bd6cd2aca369300a0b368e8af92a2431cfe",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color": "56071d3da47999b9a623924ca2d530af9135cfaa83d540458f2af83db46c592f",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s": "ff01f77b2659af904584e5bca969c0a38e0a417dffaac4bdbebd8ce0c51c2e64",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+button-unlock-arrows": "b6be91393960fde7a10f42fc3e533bde5a330a723ba99144b89590ea5cb5bd86",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+bitrate-1080p-f75-n36": "751039b931c98a4f0329a51075451f3ced35515728e1381d07130728805f1071",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+usb-d0de-vbat": "46507fbe865464d176fa44c1a2a6b9e3f3f8dcacac7126891fbf026a07b54ca6",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat": "28448adc7ebb0734801dbd7834b318da7ed81d6672c6068ffd4a751451dca741",
-    "backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat": "a4a57c94c76b22332296b1be4d8bd87e23b330041a6afd3df5e5333528f16b0e",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+button-unlock-arrows-33": "b00648f9a0d11ce9a34acb2b70a50181abae3373a2783f7c7d615b4cf4358c33",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+bitrate-1080p-f75-n36-rt52": "20955e3dc77ee2504b69f3ad4142db7dc3e8297cbed50de367b2cea61b9ffbfd",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-33+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat": "03ae845e23dfe11fdf105df840a76696094b20677747c5368368a63cc4ba4d91",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv": "e2480307bd66643aef24d5c0700f0541dedb04c55030c8a22a7203ad2b120898",
-    "osd-battery-percent-lv": "7176524a56162ac6a46105914b8daf9f6817420ac321cd434ffa05ce0ca25e55",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-33+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat+osd-battery-percent-lv": "21df0d7c0af79994377819802b05746ec6d8b5c65e44e4c551d0f68e0b5e8368",
-    "usb-dev-peek": "498f621ed1e4ac4b4ebbd4853b1b3620036c4adf67fe840fca670a3a88d67e68",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek": "1a7c589dcf46b331bed9c6f919e2150c76872bca8e24e05950809a2b374e1634",
-    "usb-shutter-count": "5005d83e47e613a34db0fb55b602d67a8f39dc65325b9ff677e1a7b11d79d96a",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count": "5d2991713843898002b37481d12ffb1b3954815aef20fe947ac9ecbeb64559b7",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count": "548daae0d102016a18ea0c9b62fd117ca0ffb9e906cec7218ceb984b4b2fb46c",
-    "usb-sensor-temp": "2c12e84d4071bdccfc8aa9fef16884a730042cef328641ddaceaea91fd22fa1f",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count+usb-sensor-temp": "1e0d1aa4bf1162c8ac10c25ffd316bb14faeefe8db0e06fe182ece4a83669c09",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp": "2d7ac4377b3e607e0f958f4defcf9744cfa47d3c237de58562d8abb2b939e079"
+   ]
+  },
+  {
+   "id": "video-unlimited",
+   "title": "Video recording without the 29:59 limit (early return in the duration routine; the 4 GB FAT32 file size limit still applies)",
+   "block": 0,
+   "status": "runs on body 1 and body 2; limit removal not verified (no clip over 29:59 recorded)",
+   "origin": "Third-party patch. The 12 bytes at decoded 0x378839 are part of the patched E-M1 4.6 file published in the xdel collection (http://xdel.ru/downloads/olympus-firmware/patched/e-m1_v46.rar; recorded in oly_fw_analysis/provenance/historical-patches.json). Original author not known. Not our work: please credit xdel.",
+   "edits": [
+    {
+     "decoded_offset": "0x378839",
+     "old": "1ca006c80ca003c808a004c8",
+     "new": "fccc1000007060881cdf8008"
+    }
+   ]
+  },
+  {
+   "id": "usb-color-creator",
+   "title": "USB: Color Creator hue (0-29) and saturation (-4..+3) as PTP properties d0b4/d0b5 (replaces the unused rows PixelSet3/4)",
+   "block": 0,
+   "status": "camera-tested (body 1 and body 2)",
+   "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-11-28). Independent of the third-party patches: touches only rows of the USB property table.",
+   "edits": [
+    {
+     "decoded_offset": "0x102dee8",
+     "old": "76a8a46e",
+     "new": "7eaba46e",
+     "note": "d0b4 -> CC hue (range 0..29): desc handler"
+    },
+    {
+     "decoded_offset": "0x102deec",
+     "old": "2baea46e",
+     "new": "8caea46e",
+     "note": "d0b4 -> CC hue (range 0..29): get handler"
+    },
+    {
+     "decoded_offset": "0x102def0",
+     "old": "1aafa46e",
+     "new": "73afa46e",
+     "note": "d0b4 -> CC hue (range 0..29): set handler"
+    },
+    {
+     "decoded_offset": "0x102def4",
+     "old": "c302",
+     "new": "6902",
+     "note": "d0b4 -> CC hue (range 0..29): mode_id"
+    },
+    {
+     "decoded_offset": "0x102def8",
+     "old": "30d5b16e",
+     "new": "b8d6b16e",
+     "note": "d0b4 -> CC hue (range 0..29): list ptr (d0e2 list {0,29,1})"
+    },
+    {
+     "decoded_offset": "0x102defc",
+     "old": "0200",
+     "new": "0300",
+     "note": "d0b4 -> CC hue (range 0..29): n"
+    },
+    {
+     "decoded_offset": "0x102df07",
+     "old": "02",
+     "new": "01",
+     "note": "d0b4 -> CC hue (range 0..29): form (2 enum -> 1 range)"
+    },
+    {
+     "decoded_offset": "0x102df1c",
+     "old": "c402",
+     "new": "6a02",
+     "note": "d0b5 -> CC saturation (enum -4..+3): mode_id"
+    },
+    {
+     "decoded_offset": "0x102df20",
+     "old": "30d5b16e",
+     "new": "d0c4b16e",
+     "note": "d0b5 -> CC saturation (enum -4..+3): list ptr (d031 list from -4)"
+    },
+    {
+     "decoded_offset": "0x102df24",
+     "old": "0200",
+     "new": "0800",
+     "note": "d0b5 -> CC saturation (enum -4..+3): n"
+    },
+    {
+     "decoded_offset": "0x102df26",
+     "old": "0100",
+     "new": "0000",
+     "note": "d0b5 -> CC saturation (enum -4..+3): cmp width (1 -> 0 signed 16-bit, as d031)"
+    }
+   ]
+  },
+  {
+   "id": "usb-partial-color",
+   "title": "USB: Partial Color hue (0-17) as PTP property d0b3 (replaces the unused row PixelSet2)",
+   "block": 0,
+   "status": "camera-tested (body 1 and body 2)",
+   "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-11-28). Independent of the third-party patches: touches only rows of the USB property table.",
+   "edits": [
+    {
+     "decoded_offset": "0x102decc",
+     "old": "c202",
+     "new": "9702",
+     "note": "d0b3 -> Partial Color hue (enum 0..17): mode_id (0x2c2 PixelSet2 -> 0x297 colorphase)"
+    },
+    {
+     "decoded_offset": "0x102ded0",
+     "old": "30d5b16e",
+     "new": "b0d3b16e",
+     "note": "d0b3 -> Partial Color hue (enum 0..17): list ptr (d0b0 list from entry 20 = value 0)"
+    },
+    {
+     "decoded_offset": "0x102ded4",
+     "old": "0200",
+     "new": "1200",
+     "note": "d0b3 -> Partial Color hue (enum 0..17): n (2 -> 18)"
+    }
+   ]
+  },
+  {
+   "id": "sleep-15s",
+   "title": "Sleep: the 1 min entry becomes 15 sec (set Sleep to 3 min before flashing or restoring)",
+   "block": 0,
+   "status": "camera-tested (body 1 and body 2)",
+   "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-07). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
+   "edits": [
+    {
+     "decoded_offset": "0x5c9874",
+     "old": "3c00",
+     "new": "0f00",
+     "note": "Sleep value list: 60 s -> 15 s"
+    },
+    {
+     "decoded_offset": "0xb1e6fd",
+     "old": "60ea0000",
+     "new": "983a0000",
+     "note": "seconds-to-ms converter: 60000 ms -> 15000 ms"
+    },
+    {
+     "decoded_offset": "0xb1e701",
+     "old": "a03c",
+     "new": "a00f",
+     "note": "seconds-to-ms converter: compare with 15 instead of 60"
+    },
+    {
+     "decoded_offset": "0xe163c4",
+     "old": "3c0000000100ad00146e906e",
+     "new": "0f0000000100f7002c77906e",
+     "note": "menu list, first copy: {60, '1' min} -> {15, '15' sec}"
+    },
+    {
+     "decoded_offset": "0xe17868",
+     "old": "3c0000000100ad00146e906e",
+     "new": "0f0000000100f7002c77906e",
+     "note": "menu list, second copy: {60, '1' min} -> {15, '15' sec}"
+    }
+   ]
+  },
+  {
+   "id": "backlight-5s",
+   "title": "LCD Backlight: the 8 sec entry becomes 5 sec (set LCD Backlight to 30 sec, 1 min or Hold before flashing or restoring)",
+   "block": 0,
+   "status": "camera-tested (body 1 and body 2)",
+   "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
+   "edits": [
+    {
+     "decoded_offset": "0x5c9c45",
+     "old": "08",
+     "new": "05",
+     "note": "Backlight value list (sid 161): 8 s -> 5 s"
+    },
+    {
+     "decoded_offset": "0xe16334",
+     "old": "080000000100f7008c71906e",
+     "new": "050000000100f7000871906e",
+     "note": "Backlight menu label copy 1: {8, '8' sec} -> {5, '5' sec}"
+    },
+    {
+     "decoded_offset": "0xe177d8",
+     "old": "080000000100f7008c71906e",
+     "new": "050000000100f7000871906e",
+     "note": "Backlight menu label copy 2: {8, '8' sec} -> {5, '5' sec}"
+    }
+   ]
+  },
+  {
+   "id": "button-unlock-arrows",
+   "title": "Buttons: the right and down arrow buttons can take any of the 29 button functions (set both to ISO, WB, AF Area or Off before flashing or restoring)",
+   "block": 0,
+   "status": "camera-tested (body 1 and body 2)",
+   "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
+   "edits": [
+    {
+     "decoded_offset": "0x5cb3ec",
+     "old": "80a70b6e",
+     "new": "a0a70b6e",
+     "note": "sid 51 (Down): values ptr -> sid 56 29-func list"
+    },
+    {
+     "decoded_offset": "0x5cb3f4",
+     "old": "1000",
+     "new": "3a00",
+     "note": "sid 51 (Down): list bytes 16 (8) -> 58 (29)"
+    },
+    {
+     "decoded_offset": "0x5cb400",
+     "old": "90a70b6e",
+     "new": "a0a70b6e",
+     "note": "sid 53 (Right): values ptr -> sid 56 29-func list"
+    },
+    {
+     "decoded_offset": "0x5cb408",
+     "old": "1000",
+     "new": "3a00",
+     "note": "sid 53 (Right): list bytes 16 (8) -> 58 (29)"
+    }
+   ],
+   "superseded_by": "button-unlock-arrows-33"
+  },
+  {
+   "id": "button-unlock-arrows-33",
+   "title": "Buttons: the right and down arrow buttons can take any of 33 button functions: the 29 of the other buttons plus the 4 arrow-only ones (Flash, Drive and two more), so the stock settings stay valid",
+   "block": 0,
+   "status": "not camera-tested (successor of button-unlock-arrows, camera-tested with the 29-function list)",
+   "origin": "Own work. Builds on button-unlock-arrows; the 4 arrow-only values are written in the 8 bytes right before the 29-function list (they held the tail of the old right-button list, which nothing else points to), and both arrow buttons point to the 33-value list. The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
+   "edits": [
+    {
+     "decoded_offset": "0x5c9778",
+     "old": "0900aa0130091a3b",
+     "new": "10001b08aa013009",
+     "note": "4 arrow-only values [16 Flash, 2075 Drive, 426, 2352] right before the sid 56 29-func list (0x5c9780)"
+    },
+    {
+     "decoded_offset": "0x5cb3ec",
+     "old": "80a70b6e",
+     "new": "98a70b6e",
+     "note": "sid 51 (Down): values ptr -> 33-func list (0x6e0ba798)"
+    },
+    {
+     "decoded_offset": "0x5cb3f4",
+     "old": "1000",
+     "new": "4200",
+     "note": "sid 51 (Down): list bytes 16 (8) -> 66 (33)"
+    },
+    {
+     "decoded_offset": "0x5cb400",
+     "old": "90a70b6e",
+     "new": "98a70b6e",
+     "note": "sid 53 (Right): values ptr -> 33-func list (0x6e0ba798)"
+    },
+    {
+     "decoded_offset": "0x5cb408",
+     "old": "1000",
+     "new": "4200",
+     "note": "sid 53 (Right): list bytes 16 (8) -> 66 (33)"
+    }
+   ]
+  },
+  {
+   "id": "bitrate-1080p-f75-n36",
+   "title": "Movie: 1080p Fine 24 -> 75 Mbps cap, Normal 16 -> 36 Mbps (30p/25p/24p); measured about 37-58 Mbps sustained in Fine, single seconds up to about 72; files still stop at 4 GB",
+   "block": 0,
+   "status": "camera-tested (body 2: 30p and 24p Fine and Normal, 25p Fine; body 1: 30p Fine and Normal)",
+   "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). Changes only the bitrate tables; the camera picks H.264 level 5.0 by itself above 50 Mbps. Use a fast card.",
+   "edits": [
+    {
+     "decoded_offset": "0x61626c",
+     "old": "00366e01",
+     "new": "c0687804",
+     "note": "Table A 1080p 30p Fine: 24 -> 75 Mbps"
+    },
+    {
+     "decoded_offset": "0x616270",
+     "old": "0024f400",
+     "new": "00512502",
+     "note": "Table A 1080p 30p Normal: 16 -> 36 Mbps"
+    },
+    {
+     "decoded_offset": "0x61627c",
+     "old": "00366e01",
+     "new": "c0687804",
+     "note": "Table A 1080p 25p Fine: 24 -> 75 Mbps"
+    },
+    {
+     "decoded_offset": "0x616280",
+     "old": "0024f400",
+     "new": "00512502",
+     "note": "Table A 1080p 25p Normal: 16 -> 36 Mbps"
+    },
+    {
+     "decoded_offset": "0x61628c",
+     "old": "00366e01",
+     "new": "c0687804",
+     "note": "Table A 1080p 24p Fine: 24 -> 75 Mbps"
+    },
+    {
+     "decoded_offset": "0x616290",
+     "old": "0024f400",
+     "new": "00512502",
+     "note": "Table A 1080p 24p Normal: 16 -> 36 Mbps"
+    },
+    {
+     "decoded_offset": "0x6191e4",
+     "old": "00366e01",
+     "new": "c0687804",
+     "note": "Table B 1080p 30p Fine: 24 -> 75 Mbps"
+    },
+    {
+     "decoded_offset": "0x6191e8",
+     "old": "0024f400",
+     "new": "00512502",
+     "note": "Table B 1080p 30p Normal: 16 -> 36 Mbps"
+    },
+    {
+     "decoded_offset": "0x6191f4",
+     "old": "00366e01",
+     "new": "c0687804",
+     "note": "Table B 1080p 25p Fine: 24 -> 75 Mbps"
+    },
+    {
+     "decoded_offset": "0x6191f8",
+     "old": "0024f400",
+     "new": "00512502",
+     "note": "Table B 1080p 25p Normal: 16 -> 36 Mbps"
+    },
+    {
+     "decoded_offset": "0x619204",
+     "old": "00366e01",
+     "new": "c0687804",
+     "note": "Table B 1080p 24p Fine: 24 -> 75 Mbps"
+    },
+    {
+     "decoded_offset": "0x619208",
+     "old": "0024f400",
+     "new": "00512502",
+     "note": "Table B 1080p 24p Normal: 16 -> 36 Mbps"
+    }
+   ],
+   "superseded_by": "bitrate-1080p-f75-n36-rt52"
+  },
+  {
+   "id": "bitrate-1080p-f75-n36-rt52",
+   "title": "Movie: 1080p Fine 24 -> 75 Mbps cap, Normal 16 -> 36 Mbps (30p/25p/24p), like bitrate-1080p-f75-n36, but the remaining-time display counts Fine as 52 Mbps (estimate) instead of 75; files still stop at 4 GB",
+   "block": 0,
+   "status": "not camera-tested (recording bytes as bitrate-1080p-f75-n36, camera-tested; only the 3 Table B Fine values differ)",
+   "origin": "Own work. Same Table A (real recording cap) as bitrate-1080p-f75-n36. Table B is read only by the remaining-time estimate (static read, decoded 0x4285ba; the literal at 0x425fb8 is the end bound of the table before it). 52 Mbps is an estimate of the sustained Fine bitrate, not a measured value. Use a fast card.",
+   "edits": [
+    {
+     "decoded_offset": "0x61626c",
+     "old": "00366e01",
+     "new": "c0687804",
+     "note": "Table A 1080p 30p Fine: 24 -> 75 Mbps"
+    },
+    {
+     "decoded_offset": "0x616270",
+     "old": "0024f400",
+     "new": "00512502",
+     "note": "Table A 1080p 30p Normal: 16 -> 36 Mbps"
+    },
+    {
+     "decoded_offset": "0x61627c",
+     "old": "00366e01",
+     "new": "c0687804",
+     "note": "Table A 1080p 25p Fine: 24 -> 75 Mbps"
+    },
+    {
+     "decoded_offset": "0x616280",
+     "old": "0024f400",
+     "new": "00512502",
+     "note": "Table A 1080p 25p Normal: 16 -> 36 Mbps"
+    },
+    {
+     "decoded_offset": "0x61628c",
+     "old": "00366e01",
+     "new": "c0687804",
+     "note": "Table A 1080p 24p Fine: 24 -> 75 Mbps"
+    },
+    {
+     "decoded_offset": "0x616290",
+     "old": "0024f400",
+     "new": "00512502",
+     "note": "Table A 1080p 24p Normal: 16 -> 36 Mbps"
+    },
+    {
+     "decoded_offset": "0x6191e4",
+     "old": "00366e01",
+     "new": "00751903",
+     "note": "Table B 1080p 30p Fine: 24 -> 52 Mbps (remaining-time estimate only)"
+    },
+    {
+     "decoded_offset": "0x6191e8",
+     "old": "0024f400",
+     "new": "00512502",
+     "note": "Table B 1080p 30p Normal: 16 -> 36 Mbps (remaining-time estimate only)"
+    },
+    {
+     "decoded_offset": "0x6191f4",
+     "old": "00366e01",
+     "new": "00751903",
+     "note": "Table B 1080p 25p Fine: 24 -> 52 Mbps (remaining-time estimate only)"
+    },
+    {
+     "decoded_offset": "0x6191f8",
+     "old": "0024f400",
+     "new": "00512502",
+     "note": "Table B 1080p 25p Normal: 16 -> 36 Mbps (remaining-time estimate only)"
+    },
+    {
+     "decoded_offset": "0x619204",
+     "old": "00366e01",
+     "new": "00751903",
+     "note": "Table B 1080p 24p Fine: 24 -> 52 Mbps (remaining-time estimate only)"
+    },
+    {
+     "decoded_offset": "0x619208",
+     "old": "0024f400",
+     "new": "00512502",
+     "note": "Table B 1080p 24p Normal: 16 -> 36 Mbps (remaining-time estimate only)"
+    }
+   ]
+  },
+  {
+   "id": "usb-d0de-vbat",
+   "title": "USB: PTP property d0de returns the battery voltage (sum of 4 samples; volts ~ value x 0.002445)",
+   "block": 0,
+   "status": "camera-tested (body 1 and body 2)",
+   "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). Adds 35 bytes of code in an unused 0xFF area of the main block and points the d0de getter to it (first code patch, not a table change). Calibrated with a multimeter at 4 points.",
+   "edits": [
+    {
+     "decoded_offset": "0x26ff0",
+     "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "new": "fcacc65ea9a0fcadc85ea9a0e4fcadca5ea9a0e4fcadcc5ea9a0e4f070800261de0000",
+     "note": "stub @0x6db18010: return sum of battery-voltage samples 1-4 (0xa0a95ec6..cc); V ~ value x 0.002445"
+    },
+    {
+     "decoded_offset": "0x102e39c",
+     "old": "5feaa46e",
+     "new": "1080b16d",
+     "note": "PTP 0xd0de getter -> stub"
+    }
+   ]
+  },
+  {
+   "id": "osd-battery-percent-lv",
+   "title": "LV/SCP: battery level as NN% top left instead of the battery icon; hides with Info 'image only'",
+   "block": 0,
+   "status": "camera-tested (body 2, first logged as body 1; LV Info settings at default)",
+   "origin": "Own work (2026-12-18). Code in an unused 0xFF area of the main block, hooked at the exit of the display update. Percent from the battery-voltage samples (smoothed, +-1 % hysteresis; with a HLD-7 grip the mean of body and grip pack), green, red below 10 %. Look (digits in the camera's own LV font, top left) inspired by the fenykl mod for the E-M10 II (MIT, Josef Gajdusek); no code from it.",
+   "edits": [
+    {
+     "decoded_offset": "0x27400",
+     "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "new": "cff8fca21c7c4960f1daaa00c810f06afaca0108c80dfaca0403c8118000cc3800fca935dd9a60a500c8f38000fcaec65ea9a0fcafc85ea9a0eefcafca5ea9a0eefcafcc5ea9a0eefaca6009c00afacad80ec1048001a000c911fca11c88b16df1d5a500c905cc4002fcdc8c9f7660f80c00fccb00aa86adc40cfccb001297adc604ca05cc2202f8fee0f89214800af8920bf8b814f86408fa950000fcdd2c87b16dfa941800a000c90b850a8a0a800acc3401fcacc65ea9a0fcadc85ea9a0e4fcadca5ea9a0e4fcadcc5ea9a0e4fca11888b16df1d5a500c909818a40f619ca0c86f8c6068ffff61ee9e1fc851888b16d84f8c406fac8300bc31bfac8e80dc219fac0d0f4f8c403fcded486b16df162f042ca088000ca04806483fcae98186b60f8ee01c874f8ee10c86ffcae96186b60fcada0186b60f8ee10c80ffcaed45ea9a0f8ed01c94bca0dfcaed65ea9a0f8ed10c93efaca5802c040facab603c13a888504f614fac0e4fffac8300bc31bfac8e80dc219fac0d0f4f8c403fcded486b16df162f042ca088000ca048064ca048000ecf8c401ca038cfca11488b16df1d5a565c60f822a01a6c009862a01a2c00384fc811488b16da00ac20cfcdd3487b16dfa941800a064c0048063a00ac209818a0b800aca0f850028f62901a00ac2fa82800bf89608f89a09f8920afcdf00aa86adfab500008009f6142806f163fa9c04008000f89213fab40800fa910c008000f89210f8b810a003c005cc6100f8b80cf8b90df8960cf8b90ef8960df8b90ff8960e8a0df6188a16f618fcde2090b16df162fab30400f8b8108a0df618f163fab700008a169c850df04249fab11800f161f041f0504129ffc9f0f16f2affc9e7f8b8102801f89210cc9bfff8b813a001c2188001f89213fab30400fcd300340800fa9c0400cc71fff8b814fc811c88b16df8fe20cef8fc82e6684960dc0e28b0000000010102020303030404050506060707080809090a0b0d0e10121315181a1d1f222426292b2d2f3132343637393b3c3e3f404243454647484a4b4c4d4f50515252535455565758595a5a5b5c5c5d5e5f5f6061616263636407040406010607070703030601060707ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+     "note": "code @0x6db18420: exit hook of cw_updateDisplay draws NN% (Layer 3, both banks, single pass); level byte 0x609add35 == 0 (Info: image only) clears it; LUT and inks behind the code; state words in the last 16 bytes"
+    },
+    {
+     "decoded_offset": "0x28000",
+     "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "note": "12 glyphs 13x22 as colour codes 0-6: digits 0-9 decoded at apply time from block 1 of the user's original file (the camera's LV info digits; no firmware bytes stored here), then blank and an own '%'",
+     "new_from_original": {
+      "block": 1,
+      "size": [
+       13,
+       22
+      ],
+      "colors": {
+       "red": {
+        "00": 0,
+        "0d": 1,
+        "0e": 2,
+        "0f": 3,
+        "10": 4,
+        "11": 5,
+        "12": 6
+       },
+       "green": {
+        "00": 0,
+        "07": 1,
+        "08": 2,
+        "09": 3,
+        "10": 4,
+        "11": 5,
+        "12": 6
+       }
+      },
+      "glyphs": [
+       {
+        "char": "0",
+        "offset": "0x27028",
+        "colors": "red"
+       },
+       {
+        "char": "1",
+        "offset": "0x271e0",
+        "colors": "green"
+       },
+       {
+        "char": "2",
+        "offset": "0x26844",
+        "colors": "red"
+       },
+       {
+        "char": "3",
+        "offset": "0x26934",
+        "colors": "red"
+       },
+       {
+        "char": "4",
+        "offset": "0x26a2c",
+        "colors": "red"
+       },
+       {
+        "char": "5",
+        "offset": "0x26b1c",
+        "colors": "red"
+       },
+       {
+        "char": "6",
+        "offset": "0x26c10",
+        "colors": "red"
+       },
+       {
+        "char": "7",
+        "offset": "0x26d18",
+        "colors": "red"
+       },
+       {
+        "char": "8",
+        "offset": "0x26e04",
+        "colors": "red"
+       },
+       {
+        "char": "9",
+        "offset": "0x26f1c",
+        "colors": "red"
+       }
+      ],
+      "tail": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005040404050000000504040505040101010405000504010104040101040101040604010104050401010401010405040101040604010104010104040101040506040101040101040401010406060504010101040401010405060000050404040504010104060600000006060504010104050600000000000004010104050606000000000005040101040404040500000000040101040401010104050000050401010401010401010400000401010404010104010104000504010104040101040101040004010104050401010401010400040101040605040101010405000504040506000504040405060000060606060000060606060600000000000000000000000000"
+     }
+    },
+    {
+     "decoded_offset": "0xbce978",
+     "old": "c805",
+     "new": "cbcb",
+     "note": "UpdateBatteryIcon: always take the hide branch (stock battery icon off)"
+    },
+    {
+     "decoded_offset": "0xb29eb6",
+     "old": "fc82e6684960",
+     "new": "dc4ad54fffcb",
+     "note": "cw_updateDisplay exit -> code"
+    }
+   ]
+  },
+  {
+   "id": "usb-dev-peek",
+   "title": "DEV ONLY: read camera RAM over USB (d0b6 = address, d0b7 = the 32-bit word there)",
+   "block": 0,
+   "dev_only": true,
+   "status": "camera-tested (body 2, 2026-12-21: selftest all PASS, in a test build with osd-battery-percent-lv and one extra marker edit); debug tool, never in a normal build",
+   "origin": "Own work (2026-12-19). Two PTP properties that no app here uses (d0b6/d0b7, stock: 4-value lists) become UINT32 range properties backed by small own code in the free area 0x28e00..0x28fff; range list is the camera's own d059 list (0..0xFFFFFFFF). Read only: no write, no code execution. Idea of a USB memory peek after the fujihack project (GPL-3.0); no code, headers or tables taken from it.",
+   "edits": [
+    {
+     "decoded_offset": "0x28e00",
+     "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "new": "fc851ca0b16d8001de0000fffffffffffca41ca0b16d60800461de0000fffffffca51ca0b16d84fce0030000f0fcc800000060c80dfcc8000000a0c80504ca09f1d0f1e474f1e064800461de0000",
+     "note": "own MN10300 stubs @0x6db19e20: d0b6 setter stores the address, d0b6 getter returns it, d0b7 getter reads the u32 there (only 4-aligned 0x6xxxxxxx/0xAxxxxxxx, else 0); armed-address word @0x6db1a01c (0xFF in the file = rejected)"
+    },
+    {
+     "decoded_offset": "0x102df32",
+     "old": "0000",
+     "new": "0100",
+     "note": "PTP 0xd0b6 record dynflag"
+    },
+    {
+     "decoded_offset": "0x102df34",
+     "old": "07a8a46e",
+     "new": "00000000",
+     "note": "PTP 0xd0b6 record upd"
+    },
+    {
+     "decoded_offset": "0x102df38",
+     "old": "76a8a46e",
+     "new": "7eaba46e",
+     "note": "PTP 0xd0b6 record dsc"
+    },
+    {
+     "decoded_offset": "0x102df3c",
+     "old": "2baea46e",
+     "new": "309eb16d",
+     "note": "PTP 0xd0b6 record get"
+    },
+    {
+     "decoded_offset": "0x102df40",
+     "old": "1aafa46e",
+     "new": "209eb16d",
+     "note": "PTP 0xd0b6 record set"
+    },
+    {
+     "decoded_offset": "0x102df44",
+     "old": "c902",
+     "new": "ffff",
+     "note": "PTP 0xd0b6 record mode_id"
+    },
+    {
+     "decoded_offset": "0x102df46",
+     "old": "0000",
+     "new": "ffff",
+     "note": "PTP 0xd0b6 record unk16"
+    },
+    {
+     "decoded_offset": "0x102df48",
+     "old": "40d5b16e",
+     "new": "a0cab16e",
+     "note": "PTP 0xd0b6 record list_ptr"
+    },
+    {
+     "decoded_offset": "0x102df4c",
+     "old": "0400",
+     "new": "0300",
+     "note": "PTP 0xd0b6 record n"
+    },
+    {
+     "decoded_offset": "0x102df54",
+     "old": "0400",
+     "new": "0600",
+     "note": "PTP 0xd0b6 record datatype"
+    },
+    {
+     "decoded_offset": "0x102df57",
+     "old": "02",
+     "new": "01",
+     "note": "PTP 0xd0b6 record form"
+    },
+    {
+     "decoded_offset": "0x102df5a",
+     "old": "0000",
+     "new": "0100",
+     "note": "PTP 0xd0b7 record dynflag"
+    },
+    {
+     "decoded_offset": "0x102df5c",
+     "old": "07a8a46e",
+     "new": "00000000",
+     "note": "PTP 0xd0b7 record upd"
+    },
+    {
+     "decoded_offset": "0x102df60",
+     "old": "76a8a46e",
+     "new": "7eaba46e",
+     "note": "PTP 0xd0b7 record dsc"
+    },
+    {
+     "decoded_offset": "0x102df64",
+     "old": "2baea46e",
+     "new": "409eb16d",
+     "note": "PTP 0xd0b7 record get"
+    },
+    {
+     "decoded_offset": "0x102df68",
+     "old": "1aafa46e",
+     "new": "00000000",
+     "note": "PTP 0xd0b7 record set"
+    },
+    {
+     "decoded_offset": "0x102df6c",
+     "old": "ca02",
+     "new": "ffff",
+     "note": "PTP 0xd0b7 record mode_id"
+    },
+    {
+     "decoded_offset": "0x102df6e",
+     "old": "0000",
+     "new": "ffff",
+     "note": "PTP 0xd0b7 record unk16"
+    },
+    {
+     "decoded_offset": "0x102df70",
+     "old": "40d5b16e",
+     "new": "a0cab16e",
+     "note": "PTP 0xd0b7 record list_ptr"
+    },
+    {
+     "decoded_offset": "0x102df74",
+     "old": "0400",
+     "new": "0300",
+     "note": "PTP 0xd0b7 record n"
+    },
+    {
+     "decoded_offset": "0x102df7c",
+     "old": "0400",
+     "new": "0600",
+     "note": "PTP 0xd0b7 record datatype"
+    },
+    {
+     "decoded_offset": "0x102df7e",
+     "old": "01",
+     "new": "00",
+     "note": "PTP 0xd0b7 record rw"
+    },
+    {
+     "decoded_offset": "0x102df7f",
+     "old": "02",
+     "new": "01",
+     "note": "PTP 0xd0b7 record form"
+    }
+   ]
+  },
+  {
+   "id": "usb-shutter-count",
+   "title": "Release count over USB (PTP d05f, UINT32; counts every release, silent shutter included)",
+   "block": 0,
+   "status": "camera-tested (body 2, 2026-12-21: d05f = UINT32 read only, equals the counter read by usb-dev-peek, +1 per shot; silent shots count too)",
+   "origin": "Own work (2026-12-21). PTP d05f (stock: a fixed number 5000, read-only, used by no known app) becomes a read-only UINT32 that returns the camera's release counter (address 0x6099fd2c, found with usb-dev-peek). 16 bytes of code at 0x27800; record shaped like the camera-tested d0b7 of usb-dev-peek (range list of d059).",
+   "edits": [
+    {
+     "decoded_offset": "0x27800",
+     "old": "ffffffffffffffffffffffffff",
+     "new": "fca42cfd996060800461de0000",
+     "note": "own getter @0x6db18820: returns the u32 at 0x6099fd2c (release counter, the 'R' value of the hidden maintenance page; fixed address, set up at start from a static table)"
+    },
+    {
+     "decoded_offset": "0x102d5d4",
+     "old": "07a8a46e",
+     "new": "00000000",
+     "note": "PTP 0xd05f record upd"
+    },
+    {
+     "decoded_offset": "0x102d5d8",
+     "old": "dea9a46e",
+     "new": "7eaba46e",
+     "note": "PTP 0xd05f record dsc"
+    },
+    {
+     "decoded_offset": "0x102d5dc",
+     "old": "29caa46e",
+     "new": "2088b16d",
+     "note": "PTP 0xd05f record get (stock: fixed value 5000, read by no known app)"
+    },
+    {
+     "decoded_offset": "0x102d5e8",
+     "old": "e8cab16e",
+     "new": "a0cab16e",
+     "note": "PTP 0xd05f record list_ptr"
+    },
+    {
+     "decoded_offset": "0x102d5ec",
+     "old": "0100",
+     "new": "0300",
+     "note": "PTP 0xd05f record n"
+    },
+    {
+     "decoded_offset": "0x102d5f4",
+     "old": "0400",
+     "new": "0600",
+     "note": "PTP 0xd05f record datatype"
+    },
+    {
+     "decoded_offset": "0x102d5f7",
+     "old": "02",
+     "new": "01",
+     "note": "PTP 0xd05f record form"
+    }
+   ]
+  },
+  {
+   "id": "usb-sensor-temp",
+   "title": "Sensor temperature over USB (PTP d056: low 16 bits = signed deg C)",
+   "block": 0,
+   "status": "camera-tested (body 2, 2026-12-21: d056 = UINT32 read only, low 16 bits equal the word read by usb-dev-peek: 29, 29, 30 in live view)",
+   "origin": "Own work (2026-12-21). PTP d056 (stock: whether the level gauge pitch is valid, read by no known app) becomes a read-only UINT32 whose low 16 bits are the sensor temperature (signed, deg C) at 0xa0a57918, found with usb-dev-peek. 13 bytes of code at 0x27810; record shaped like the camera-tested usb-shutter-count record.",
+   "edits": [
+    {
+     "decoded_offset": "0x27810",
+     "old": "ffffffffffffffffffffffffff",
+     "new": "fcac1879a5a060800461de0000",
+     "note": "own getter @0x6db18830: movhu (0xa0a57918) = sensor temperature (s16, deg C; the value of the debug command ccd_temp), returned zero-extended in a u32"
+    },
+    {
+     "decoded_offset": "0x102d46c",
+     "old": "07a8a46e",
+     "new": "00000000",
+     "note": "PTP 0xd056 record upd"
+    },
+    {
+     "decoded_offset": "0x102d470",
+     "old": "dea9a46e",
+     "new": "7eaba46e",
+     "note": "PTP 0xd056 record dsc"
+    },
+    {
+     "decoded_offset": "0x102d474",
+     "old": "e3c0a46e",
+     "new": "3088b16d",
+     "note": "PTP 0xd056 record get (stock: level pitch valid flag 1/2, read by no known app)"
+    },
+    {
+     "decoded_offset": "0x102d480",
+     "old": "48cab16e",
+     "new": "a0cab16e",
+     "note": "PTP 0xd056 record list_ptr"
+    },
+    {
+     "decoded_offset": "0x102d484",
+     "old": "0200",
+     "new": "0300",
+     "note": "PTP 0xd056 record n"
+    },
+    {
+     "decoded_offset": "0x102d48c",
+     "old": "0400",
+     "new": "0600",
+     "note": "PTP 0xd056 record datatype"
+    },
+    {
+     "decoded_offset": "0x102d48f",
+     "old": "02",
+     "new": "01",
+     "note": "PTP 0xd056 record form"
+    }
+   ]
+  },
+  {
+   "id": "usb-dev-dump",
+   "title": "DEV ONLY: read a block of camera RAM over USB (d0b6 = start address as in usb-dev-peek, d0b8 = length, vendor opcode 0x949f returns the block in the data phase)",
+   "block": 0,
+   "dev_only": true,
+   "requires": [
+    "usb-dev-peek"
+   ],
+   "status": "camera test (body 2, 2026-12-21): the first build FAILED (0x949f data phase never arrived, host read -1, camera off USB). Root cause found on hardware + by static RE: registration and stub were correct, but the handler passed the RAM address in d1 to the Data-In sender (0x6ea56100), which expects the payload LENGTH there (it forwards d1 to 0x6ea567c5, which writes length+12 as the announced container size). The handler now sets d1 = length before calling the sender (both paths). Re-tested on body 2 (2026-12-21, build 39966367): still FAILS -- the IN endpoint stalls immediately and the camera drops off USB. The length fix was right in direction (symptom changed) but did not produce a readable data phase. That setup chain (0x6ea48770 -> 0x6ea49187 -> 0x6db21606) turned out to be a debug logger, not arming; the real blocker is a multi-state PTP data-phase machine (0xa092f202/0xa092f1fc/0xa092f204, dispatcher 0x6ea56320..0x6ea564d0, async DMA 0x6ea5681c->0x6db255b0) that this handler does not drive. PARKED: replicating it is high-effort and only verifiable by camera flashes that wedge the device. Range dumps are done host-side over usb-dev-peek instead (peekdump in the local tools/usb_dump.py, one 32-bit word per round-trip, reliable, no new firmware). A later attempt should extend om-emu to model the PTP data phase before touching the camera. NOT WORKING; do not trial-flash. Emulator-tested only for the handler register logic (om-emu has no PTP host). Dev-only debug tool, never in a normal build",
+   "origin": "Own work (2026-12-21), extends usb-dev-peek. d0b8 (stock: CompSet3, unused) becomes a UINT32 range that stores a block length; vendor PTP opcode 0x949f (Data-In) is registered by wrapping the last init call of the PC-Control opcode registration function (0x6ea515fe) so no code is shifted; its handler reads the address armed in usb-dev-peek's d0b6 word and the length, checks the same RAM whitelist as peek, caps the length at 0x10000, and streams the block through the firmware's own Data-In sender (0x6ea56100). Own MN10300 code in the free area 0x29000..0x290ff (0xFF in stock 4.6). Read only: no write, no code execution, length capped. Idea of a USB memory read after fujihack (GPL-3.0); no code, headers or tables taken from it. Requires usb-dev-peek (uses its d0b6 and armed-address word).",
+   "edits": [
+    {
+     "decoded_offset": "0x29000",
+     "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "new": "00000000fffffffffffffffffffffffffc8520a0b16d8001de0000fffffffffffffffffffffffffffffffffffffffffffca420a0b16d60800461de0000ffffffffffffffffffffffffffffffffffffffcf3096fca51ca0b16d84fce0030000f0fcc800000060c80afcc8000000a0c922fca420a0b16dfcc800000100c708fccc00000100f1e484dd59c0f300f018ca0d00f1e484dd4cc0f300f01800f8120c2c0120f07200df3008ffffffffffffffffffffffffffffffffffffffffffffffffdd3af9f3000004fccc9f94000085019500fcdc70a0b16ddd89bef300f014df0004",
+     "note": "own MN10300 stubs @0x6db1a020: ARMLEN word, d0b8 len setter/getter, dump handler (opcode 0x949f, Data-In; whitelist + len<=0x10000), register wrapper; all 0xFF in stock"
+    },
+    {
+     "decoded_offset": "0x102df80",
+     "old": "b8d0000007a8a46e76a8a46e2baea46e1aafa46ecb02000040d5b16e040001000000000004000102",
+     "new": "b8d00100000000007eaba46e50a0b16d30a0b16dffffffffa0cab16e030001000000000006000101",
+     "note": "PTP 0xd0b8 record -> custom UINT32 range (block length register)"
+    },
+    {
+     "decoded_offset": "0xf605de",
+     "old": "dd1c8400000004",
+     "new": "dde28a0cff0004",
+     "note": "init call 0x6ea515fe -> register wrapper (calls original init, then registers opcode 0x949f)"
+    }
+   ]
   }
+ ],
+ "golden": {
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s": "0a46b6cb13f34ed500d939371cee79216199f48e014306afdf58acd05d90bc4a",
+  "focus-stacking": "c9c04c6d5ad01234995905b9be0d2d8bbeaa3341966e41dd99e73ac174ee7841",
+  "focus-stacking+video-unlimited": "f054725d1d01a58f4cdc978fc99bd39c4b3dfc83219c9d8e6ea168af332bd337",
+  "usb-color-creator+usb-partial-color": "ff3e859242031ff36fc8f6eb7e4c9695c302e175284c9f81f190118844ca5cc8",
+  "focus-stacking+usb-color-creator+usb-partial-color": "9a4a1b85e2264bec27ce4afb7d323bd6cd2aca369300a0b368e8af92a2431cfe",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color": "56071d3da47999b9a623924ca2d530af9135cfaa83d540458f2af83db46c592f",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s": "ff01f77b2659af904584e5bca969c0a38e0a417dffaac4bdbebd8ce0c51c2e64",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+button-unlock-arrows": "b6be91393960fde7a10f42fc3e533bde5a330a723ba99144b89590ea5cb5bd86",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+bitrate-1080p-f75-n36": "751039b931c98a4f0329a51075451f3ced35515728e1381d07130728805f1071",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+usb-d0de-vbat": "46507fbe865464d176fa44c1a2a6b9e3f3f8dcacac7126891fbf026a07b54ca6",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat": "28448adc7ebb0734801dbd7834b318da7ed81d6672c6068ffd4a751451dca741",
+  "backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat": "a4a57c94c76b22332296b1be4d8bd87e23b330041a6afd3df5e5333528f16b0e",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+button-unlock-arrows-33": "b00648f9a0d11ce9a34acb2b70a50181abae3373a2783f7c7d615b4cf4358c33",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+bitrate-1080p-f75-n36-rt52": "20955e3dc77ee2504b69f3ad4142db7dc3e8297cbed50de367b2cea61b9ffbfd",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-33+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat": "03ae845e23dfe11fdf105df840a76696094b20677747c5368368a63cc4ba4d91",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv": "e2480307bd66643aef24d5c0700f0541dedb04c55030c8a22a7203ad2b120898",
+  "osd-battery-percent-lv": "7176524a56162ac6a46105914b8daf9f6817420ac321cd434ffa05ce0ca25e55",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-33+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat+osd-battery-percent-lv": "21df0d7c0af79994377819802b05746ec6d8b5c65e44e4c551d0f68e0b5e8368",
+  "usb-dev-peek": "498f621ed1e4ac4b4ebbd4853b1b3620036c4adf67fe840fca670a3a88d67e68",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek": "1a7c589dcf46b331bed9c6f919e2150c76872bca8e24e05950809a2b374e1634",
+  "usb-shutter-count": "5005d83e47e613a34db0fb55b602d67a8f39dc65325b9ff677e1a7b11d79d96a",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count": "5d2991713843898002b37481d12ffb1b3954815aef20fe947ac9ecbeb64559b7",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count": "548daae0d102016a18ea0c9b62fd117ca0ffb9e906cec7218ceb984b4b2fb46c",
+  "usb-sensor-temp": "2c12e84d4071bdccfc8aa9fef16884a730042cef328641ddaceaea91fd22fa1f",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count+usb-sensor-temp": "1e0d1aa4bf1162c8ac10c25ffd316bb14faeefe8db0e06fe182ece4a83669c09",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp": "2d7ac4377b3e607e0f958f4defcf9744cfa47d3c237de58562d8abb2b939e079",
+  "usb-dev-peek+usb-dev-dump": "efbba772e86b8863631d5f3a68fda3637f7ccc2c9a04cde948cada0319b11875",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp+usb-dev-dump": "39966367ab84fd7097b2e66dcaf62296fd2ef3e12f0f9b7fd5d01c9c88347078"
+ }
 }
