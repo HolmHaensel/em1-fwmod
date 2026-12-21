@@ -6,6 +6,10 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
 ## 2026-12-21
 
 ### Added
+- `usb-sensor-temp`: sensor temperature over USB as PTP `d056` (UINT32, read only; low 16 bits = signed °C). The
+  value (0xa0a57918, what the firmware's `ccd_temp` debug command prints) was read on body 2 with `usb-dev-peek`:
+  29 → 35 °C over 90 s of live view, updated every 10 s. Camera-tested on body 2: `d056` equals the peek value
+  (29, 29, 30 in live view). °C not checked against a thermometer.
 - `usb-shutter-count`: the camera's release counter over USB as PTP `d05f` (UINT32, read only). The counter
   (0x6099fd2c, the "R" value of the hidden maintenance page) was found with `usb-dev-peek` and went up by one per
   shot on body 2. Camera-tested on body 2: `d05f` equals the peek value and goes up by one per shot (silent shots count too).
@@ -22,7 +26,7 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
 ### Added
 - `osd-battery-percent-lv`: battery level as NN% top left in live view and the Super Control Panel, in place of the
   battery icon; green, red below 10 %; hidden when Info shows the image only. Code in an unused area of the main block
-  (0x27400..0x277ff, font 0x28000..0x28d67). Camera-tested on body 1 (combo1 + this patch, `e2480307…`).
+  (0x27400..0x277ff, font 0x28000..0x28d67). Camera-tested on body 2 (combo1 + this patch, `e2480307…`; first logged as body 1).
 - Golden hashes: the patch alone, combo1 + it, combo2 + it.
 - An edit can take its new bytes from the original file (`new_from_original`): the LV digits for
   `osd-battery-percent-lv` are decoded from block 1 of the user's file at apply time, so the repository holds no

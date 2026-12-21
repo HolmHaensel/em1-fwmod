@@ -466,7 +466,7 @@
       "id": "osd-battery-percent-lv",
       "title": "LV/SCP: battery level as NN% top left instead of the battery icon; hides with Info 'image only'",
       "block": 0,
-      "status": "camera-tested (body 1, LV Info settings at default)",
+      "status": "camera-tested (body 2, first logged as body 1; LV Info settings at default)",
       "origin": "Own work (2026-12-18). Code in an unused 0xFF area of the main block, hooked at the exit of the display update. Percent from the battery-voltage samples (smoothed, +-1 % hysteresis; with a HLD-7 grip the mean of body and grip pack), green, red below 10 %. Look (digits in the camera's own LV font, top left) inspired by the fenykl mod for the E-M10 II (MIT, Josef Gajdusek); no code from it.",
       "edits": [
         {
@@ -784,6 +784,63 @@
           "note": "PTP 0xd05f record form"
         }
       ]
+    },
+    {
+      "id": "usb-sensor-temp",
+      "title": "Sensor temperature over USB (PTP d056: low 16 bits = signed deg C)",
+      "block": 0,
+      "status": "camera-tested (body 2, 2026-12-21: d056 = UINT32 read only, low 16 bits equal the word read by usb-dev-peek: 29, 29, 30 in live view)",
+      "origin": "Own work (2026-12-21). PTP d056 (stock: whether the level gauge pitch is valid, read by no known app) becomes a read-only UINT32 whose low 16 bits are the sensor temperature (signed, deg C) at 0xa0a57918, found with usb-dev-peek. 13 bytes of code at 0x27810; record shaped like the camera-tested usb-shutter-count record.",
+      "edits": [
+        {
+          "decoded_offset": "0x27810",
+          "old": "ffffffffffffffffffffffffff",
+          "new": "fcac1879a5a060800461de0000",
+          "note": "own getter @0x6db18830: movhu (0xa0a57918) = sensor temperature (s16, deg C; the value of the debug command ccd_temp), returned zero-extended in a u32"
+        },
+        {
+          "decoded_offset": "0x102d46c",
+          "old": "07a8a46e",
+          "new": "00000000",
+          "note": "PTP 0xd056 record upd"
+        },
+        {
+          "decoded_offset": "0x102d470",
+          "old": "dea9a46e",
+          "new": "7eaba46e",
+          "note": "PTP 0xd056 record dsc"
+        },
+        {
+          "decoded_offset": "0x102d474",
+          "old": "e3c0a46e",
+          "new": "3088b16d",
+          "note": "PTP 0xd056 record get (stock: level pitch valid flag 1/2, read by no known app)"
+        },
+        {
+          "decoded_offset": "0x102d480",
+          "old": "48cab16e",
+          "new": "a0cab16e",
+          "note": "PTP 0xd056 record list_ptr"
+        },
+        {
+          "decoded_offset": "0x102d484",
+          "old": "0200",
+          "new": "0300",
+          "note": "PTP 0xd056 record n"
+        },
+        {
+          "decoded_offset": "0x102d48c",
+          "old": "0400",
+          "new": "0600",
+          "note": "PTP 0xd056 record datatype"
+        },
+        {
+          "decoded_offset": "0x102d48f",
+          "old": "02",
+          "new": "01",
+          "note": "PTP 0xd056 record form"
+        }
+      ]
     }
   ],
   "golden": {
@@ -809,6 +866,9 @@
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek": "1a7c589dcf46b331bed9c6f919e2150c76872bca8e24e05950809a2b374e1634",
     "usb-shutter-count": "5005d83e47e613a34db0fb55b602d67a8f39dc65325b9ff677e1a7b11d79d96a",
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count": "5d2991713843898002b37481d12ffb1b3954815aef20fe947ac9ecbeb64559b7",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count": "548daae0d102016a18ea0c9b62fd117ca0ffb9e906cec7218ceb984b4b2fb46c"
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count": "548daae0d102016a18ea0c9b62fd117ca0ffb9e906cec7218ceb984b4b2fb46c",
+    "usb-sensor-temp": "2c12e84d4071bdccfc8aa9fef16884a730042cef328641ddaceaea91fd22fa1f",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count+usb-sensor-temp": "1e0d1aa4bf1162c8ac10c25ffd316bb14faeefe8db0e06fe182ece4a83669c09",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp": "2d7ac4377b3e607e0f958f4defcf9744cfa47d3c237de58562d8abb2b939e079"
   }
 }

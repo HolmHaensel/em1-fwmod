@@ -11,6 +11,20 @@ Evidence labels:
 
 Not tested anywhere so far: other bodies, other firmware versions, playback of the clips on the camera.
 
+## 2026-12-21: note on body numbers
+
+On 2026-12-21 the author found that body 1 shows no battery %: the OSD tests of 2026-12-17/18 and the peek tests
+ran on body 2, not body 1 as first logged. Body 1 most likely still runs combo1
+(its serial number was read in the 2026-12-16 tests). Entries above and below are corrected.
+
+## 2026-12-21: sensor temperature over USB, body 2
+
+Body 2 flashed by the author with combo1 + `osd-battery-percent-lv` + `usb-dev-peek` + `usb-shutter-count` +
+`usb-sensor-temp` (`2d7ac437…`). `d056` reports UINT32, read only; its low 16 bits (signed) equal the word at
+0xa0a57918 read by peek: 29 (idle), 29 (10 s later), 30 (live view). `d05f` still equals the peek counter (29823;
+no drop across this flash). Label: Confirmed. Assumption: the unit is °C (not compared with a thermometer).
+Not tested: the patch without `usb-dev-peek`, body 1, values below 0 °C.
+
 ## 2026-12-21: release count over USB, body 2
 
 Body 2 flashed by the author with combo1 + `osd-battery-percent-lv` + `usb-dev-peek` + `usb-shutter-count`
@@ -29,9 +43,9 @@ marker on `d0b2` to prove the flash took; not in this repository). Selftest over
 Note: the update file must be in `DCOLYMP/E1099999.BIN` on the card; three earlier attempts with the file in the
 card root did nothing (the camera kept the old firmware).
 
-## 2026-12-18: battery % on screen, body 1
+## 2026-12-18: battery % on screen, body 2 (was logged as body 1)
 
-Body 1 flashed by the author from combo1 to combo1 + `osd-battery-percent-lv` (`e2480307…`). In live view and the Super
+Body 2 flashed by the author from combo1 to combo1 + `osd-battery-percent-lv` (`e2480307…`). In live view and the Super
 Control Panel the battery level shows as NN% top left (stock battery icon off). No flicker (an earlier draft that first
 cleared the box and then drew it flickered on body 1). Info button: the number disappears at "image only" and comes back
 at the next level; SCP always shows it. LV Info settings at default. Label: Confirmed. Not tested: other LV Info settings,

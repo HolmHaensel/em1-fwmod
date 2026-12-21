@@ -16,7 +16,7 @@ Test results: `test-log.md`.
 | + vbat | 2 | 2026-12-16 | body2-base + `usb-d0de-vbat` | `46507fbe865464d176fa44c1a2a6b9e3f3f8dcacac7126891fbf026a07b54ca6` | golden |
 | + bitrate | 2 | 2026-12-16 | body2-base + `bitrate-1080p-f75-n36` | `751039b931c98a4f0329a51075451f3ced35515728e1381d07130728805f1071` | golden |
 | combo1 | 2 | 2026-12-16 | all nine patches | `28448adc7ebb0734801dbd7834b318da7ed81d6672c6068ffd4a751451dca741` | golden |
-| combo1-osd | 1 | 2026-12-18 | combo1 + `osd-battery-percent-lv` | `e2480307bd66643aef24d5c0700f0541dedb04c55030c8a22a7203ad2b120898` | golden |
+| combo1-osd | 2 | 2026-12-18 | combo1 + `osd-battery-percent-lv` | `e2480307bd66643aef24d5c0700f0541dedb04c55030c8a22a7203ad2b120898` | golden |
 
 Not flashed yet (hashes checked by tests, built from `patches.json` only):
 
@@ -32,6 +32,9 @@ Not flashed yet (hashes checked by tests, built from `patches.json` only):
 | combo1-osd-count | combo1-osd + `usb-shutter-count` | `5d2991713843898002b37481d12ffb1b3954815aef20fe947ac9ecbeb64559b7` |
 | combo1-osd-peek-count (dev) | combo1-osd + `usb-dev-peek` + `usb-shutter-count` (`--dev`) | `548daae0d102016a18ea0c9b62fd117ca0ffb9e906cec7218ceb984b4b2fb46c` |
 | count alone | `usb-shutter-count` on the original | `5005d83e47e613a34db0fb55b602d67a8f39dc65325b9ff677e1a7b11d79d96a` |
+| combo1-osd-count-temp | combo1-osd-count + `usb-sensor-temp` | `1e0d1aa4bf1162c8ac10c25ffd316bb14faeefe8db0e06fe182ece4a83669c09` |
+| combo1-osd-peek-count-temp (dev) | combo1-osd-peek-count + `usb-sensor-temp` (`--dev`) | `2d7ac4377b3e607e0f958f4defcf9744cfa47d3c237de58562d8abb2b939e079` |
+| temp alone | `usb-sensor-temp` on the original | `2c12e84d4071bdccfc8aa9fef16884a730042cef328641ddaceaea91fd22fa1f` |
 
 combo1-osd-peek differs from the camera-tested peek build only in a 4-byte test marker on `d0b2` (not in this
 repository). combo2 differs from combo1 only in 12 bytes of Table B (Fine 30p/25p/24p) and in the button-list bytes (checked by a test).
