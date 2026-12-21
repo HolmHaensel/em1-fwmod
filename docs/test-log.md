@@ -17,6 +17,14 @@ On 2026-12-21 the author found that body 1 shows no battery %: the OSD tests of 
 ran on body 2, not body 1 as first logged. Body 1 most likely still runs combo1
 (its serial number was read in the 2026-12-16 tests). Entries above and below are corrected.
 
+## 2026-12-21: sensor temperature over USB, body 2
+
+Body 2 flashed by the author with combo1 + `osd-battery-percent-lv` + `usb-dev-peek` + `usb-shutter-count` +
+`usb-sensor-temp` (`2d7ac437…`). `d056` reports UINT32, read only; its low 16 bits (signed) equal the word at
+0xa0a57918 read by peek: 29 (idle), 29 (10 s later), 30 (live view). `d05f` still equals the peek counter (29823;
+no drop across this flash). Label: Confirmed. Assumption: the unit is °C (not compared with a thermometer).
+Not tested: the patch without `usb-dev-peek`, body 1, values below 0 °C.
+
 ## 2026-12-21: release count over USB, body 2
 
 Body 2 flashed by the author with combo1 + `osd-battery-percent-lv` + `usb-dev-peek` + `usb-shutter-count`

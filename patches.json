@@ -789,7 +789,7 @@
       "id": "usb-sensor-temp",
       "title": "Sensor temperature over USB (PTP d056: low 16 bits = signed deg C)",
       "block": 0,
-      "status": "not camera-tested (address read on body 2 with usb-dev-peek: 29 -> 35 in live view, updated every 10 s)",
+      "status": "camera-tested (body 2, 2026-12-21: d056 = UINT32 read only, low 16 bits equal the word read by usb-dev-peek: 29, 29, 30 in live view)",
       "origin": "Own work (2026-12-21). PTP d056 (stock: whether the level gauge pitch is valid, read by no known app) becomes a read-only UINT32 whose low 16 bits are the sensor temperature (signed, deg C) at 0xa0a57918, found with usb-dev-peek. 13 bytes of code at 0x27810; record shaped like the camera-tested usb-shutter-count record.",
       "edits": [
         {

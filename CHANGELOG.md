@@ -8,7 +8,8 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
 ### Added
 - `usb-sensor-temp`: sensor temperature over USB as PTP `d056` (UINT32, read only; low 16 bits = signed °C). The
   value (0xa0a57918, what the firmware's `ccd_temp` debug command prints) was read on body 2 with `usb-dev-peek`:
-  29 → 35 °C over 90 s of live view, updated every 10 s. Not camera-tested as a patch yet.
+  29 → 35 °C over 90 s of live view, updated every 10 s. Camera-tested on body 2: `d056` equals the peek value
+  (29, 29, 30 in live view). °C not checked against a thermometer.
 - `usb-shutter-count`: the camera's release counter over USB as PTP `d05f` (UINT32, read only). The counter
   (0x6099fd2c, the "R" value of the hidden maintenance page) was found with `usb-dev-peek` and went up by one per
   shot on body 2. Camera-tested on body 2: `d05f` equals the peek value and goes up by one per shot (silent shots count too).
