@@ -321,6 +321,25 @@ class RealFirmware(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<I", rec, 0x10)[0], 0)  # no setter: the count cannot be written
         self.assertEqual((rec[0x24], rec[0x26], rec[0x27]), (6, 0, 1))  # UINT32, read only, range
 
+    def test_sensor_temp_gives_its_builds_and_changes_only_its_bytes(self):
+        spec = m.load_patches()
+        combo1 = ["focus-stacking", "video-unlimited", "usb-color-creator", "usb-partial-color", "sleep-15s",
+                  "backlight-5s", "button-unlock-arrows", "bitrate-1080p-f75-n36", "usb-d0de-vbat"]
+        data = ORIGINAL.read_bytes()
+        base = combo1 + ["osd-battery-percent-lv", "usb-shutter-count"]
+        for ids, dev in ((["usb-sensor-temp"], False), (base + ["usb-sensor-temp"], False),
+                         (combo1 + ["osd-battery-percent-lv", "usb-dev-peek", "usb-shutter-count", "usb-sensor-temp"], True)):
+            self.assertEqual(m.sha256(m.apply(data, spec, ids, dev=dev)), spec["golden"]["+".join(ids)])
+        _, a, _, _ = m.read_block(m.apply(data, spec, base))
+        _, b, _, _ = m.read_block(m.apply(data, spec, base + ["usb-sensor-temp"]))
+        changed = {i for i in range(len(a)) if a[i] != b[i]}
+        self.assertTrue(changed and changed <= set(range(0x27810, 0x27820)) | set(range(0x102d468, 0x102d490)))
+        rec = b[0x102d468:0x102d490]
+        self.assertEqual(struct.unpack_from("<H", rec, 0)[0], 0xd056)
+        self.assertEqual(struct.unpack_from("<I", rec, 0x0c)[0], 0x6daf1020 + 0x27810)
+        self.assertEqual(struct.unpack_from("<I", rec, 0x10)[0], 0)
+        self.assertEqual((rec[0x24], rec[0x26], rec[0x27]), (6, 0, 1))
+
     def test_superseded_and_successor_cannot_be_combined(self):
         spec = m.load_patches()
         for a, b in [("button-unlock-arrows", "button-unlock-arrows-33"),

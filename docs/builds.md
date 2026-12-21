@@ -16,7 +16,7 @@ Test results: `test-log.md`.
 | + vbat | 2 | 2026-12-16 | body2-base + `usb-d0de-vbat` | `46507fbe865464d176fa44c1a2a6b9e3f3f8dcacac7126891fbf026a07b54ca6` | golden |
 | + bitrate | 2 | 2026-12-16 | body2-base + `bitrate-1080p-f75-n36` | `751039b931c98a4f0329a51075451f3ced35515728e1381d07130728805f1071` | golden |
 | combo1 | 2 | 2026-12-16 | all nine patches | `28448adc7ebb0734801dbd7834b318da7ed81d6672c6068ffd4a751451dca741` | golden |
-| combo1-osd | 1 | 2026-12-18 | combo1 + `osd-battery-percent-lv` | `e2480307bd66643aef24d5c0700f0541dedb04c55030c8a22a7203ad2b120898` | golden |
+| combo1-osd | 2 | 2026-12-18 | combo1 + `osd-battery-percent-lv` | `e2480307bd66643aef24d5c0700f0541dedb04c55030c8a22a7203ad2b120898` | golden |
 
 Not flashed yet (hashes checked by tests, built from `patches.json` only):
 

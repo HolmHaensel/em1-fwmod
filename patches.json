@@ -466,7 +466,7 @@
       "id": "osd-battery-percent-lv",
       "title": "LV/SCP: battery level as NN% top left instead of the battery icon; hides with Info 'image only'",
       "block": 0,
-      "status": "camera-tested (body 1, LV Info settings at default)",
+      "status": "camera-tested (body 2, first logged as body 1; LV Info settings at default)",
       "origin": "Own work (2026-12-18). Code in an unused 0xFF area of the main block, hooked at the exit of the display update. Percent from the battery-voltage samples (smoothed, +-1 % hysteresis; with a HLD-7 grip the mean of body and grip pack), green, red below 10 %. Look (digits in the camera's own LV font, top left) inspired by the fenykl mod for the E-M10 II (MIT, Josef Gajdusek); no code from it.",
       "edits": [
         {
@@ -782,6 +782,63 @@
           "old": "02",
           "new": "01",
           "note": "PTP 0xd05f record form"
+        }
+      ]
+    },
+    {
+      "id": "usb-sensor-temp",
+      "title": "Sensor temperature over USB (PTP d056: low 16 bits = signed deg C)",
+      "block": 0,
+      "status": "not camera-tested (address read on body 2 with usb-dev-peek: 29 -> 35 in live view, updated every 10 s)",
+      "origin": "Own work (2026-12-21). PTP d056 (stock: whether the level gauge pitch is valid, read by no known app) becomes a read-only UINT32 whose low 16 bits are the sensor temperature (signed, deg C) at 0xa0a57918, found with usb-dev-peek. 13 bytes of code at 0x27810; record shaped like the camera-tested usb-shutter-count record.",
+      "edits": [
+        {
+          "decoded_offset": "0x27810",
+          "old": "ffffffffffffffffffffffffff",
+          "new": "fcac1879a5a060800461de0000",
+          "note": "own getter @0x6db18830: movhu (0xa0a57918) = sensor temperature (s16, deg C; the value of the debug command ccd_temp), returned zero-extended in a u32"
+        },
+        {
+          "decoded_offset": "0x102d46c",
+          "old": "07a8a46e",
+          "new": "00000000",
+          "note": "PTP 0xd056 record upd"
+        },
+        {
+          "decoded_offset": "0x102d470",
+          "old": "dea9a46e",
+          "new": "7eaba46e",
+          "note": "PTP 0xd056 record dsc"
+        },
+        {
+          "decoded_offset": "0x102d474",
+          "old": "e3c0a46e",
+          "new": "3088b16d",
+          "note": "PTP 0xd056 record get (stock: level pitch valid flag 1/2, read by no known app)"
+        },
+        {
+          "decoded_offset": "0x102d480",
+          "old": "48cab16e",
+          "new": "a0cab16e",
+          "note": "PTP 0xd056 record list_ptr"
+        },
+        {
+          "decoded_offset": "0x102d484",
+          "old": "0200",
+          "new": "0300",
+          "note": "PTP 0xd056 record n"
+        },
+        {
+          "decoded_offset": "0x102d48c",
+          "old": "0400",
+          "new": "0600",
+          "note": "PTP 0xd056 record datatype"
+        },
+        {
+          "decoded_offset": "0x102d48f",
+          "old": "02",
+          "new": "01",
+          "note": "PTP 0xd056 record form"
         }
       ]
     }
