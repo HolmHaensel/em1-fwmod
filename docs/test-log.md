@@ -11,6 +11,16 @@ Evidence labels:
 
 Not tested anywhere so far: other bodies, other firmware versions, playback of the clips on the camera.
 
+## 2026-12-21: USB peek (dev only), body 1
+
+Body 1 flashed by the author with combo1 + `osd-battery-percent-lv` + `usb-dev-peek` plus one extra test edit (a
+marker on `d0b2` to prove the flash took; not in this repository). Selftest over USB (PC mode):
+`d0b2` marker present; `d0b6`/`d0b7` report UINT32; reading the patch's own code word gives the expected value
+(0xa01c85fc); a ROM address and a misaligned address read 0; the sum of the four battery ADC words read by peek
+(3286) matches `d0de` (3283). Label: Confirmed. Not tested: the build without the marker, body 2, long sessions.
+Note: the update file must be in `DCOLYMP/E1099999.BIN` on the card; three earlier attempts with the file in the
+card root did nothing (the camera kept the old firmware).
+
 ## 2026-12-18: battery % on screen, body 1
 
 Body 1 flashed by the author from combo1 to combo1 + `osd-battery-percent-lv` (`e2480307…`). In live view and the Super

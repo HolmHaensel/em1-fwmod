@@ -13,6 +13,8 @@ Not covered by this licence:
 Facts used (no code copied): container format documented by Altsoph and mx3, CHDK forum thread 2471.
 Look of `osd-battery-percent-lv` (percent in the LV font, top left) inspired by fenykl, an E-M10 II mod by
 Josef Gajdusek (MIT licence); no code from it.
+Idea of `usb-dev-peek` (reading camera memory over USB) from the fujihack project (GPL-3.0); no code, headers or
+tables from it.
 `osd-battery-percent-lv` stores no glyph bytes of the camera: the patcher decodes the LV digits from block 1 of
 the original file the user supplies; the "%" glyph is own work.
 
