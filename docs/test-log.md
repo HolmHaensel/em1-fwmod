@@ -31,6 +31,18 @@ emulator caught it and it was fixed. Not tested: the real PTP data phase and opc
 om-emu), any camera, the full 64 KiB transfer, a block that crosses a region's top. Host tool: `tools/usb_dump.py`
 (local, not in this repository).
 
+## 2026-12-21: USB block dump camera test — FAILED at the data phase, body 2
+
+Body 2 (serial checked), fw 1.00, flashed with the full body-2 stack + `usb-dev-dump` (`19a70312…`), USB.
+`d0b6`/`d0b8` are both UINT32 rw and `d0b8` reads back a set length (all PASS). The first `0x949f`
+transaction then fails: the command phase (opcode write) goes through, but the Data-In phase never arrives —
+the host's bulk-in read returns `-1`, and the camera drops off the USB bus (later writes `-4` = no device,
+needs a power cycle). So the opcode is dispatched (not rejected as unsupported) but the handler does not deliver
+a PTP data phase the host can read. `usb-dev-peek` (single word via DevicePropValue) is unaffected. Conclusion:
+the block-dump data-phase wiring (opcode direction / how the Data-In sender must be invoked) is wrong on real
+hardware; the emulator could not catch it (no PTP host modelled). Needs static root-cause before the next camera
+attempt; do not re-flash/retry blindly (each attempt wedges the camera).
+
 ## 2026-12-21: sensor temperature over USB, body 2
 
 Body 2 flashed by the author with combo1 + `osd-battery-percent-lv` + `usb-dev-peek` + `usb-shutter-count` +

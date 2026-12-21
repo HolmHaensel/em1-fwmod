@@ -12,7 +12,9 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
   0x10000 (64 KiB) per transaction; the host script loops over a range. The opcode is registered without shifting
   code, by wrapping the last init call of the PC-Control opcode registration function (`0x6ea515fe`). Own code in
   0x29000..0x290ff. Read only: no write, no code execution. Requires `usb-dev-peek`. Emulator-tested (om-emu, stub
-  logic via direct call); NOT yet camera-tested.
+  logic via direct call). Camera test (body 2, 2026-12-21): FAILED — `d0b6`/`d0b8` work, but the `0x949f` data
+  phase never arrives (host read -1) and the camera drops off USB; the data-phase wiring needs rework. Details in
+  `docs/test-log.md`.
 - Golden hashes: `usb-dev-peek` + `usb-dev-dump`, and the full body-2 stack + it.
 - `usb-sensor-temp`: sensor temperature over USB as PTP `d056` (UINT32, read only; low 16 bits = signed °C). The
   value (0xa0a57918, what the firmware's `ccd_temp` debug command prints) was read on body 2 with `usb-dev-peek`:

@@ -850,7 +850,7 @@
    "requires": [
     "usb-dev-peek"
    ],
-   "status": "emulator-tested (om-emu 2026-12-21: stub logic via direct call -- whitelist 0x6xxxxxxx/0xAxxxxxxx + 4-align, 64 KiB cap, a0=address/d0=length into the Data-In sender; length setter/getter; the init-call wrapper registers opcode 0x949f -> handler); NOT camera-tested; debug tool, never in a normal build",
+   "status": "camera test FAILED (body 2, 2026-12-21): d0b6/d0b8 ok, but the 0x949f data phase never arrives (host read -1) and the camera drops off USB; the data-phase wiring is wrong on real hardware and needs rework. Emulator-tested before that (om-emu 2026-12-21, no PTP host modelled: whitelist 0x6xxxxxxx/0xAxxxxxxx + 4-align, 64 KiB cap, a0=address/d0=length into the Data-In sender; length setter/getter; init-call wrapper registers opcode 0x949f -> handler). Dev-only debug tool, never in a normal build",
    "origin": "Own work (2026-12-21), extends usb-dev-peek. d0b8 (stock: CompSet3, unused) becomes a UINT32 range that stores a block length; vendor PTP opcode 0x949f (Data-In) is registered by wrapping the last init call of the PC-Control opcode registration function (0x6ea515fe) so no code is shifted; its handler reads the address armed in usb-dev-peek's d0b6 word and the length, checks the same RAM whitelist as peek, caps the length at 0x10000, and streams the block through the firmware's own Data-In sender (0x6ea56100). Own MN10300 code in the free area 0x29000..0x290ff (0xFF in stock 4.6). Read only: no write, no code execution, length capped. Idea of a USB memory read after fujihack (GPL-3.0); no code, headers or tables taken from it. Requires usb-dev-peek (uses its d0b6 and armed-address word).",
    "edits": [
     {
