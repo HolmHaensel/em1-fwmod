@@ -43,6 +43,21 @@ the block-dump data-phase wiring (opcode direction / how the Data-In sender must
 hardware; the emulator could not catch it (no PTP host modelled). Needs static root-cause before the next camera
 attempt; do not re-flash/retry blindly (each attempt wedges the camera).
 
+## 2026-12-21: USB block dump — root cause found and fixed (static RE + hardware peek), body 2
+
+Read-only follow-up on body 2 (serial checked), no `0x949f` re-issued. With `usb-dev-peek` (single word) the
+installed stub and wrapper read back byte-for-byte as generated, and the opcode pool entry for `0x949f` is
+correct: direction = 1 (Data-In), handler pointer = 0x6db1a070. So installation and registration are not the
+problem. Static disassembly of the Data-In sender `0x6ea56100` and the working factory handler `0x9484`
+(`0x6ea5084e`) then showed the real cause: the sender takes the **payload length in `d1`** — it forwards `d1`
+to `0x6ea567c5`, which writes `length + 12` as the announced PTP container size for the data phase (`d3`, set
+from `d0`, is the actual byte count pushed to the endpoint). The factory handler passes `d1 = length`; our
+handler passed `d1 = address`, so the camera announced a container of `address + 12` bytes while sending only
+`length` — the mismatch stalls the IN endpoint and drops the camera off USB. Fix (2 bytes): the handler now does
+`mov d0,d1` (d1 = length) right before each call to the sender, in both the send and the empty-block paths.
+Golden hashes and the body-2 build updated (peek+dump `efbba772…`, full stack+dump `39966367…`). Still to do:
+camera re-test of the fixed build (read a known word as a block, the 64 KiB and range cases, peek cross-check).
+
 ## 2026-12-21: sensor temperature over USB, body 2
 
 Body 2 flashed by the author with combo1 + `osd-battery-percent-lv` + `usb-dev-peek` + `usb-shutter-count` +
