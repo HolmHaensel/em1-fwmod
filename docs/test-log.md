@@ -11,6 +11,14 @@ Evidence labels:
 
 Not tested anywhere so far: other bodies, other firmware versions, playback of the clips on the camera.
 
+## 2026-12-21: release count over USB, body 2
+
+Body 2 flashed by the author with combo1 + `osd-battery-percent-lv` + `usb-dev-peek` + `usb-shutter-count`
+(`548daae0…`). `d05f` reports UINT32, read only, range form; value 29822 = the word at 0x6099fd2c read by peek.
+One silent single shot: 29822 → 29823 (`d05f` and peek). Label: Confirmed. Note: before this flash peek had read
+29824, after it 29822; the camera may keep the latest counts only in RAM for a while (Assumption). Not tested:
+the patch without `usb-dev-peek`, body 1, a power cycle.
+
 ## 2026-12-21: USB peek (dev only), body 2
 
 Body 2 flashed by the author with combo1 + `osd-battery-percent-lv` + `usb-dev-peek` plus one extra test edit (a

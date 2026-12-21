@@ -730,9 +730,9 @@
     },
     {
       "id": "usb-shutter-count",
-      "title": "Shutter release count over USB (PTP d05f, UINT32)",
+      "title": "Release count over USB (PTP d05f, UINT32; counts every release, silent shutter included)",
       "block": 0,
-      "status": "not camera-tested (counter address and read confirmed on body 2 with usb-dev-peek: +1 per shot)",
+      "status": "camera-tested (body 2, 2026-12-21: d05f = UINT32 read only, equals the counter read by usb-dev-peek, +1 per shot; silent shots count too)",
       "origin": "Own work (2026-12-21). PTP d05f (stock: a fixed number 5000, read-only, used by no known app) becomes a read-only UINT32 that returns the camera's release counter (address 0x6099fd2c, found with usb-dev-peek). 16 bytes of code at 0x27800; record shaped like the camera-tested d0b7 of usb-dev-peek (range list of d059).",
       "edits": [
         {
