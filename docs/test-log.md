@@ -28,12 +28,12 @@ an atom dump:
 | lens pointing at the ceiling | identity | no orientation to detect |
 
 All files decode completely; audio and timecode tracks are as in clips of the build before; two stills (landscape,
-portrait) carry their EXIF orientation as before. The author played the clips in the camera without a hang. Label:
+portrait) carry their EXIF orientation as before. The author played the clips in the camera without a hang; the
+camera's own playback ignores the flag and shows portrait clips lying on their side, as before. Label:
 Confirmed. Before the flash: stock clips of the same body carry the identity matrix at this place, and a copy with
 the 90° matrix written by hand plays upright in ffmpeg and the macOS preview; in the om-emu emulator the track setup
 was entered with a made-up track object for every orientation value (a synthetic call: the emulator records no
-movies). Not tested: clips over 4 GB, other movie formats and frame rates than the one set, how the camera's own
-playback draws a rotated clip, other players and editors, body 1. Works the same over USB and Wi-Fi transfer by
+movies). Not tested: clips over 4 GB, other movie formats and frame rates than the one set, other players and editors, body 1. Works the same over USB and Wi-Fi transfer by
 design (the flag is in the file); the Wi-Fi transfer itself was not tried.
 
 ## 2026-12-29: build tag on the firmware screen, body 2
