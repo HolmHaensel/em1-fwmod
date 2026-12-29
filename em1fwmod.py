@@ -137,6 +137,11 @@ def derived_new(data, edit):
     for _ in range(src["block"] + 1):
         _, payload, _, end = read_block(data, offset)
         offset = end
+    if "copy" in src:  # a plain range of the decoded block (tables the patch needs a second copy of)
+        start, length = int(src["copy"]["offset"], 16), src["copy"]["length"]
+        if start + length > len(payload):
+            raise PatchError("copy at %s is outside the block" % src["copy"]["offset"])
+        return bytes(payload[start:start + length])
     out = bytearray()
     for g in src["glyphs"]:
         w, h, px = decode_osd_rle3(payload, int(g["offset"], 16))

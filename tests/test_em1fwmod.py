@@ -340,6 +340,63 @@ class RealFirmware(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<I", rec, 0x10)[0], 0)
         self.assertEqual((rec[0x24], rec[0x26], rec[0x27]), (6, 0, 1))
 
+    def test_dev_dump_needs_dev_requires_peek_and_changes_only_its_bytes(self):
+        spec = m.load_patches()
+        combo1 = ["focus-stacking", "video-unlimited", "usb-color-creator", "usb-partial-color", "sleep-15s",
+                  "backlight-5s", "button-unlock-arrows", "bitrate-1080p-f75-n36", "usb-d0de-vbat"]
+        full = combo1 + ["osd-battery-percent-lv", "usb-dev-peek", "usb-shutter-count", "usb-sensor-temp",
+                         "usb-dev-dump"]
+        data = ORIGINAL.read_bytes()
+        with self.assertRaises(m.PatchError):
+            m.apply(data, spec, ["usb-dev-peek", "usb-dev-dump"])  # a debug tool is never applied by accident
+        for ids in (["usb-dev-peek", "usb-dev-dump"], full):
+            self.assertEqual(m.sha256(m.apply(data, spec, ids, dev=True)), spec["golden"]["+".join(ids)])
+        base = combo1 + ["osd-battery-percent-lv", "usb-dev-peek"]
+        _, a, _, _ = m.read_block(m.apply(data, spec, base, dev=True))
+        _, b, _, _ = m.read_block(m.apply(data, spec, base + ["usb-dev-dump"], dev=True))
+        changed = {i for i in range(len(a)) if a[i] != b[i]}
+        allowed = (set(range(0x29000, 0x290e1)) | set(range(0x102df80, 0x102dfa8))
+                   | set(range(0xf605de, 0xf605e5)))  # cave stubs, d0b8 record, redirected init call
+        self.assertTrue(changed and changed <= allowed)
+        rec = b[0x102df80:0x102dfa8]
+        self.assertEqual(struct.unpack_from("<H", rec, 0)[0], 0xd0b8)
+        self.assertEqual(struct.unpack_from("<I", rec, 0x0c)[0], 0x6daf1020 + 0x29030)  # getter stub
+        self.assertEqual(struct.unpack_from("<I", rec, 0x10)[0], 0x6daf1020 + 0x29010)  # setter stub
+        self.assertEqual((rec[0x24], rec[0x26], rec[0x27]), (6, 1, 1))  # UINT32, rw, range
+        call = b[0xf605de:0xf605e5]
+        self.assertEqual(call[0], 0xdd)  # still a CALL (d32,PC), regs [] frame 4
+        self.assertEqual(call[5:7], b"\x00\x04")
+        self.assertEqual((0x6ea515fe + struct.unpack_from("<i", call, 1)[0]) & 0xffffffff,
+                         0x6daf1020 + 0x290c0)  # redirected to the register wrapper
+
+    def test_colour_wheel_stage1_needs_dev_copies_its_tables_and_changes_only_its_bytes(self):
+        spec = m.load_patches()
+        stack = ["focus-stacking", "video-unlimited", "usb-color-creator", "usb-partial-color", "sleep-15s",
+                 "backlight-5s", "button-unlock-arrows", "bitrate-1080p-f75-n36", "usb-d0de-vbat",
+                 "osd-battery-percent-lv", "usb-dev-peek", "usb-shutter-count", "usb-sensor-temp"]
+        ids = stack + ["usb-colour-wheel-stage1"]
+        data = ORIGINAL.read_bytes()
+        with self.assertRaises(m.PatchError):
+            m.apply(data, spec, ["usb-colour-wheel-stage1"])
+        with self.assertRaises(m.PatchError):  # same PTP row d0b8
+            m.apply(data, spec, ["usb-dev-peek", "usb-dev-dump", "usb-colour-wheel-stage1"], dev=True)
+        out = m.apply(data, spec, ids, dev=True)
+        self.assertEqual(m.sha256(out), spec["golden"]["+".join(ids)])
+        _, a, _, _ = m.read_block(m.apply(data, spec, stack, dev=True))
+        _, b, _, _ = m.read_block(out)
+        changed = {i for i in range(len(a)) if a[i] != b[i]}
+        self.assertTrue(changed and changed <= set(range(0x29100, 0x2abd4)) | set(range(0x615304, 0x61530c))
+                        | set(range(0x102df80, 0x102dfa8)))
+        base = 0x6daf1020
+        for slot, buf in ((0x29110, 0x29400), (0x29144, 0x2a000)):  # own slots: own table pointer, stock tail
+            self.assertEqual(struct.unpack_from("<I", b, slot)[0], base + buf)
+            self.assertEqual(b[slot + 4:slot + 52], a[0x613e98:0x613e98 + 48])
+            self.assertEqual(b[buf:buf + 3028], a[0x607b28:0x607b28 + 3028])
+        self.assertEqual(struct.unpack_from("<III", b, 0x29100), (0, base + 0x29110, base + 0x29144))  # off by default
+        self.assertEqual(struct.unpack_from("<II", b, 0x615304), (9, base + 0x29180))
+        for e in [p for p in spec["patches"] if p["id"] == "usb-colour-wheel-stage1"][0]["edits"]:
+            self.assertLess(len(e.get("new", "")), 400)  # no table bytes in the repository
+
     def test_superseded_and_successor_cannot_be_combined(self):
         spec = m.load_patches()
         for a, b in [("button-unlock-arrows", "button-unlock-arrows-33"),
