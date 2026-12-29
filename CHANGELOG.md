@@ -3,7 +3,23 @@
 One entry per day with a change. Patch ids as in `patches.json`. Test results: `docs/test-log.md`.
 Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/decisions.md`.
 
-## 2026-12-29
+## 2026-12-29: release 0.2.0
+
+Build of this release: every current patch except the dev-only one, SHA-256 `7eda7843…2e51`, firmware screen
+`4.6.BF5`, flashed and tested on body 2. Patch set: `INSTALL.md`.
+
+### Fixed
+- `button-unlock-arrows-27` replaces `button-unlock-arrows` and `button-unlock-arrows-33`. Both old patches changed
+  only the value list of → and ▼; a second table (stored value → value in effect) hid every new function from the
+  menu. **The "camera-tested, any of the 29 functions" of release 0.1.0 was wrong.** The new patch puts the list and
+  three maps of 27 values into free space at 0x2b000. Not offered: Magnify, MF, RAW, AF area Home and Multi Function,
+  which block the controls on these buttons.
+- `osd-battery-percent-lv-b` replaces `osd-battery-percent-lv`: the number could be drawn smeared across the top of
+  the screen after leaving a menu. The line width is now the constant 896 (3 bytes of code changed).
+
+### Changed
+- `bitrate-1080p-f75-n36-rt52` is camera-tested: an 8 GB card shows 19 min in Fine (19.2 expected).
+- Golden hashes for the first candidate (tag `9B0`) and the release build (tag `BF5`); a test checks the tables.
 
 ### Added
 - `fw-screen-build-tag`: Setup › Firmware shows the Body version as `4.6.XXX`. XXX is a build tag: the first 3 hex
