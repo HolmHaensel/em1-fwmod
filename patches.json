@@ -1080,6 +1080,46 @@
           "note": "track setup: store of the height, clr d0 and the first byte of ret -> jmp to own code; the two remaining ret bytes are never reached"
         }
       ]
+    },
+    {
+      "id": "test-hdmi-liveview",
+      "title": "TEST ONLY: keep the camera in shooting mode when an HDMI cable is plugged in and send the live view to HDMI (stock: Playback only)",
+      "block": 0,
+      "dev_only": true,
+      "status": "not camera-tested (static analysis only, 2026-12-29; the emulator has no HDMI for this body). Test build for body 2 only, never in a normal build. Unknown whether the hardware feeds the live view into the HDMI signal. Do not switch the camera on with the HDMI cable already plugged in",
+      "origin": "Own work (2026-12-29), static research with Gemini, checked by Claude. Stock 4.6 blocks HDMI while shooting in three places: the shooting app answers the HDMI plug event by asking for the HDMI Playback app; the routine that picks the display never picks HDMI; the display driver, while shooting, stops exposure/focus and skips the normal open path for HDMI. The analog AV output has none of these and shows the live view, and the display task opens HDMI from the same code either way. This patch points both HDMI plug events of the shooting app at the stock handler used for the AV cable, adds an HDMI case to the display pick (after the USB check, small own code in the free area 0x2b200..0x2b22b, 0xFF in stock 4.6), and removes the driver's HDMI branch.",
+      "edits": [
+        {
+          "decoded_offset": "0x2b200",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "a8c907dc37f4ad00fcdc0ced786edd5bbdaf00200cf004f82530f0f1a000c9098a06dc18f4ad00dc26f3ad00",
+          "note": "own MN10300 stub @0x6db1c220, entered from the display pick after the USB check: USB connected -> TFT as stock; else ask the stock HDMI state getter (same call as stock uses at 0x6e611473); connected -> return 6 (HDMI); else continue the stock checks at 0x6e5fb56d"
+        },
+        {
+          "decoded_offset": "0xb0a548",
+          "old": "c905ccf000",
+          "new": "dcb80c52ff",
+          "note": "display pick 0x6e5fb53c: 'bne +5; jmp 0x6e5fb65a' after the USB check -> jmp to the stub"
+        },
+        {
+          "decoded_offset": "0xcad298",
+          "old": "6d30606e",
+          "new": "87b05f6e",
+          "note": "shooting app event table: HDMI connected (0x01060004) handler 0x6e60306d (asks for HDMI Playback) -> 0x6e5fb087 (stock handler of the AV cable events)"
+        },
+        {
+          "decoded_offset": "0xcad2a8",
+          "old": "9d30606e",
+          "new": "87b05f6e",
+          "note": "shooting app event table: HDMI disconnected (0x01060005) handler 0x6e60309d -> 0x6e5fb087"
+        },
+        {
+          "decoded_offset": "0x2f615f",
+          "old": "c843",
+          "new": "cbcb",
+          "note": "display driver open 0x6dde70c7: 'beq' that sends HDMI to the stop-shooting branch -> two nops, HDMI takes the same open path as the other displays"
+        }
+      ]
     }
   ],
   "golden": {
