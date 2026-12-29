@@ -11,6 +11,31 @@ Evidence labels:
 
 Not tested anywhere so far: other bodies, other firmware versions, playback of the clips on the camera.
 
+## 2026-12-29: rotation flag for movies, body 2
+
+Body 2 flashed by the author with the build of the entry below + `video-rotation-flag` (`642ea56b…`; like that
+build it holds the colour-wheel patch and cannot be rebuilt from main). Setup › Firmware shows `4.6.04B`, the tag
+`apply` printed. Clips of about 5 s, Movie dial position, read from the card over USB and measured with ffprobe and
+an atom dump:
+
+| Camera held | Video track matrix | Shown upright by ffmpeg |
+|---|---|---|
+| landscape | identity (stock) | yes |
+| portrait, shutter button down | 90° clockwise | yes |
+| portrait, shutter button up | 90° counter-clockwise | yes |
+| upside down | 180° | yes |
+| landscape at the start, turned to portrait while recording | identity | start orientation counts |
+| lens pointing at the ceiling | identity | no orientation to detect |
+
+All files decode completely; audio and timecode tracks are as in clips of the build before; two stills (landscape,
+portrait) carry their EXIF orientation as before. The author played the clips in the camera without a hang. Label:
+Confirmed. Before the flash: stock clips of the same body carry the identity matrix at this place, and a copy with
+the 90° matrix written by hand plays upright in ffmpeg and the macOS preview; in the om-emu emulator the track setup
+was entered with a made-up track object for every orientation value (a synthetic call: the emulator records no
+movies). Not tested: clips over 4 GB, other movie formats and frame rates than the one set, how the camera's own
+playback draws a rotated clip, other players and editors, body 1. Works the same over USB and Wi-Fi transfer by
+design (the flag is in the file); the Wi-Fi transfer itself was not tried.
+
 ## 2026-12-29: build tag on the firmware screen, body 2
 
 Body 2 flashed by the author with combo1-osd-peek-count-temp + `usb-colour-wheel-stage1` + `fw-screen-build-tag`

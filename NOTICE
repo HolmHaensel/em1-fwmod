@@ -17,6 +17,8 @@ Idea of `usb-dev-peek` (reading camera memory over USB) from the fujihack projec
 tables from it.
 Idea of `fw-screen-build-tag` (mod text next to the version on the firmware screen) from the fw_version layer of
 Caduceus for the Olympus PEN E-P7 by cakelesscoder (Apache-2.0); no code or bytes from it.
+Idea of `video-rotation-flag` (rotation flag for vertical video) from the vertical-video layer of Caduceus for the
+Olympus PEN E-P7 by cakelesscoder (Apache-2.0); no code or bytes from it.
 `osd-battery-percent-lv` stores no glyph bytes of the camera: the patcher decodes the LV digits from block 1 of
 the original file the user supplies; the "%" glyph is own work.
 

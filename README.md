@@ -50,6 +50,7 @@ Why something is in or out: [`docs/decisions.md`](docs/decisions.md). Changes: [
 | `bitrate-1080p-f75-n36` | 1080p movie bitrate cap Fine 24 → 75 Mbps, Normal 16 → 36 Mbps (measured: Fine about 37–58 Mbps sustained) | this project | camera-tested (two bodies, 4.6: 30p Fine and Normal on both; 24p, 25p Fine on one) |
 | `bitrate-1080p-f75-n36-rt52` | successor of `bitrate-1080p-f75-n36`: same recording cap, but the remaining-time display counts Fine as 52 Mbps instead of 75 (52 is an estimate) | this project | **not camera-tested** (recording bytes as the camera-tested patch) |
 | `fw-screen-build-tag` | Setup › Firmware shows the Body version as `4.6.XXX`; XXX is a 3-character tag of the patch set in this build (`apply` prints it), so you can tell which build a body runs. Display only: the version number, the updater and EXIF are unchanged; 68 bytes of code | this project (idea: Caduceus, see Credits) | camera-tested (body 2, 4.6) |
+| `video-rotation-flag` | Movies recorded in portrait or upside down carry the rotation in the file (video track matrix), so players show them upright. Orientation is taken at the start of the recording; landscape clips are unchanged; 125 bytes of code | this project (idea: Caduceus, see Credits) | camera-tested (body 2, 4.6) |
 | `usb-sensor-temp` | sensor temperature over USB (PTP `d056`, low 16 bits = signed °C; stock `d056` says whether the level-gauge pitch is valid, read by no known app); 13 bytes of code | this project | camera-tested (body 2) |
 | `usb-shutter-count` | release count over USB (every release, silent shutter included) (PTP `d05f`, UINT32, read only; stock `d05f` is a fixed 5000 no known app reads); 13 bytes of code | this project | camera-tested (body 2, 4.6) |
 | `usb-dev-peek` | **dev only** (needs `--dev`): read camera RAM over USB, `d0b6` = address, `d0b7` = the 32-bit word there (RAM only, 4-aligned, else 0); a debug tool for finding new values, not for a normal camera | this project | camera-tested (body 2, 4.6) |
@@ -88,7 +89,7 @@ going back to a firmware without it, set → and ▼ to Flash, Drive, ISO, WB, A
 **xdel** collection of Olympus firmware files, http://xdel.ru/downloads/olympus-firmware/ (file `patched/e-m1_v46.rar`).
 The original author is not known to us. If you know who made these patches, please tell us so we can credit them.
 The container format was documented by Altsoph and mx3 (CHDK forum thread 2471).
-The idea of `fw-screen-build-tag` comes from the firmware-screen label of [Caduceus](https://github.com/cakelesscoder/caduceus-ep7)
+The ideas of `fw-screen-build-tag` and `video-rotation-flag` come from the firmware-screen label and the vertical-video flag of [Caduceus](https://github.com/cakelesscoder/caduceus-ep7)
 for the Olympus PEN E-P7 by cakelesscoder (Apache-2.0); the code here is our own, for the E-M1.
 Thanks to **Ash**, an independent researcher, for tests on his own E-M1 Mark I bodies and for research notes
 shared with this project, among them the report that `video-unlimited` still stops at the 4 GB file limit with no

@@ -870,6 +870,27 @@
           "note": "firmware screen view: call of the text setter for the Body version (widget 14) -> own code; register list and frame size of the call stay [d2,d3,a2,a3],24"
         }
       ]
+    },
+    {
+      "id": "video-rotation-flag",
+      "title": "Movies recorded in portrait or upside down carry a rotation in the file, so players show them upright",
+      "block": 0,
+      "status": "camera-tested (body 2, 2026-12-29: landscape, portrait both ways and upside down give no rotation / 90 cw / 90 ccw / 180 in the video track; clips play on a Mac; stills unchanged). Not tested: clips over 4 GB, other movie formats than the one set on the test body, other players",
+      "origin": "Own work (2026-12-29). Idea from the vertical-video rotation flag of Caduceus for the Olympus PEN E-P7 by cakelesscoder (Apache-2.0); no code or bytes from it. The MP4 muxer's track setup (0x6eaabfd8) copies a fixed identity matrix into the video track header (tkhd, +48) and then stores width and height (+84, +88). Its last store and return (0x6eaac0b1) go to 125 bytes of own code at 0x2ac00 that redoes the store, asks the stock orientation getter 0x6db4721d (the one stills use, EXIF codes 1/6/3/8) and, for 6, 3 or 8, writes the rotation and its shift into the matrix. Any other value leaves the stock matrix. Width and height stay unrotated, as QuickTime expects. Only the video track is touched; the movie header, audio and timecode tracks are stock. The orientation is read once when the track is set up at the start of a recording.",
+      "edits": [
+        {
+          "decoded_offset": "0x2ac00",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "f81258ddfab5020000001ca006c80ea003c82ea008c84400df303c00f81230f81240f8124cfccc00000100f81234fccc0000fffff8123cf80258f81248cadafccc0000fffff81230f81240f80254f81248f80258f8124ccac000f81230f81240f81248fccc0000fffff81234fccc00000100f8123cf80254f8124cca9c",
+          "note": "own code @0x6db1bc20 (a2 = video tkhd): mov d0,(88,a2) (the replaced store of the height); call 0x6db4721d; 6 -> a=0 b=1 c=-1 d=0 tx=height ty=0; 3 -> a=-1 d=-1 tx=width ty=height; 8 -> a=0 b=-1 c=1 d=0 tx=0 ty=width (16.16, native order, the stock writer swaps); clr d0; ret [a2,a3],60 as the stock code"
+        },
+        {
+          "decoded_offset": "0xfbb091",
+          "old": "f8125800df",
+          "new": "dc6ffb06ff",
+          "note": "track setup: store of the height, clr d0 and the first byte of ret -> jmp to own code; the two remaining ret bytes are never reached"
+        }
+      ]
     }
   ],
   "golden": {
