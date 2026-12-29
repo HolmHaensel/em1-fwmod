@@ -44,6 +44,10 @@ HDMI (2026-12-29, after the release): with the cable in, the camera goes straigh
 battery percent there. Expected: the patch draws only in live view and the Super Control Panel, and the manual
 says HDMI is playback only. The dial was on Movie.
 
+USB with the release build (4.6.BF5, body 2, 2026-12-29, read through the running app): live view runs,
+release count 29966 (`usb-shutter-count`), sensor temperature 29 (`usb-sensor-temp`), battery 7.55 V
+(`usb-d0de-vbat`). USB only; these values are not available over Wi-Fi.
+
 Not tested: a held arrow button, the arrow functions not named above on the
 camera, body 1.
 
