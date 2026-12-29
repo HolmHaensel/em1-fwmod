@@ -35,6 +35,9 @@ Not flashed yet (hashes checked by tests, built from `patches.json` only):
 | combo1-osd-count-temp | combo1-osd-count + `usb-sensor-temp` | `1e0d1aa4bf1162c8ac10c25ffd316bb14faeefe8db0e06fe182ece4a83669c09` |
 | combo1-osd-peek-count-temp (dev) | combo1-osd-peek-count + `usb-sensor-temp` (`--dev`) | `2d7ac4377b3e607e0f958f4defcf9744cfa47d3c237de58562d8abb2b939e079` |
 | temp alone | `usb-sensor-temp` on the original | `2c12e84d4071bdccfc8aa9fef16884a730042cef328641ddaceaea91fd22fa1f` |
+| tag alone | `fw-screen-build-tag` on the original (tag `ACE`) | `97efaefde2fdd6f88f2a6cb186f5bf28317e54ab75fb4e97ef098ae490b99d26` |
+| combo1-osd-count-temp-tag | combo1-osd-count-temp + `fw-screen-build-tag` (tag `8BB`) | `1b45cc42ec2cd35892d8c7e1fa4d5da666364ee72553beb8e7d315e9bf3806a2` |
+| combo1-osd-peek-count-temp-tag (dev) | combo1-osd-peek-count-temp + `fw-screen-build-tag` (`--dev`, tag `FEC`) | `312c737f75f7d77bbb49ec0dc337c642d3aea1d9b6d7e9b4240dff8358b57f56` |
 
 combo1-osd-peek differs from the camera-tested peek build only in a 4-byte test marker on `d0b2` (not in this
 repository). combo2 differs from combo1 only in 12 bytes of Table B (Fine 30p/25p/24p) and in the button-list bytes (checked by a test).

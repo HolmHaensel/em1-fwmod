@@ -48,6 +48,16 @@ class TinyContainer(unittest.TestCase):
         self.assertEqual(payload[0x20:0x22], b"\xff\xee")
         self.assertEqual(payload[:0x20] + payload[0x22:], self.payload[:0x20] + self.payload[0x22:])
 
+    def test_build_tag_names_the_patch_set_and_is_written_as_text(self):
+        self.assertEqual(m.build_tag(["b", "a"]), m.build_tag(["a", "b"]))  # the order of the ids does not matter
+        self.assertNotEqual(m.build_tag(["a"]), m.build_tag(["a", "b"]))
+        self.assertRegex(m.build_tag(["a"]), "^[0-9A-F]{3}$")
+        spec = tiny_spec(self.image)
+        spec["patches"][0]["edits"] = [{"decoded_offset": "0x20", "old": self.payload[0x20:0x2c].hex(),
+                                        "new_from_build": {"prefix": "."}}]
+        _, payload, _, _ = m.read_block(m.apply(self.image, spec, ["p"]))
+        self.assertEqual(payload[0x20:0x2c], ("." + m.build_tag(["p"])).encode("utf-16-le") + b"\0\0\0\0")
+
     def test_wrong_original_is_refused(self):
         spec = dict(self.spec, source_sha256="0" * 64)
         with self.assertRaises(m.PatchError):
@@ -339,6 +349,44 @@ class RealFirmware(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<I", rec, 0x0c)[0], 0x6daf1020 + 0x27810)
         self.assertEqual(struct.unpack_from("<I", rec, 0x10)[0], 0)
         self.assertEqual((rec[0x24], rec[0x26], rec[0x27]), (6, 0, 1))
+
+    def test_build_tag_gives_its_builds_and_changes_only_its_bytes(self):
+        spec = m.load_patches()
+        combo1 = ["focus-stacking", "video-unlimited", "usb-color-creator", "usb-partial-color", "sleep-15s",
+                  "backlight-5s", "button-unlock-arrows", "bitrate-1080p-f75-n36", "usb-d0de-vbat"]
+        data = ORIGINAL.read_bytes()
+        base = combo1 + ["osd-battery-percent-lv", "usb-shutter-count", "usb-sensor-temp"]
+        peek = combo1 + ["osd-battery-percent-lv", "usb-dev-peek", "usb-shutter-count", "usb-sensor-temp"]
+        for ids, dev in ((["fw-screen-build-tag"], False), (base + ["fw-screen-build-tag"], False),
+                         (peek + ["fw-screen-build-tag"], True)):
+            self.assertEqual(m.sha256(m.apply(data, spec, ids, dev=dev)), spec["golden"]["+".join(ids)])
+        self.assertEqual((m.build_tag(["fw-screen-build-tag"]), m.build_tag(base + ["fw-screen-build-tag"]),
+                          m.build_tag(peek + ["fw-screen-build-tag"])), ("ACE", "8BB", "FEC"))
+        _, a, _, _ = m.read_block(m.apply(data, spec, base))
+        ids = base + ["fw-screen-build-tag"]
+        _, b, _, _ = m.read_block(m.apply(data, spec, ids))
+        changed = {i for i in range(len(a)) if a[i] != b[i]}
+        self.assertTrue(changed and changed <= set(range(0x27820, 0x27870)) | set(range(0xb8f0ba, 0xb8f0be)))
+        self.assertEqual(b[0x27864:0x27870], ("." + m.build_tag(ids)).encode("utf-16-le") + b"\0\0\0\0")
+        self.assertEqual(set(a[0x27820:0x27870]), {0xff})  # the code space was unused
+        base_addr = 0x6daf1020
+        site, code, setter = base_addr + 0xb8f0b9, base_addr + 0x27820, 0x6e65d6ec
+        self.assertEqual(a[0xb8f0b9], 0xdd)  # call
+        self.assertEqual(site + struct.unpack_from("<i", a, 0xb8f0ba)[0], setter)  # stock: the text setter
+        self.assertEqual(site + struct.unpack_from("<i", b, 0xb8f0ba)[0], code)  # patched: our code
+        self.assertEqual(b[0xb8f0be:0xb8f0c0], a[0xb8f0be:0xb8f0c0])  # register list and frame size unchanged
+        self.assertEqual(code + 0x06 + struct.unpack_from("<i", b, 0x27820 + 0x07)[0], setter)  # jmp for an empty text
+        self.assertEqual(code + 0x3a + struct.unpack_from("<i", b, 0x27820 + 0x3b)[0], setter)  # call with our buffer
+        self.assertEqual(struct.unpack_from("<I", b, 0x27820 + 0x26)[0], base_addr + 0x27864)  # the tag text
+
+    def test_build_tags_of_the_known_builds_differ(self):
+        spec = m.load_patches()
+        tags = {}
+        for key in spec["golden"]:
+            if "fw-screen-build-tag" not in key.split("+"):
+                continue  # a build without the patch shows no tag
+            tags.setdefault(m.build_tag(key.split("+")), []).append(key)
+        self.assertEqual([v for v in tags.values() if len(v) > 1], [])
 
     def test_superseded_and_successor_cannot_be_combined(self):
         spec = m.load_patches()

@@ -11,6 +11,16 @@ Evidence labels:
 
 Not tested anywhere so far: other bodies, other firmware versions, playback of the clips on the camera.
 
+## 2026-12-29: build tag on the firmware screen, emulator only
+
+`fw-screen-build-tag` has not run on a camera. In the om-emu emulator (model E109, patched block 0 of two builds:
+the patch alone and combo1-osd-peek-count-temp + it), Menu › Setup › Firmware opens and the Body row shows the
+version text followed by `.ACE` / `.FEC`, unclipped; OK returns to the menu, MENU to live view, no CPU fault reported.
+The emulator shows the version as `0.0`, so the camera's `4.6` in front of the tag is an Assumption, as is the width
+of the text on the real screen (the widest tag, `DDD`, just fits in the emulator; `-XXXX` was cut off on both sides).
+To test on a camera: Menu › Setup › Firmware shows `4.6.XXX` with the tag `apply` printed; Lens row unchanged; the
+camera still accepts a firmware file (restore).
+
 ## 2026-12-21: note on body numbers
 
 On 2026-12-21 the author found that body 1 shows no battery %: the OSD tests of 2026-12-17/18 and the peek tests
