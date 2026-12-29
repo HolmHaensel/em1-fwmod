@@ -19,6 +19,8 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
   audio and timecode tracks are byte-for-byte stock. Camera-tested on body 2 in all four orientations.
 - Edits can take their bytes from the build (`new_from_build`): the tag text.
 - Golden hashes: the patch alone, combo1-osd-count-temp + it, and the same with `usb-dev-peek`.
+- Golden hashes for `video-rotation-flag`: alone and on combo1-osd-count-temp-tag. Neither of these two builds was
+  flashed; the camera test ran on a build that also holds `usb-dev-peek` and the colour-wheel patch.
 
 ## 2026-12-21
 

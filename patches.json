@@ -875,7 +875,7 @@
       "id": "video-rotation-flag",
       "title": "Movies recorded in portrait or upside down carry a rotation in the file, so players show them upright",
       "block": 0,
-      "status": "camera-tested (body 2, 2026-12-29: landscape, portrait both ways and upside down give no rotation / 90 cw / 90 ccw / 180 in the video track; clips play on a Mac; stills unchanged). Not tested: clips over 4 GB, other movie formats than the one set on the test body, other players",
+      "status": "camera-tested (body 2, 2026-12-29: landscape, portrait both ways and upside down give no rotation / 90 cw / 90 ccw / 180 in the video track; all clips decode completely in ffmpeg and show upright; stills unchanged). Not tested: clips over 4 GB, other movie formats than the one set on the test body, other players",
       "origin": "Own work (2026-12-29). Idea from the vertical-video rotation flag of Caduceus for the Olympus PEN E-P7 by cakelesscoder (Apache-2.0); no code or bytes from it. The MP4 muxer's track setup (0x6eaabfd8) copies a fixed identity matrix into the video track header (tkhd, +48) and then stores width and height (+84, +88). Its last store and return (0x6eaac0b1) go to 125 bytes of own code at 0x2ac00 that redoes the store, asks the stock orientation getter 0x6db4721d (the one stills use, EXIF codes 1/6/3/8) and, for 6, 3 or 8, writes the rotation and its shift into the matrix. Any other value leaves the stock matrix. Width and height stay unrotated, as QuickTime expects. Only the video track is touched; the movie header, audio and timecode tracks are stock. The orientation is read once when the track is set up at the start of a recording.",
       "edits": [
         {
@@ -922,6 +922,8 @@
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp": "2d7ac4377b3e607e0f958f4defcf9744cfa47d3c237de58562d8abb2b939e079",
     "fw-screen-build-tag": "97efaefde2fdd6f88f2a6cb186f5bf28317e54ab75fb4e97ef098ae490b99d26",
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count+usb-sensor-temp+fw-screen-build-tag": "1b45cc42ec2cd35892d8c7e1fa4d5da666364ee72553beb8e7d315e9bf3806a2",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp+fw-screen-build-tag": "312c737f75f7d77bbb49ec0dc337c642d3aea1d9b6d7e9b4240dff8358b57f56"
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp+fw-screen-build-tag": "312c737f75f7d77bbb49ec0dc337c642d3aea1d9b6d7e9b4240dff8358b57f56",
+    "video-rotation-flag": "1a944c75f58a1432e16a7eef0ab1efe5b44a0ff5ac60995cc664a8b8e441b1d0",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count+usb-sensor-temp+fw-screen-build-tag+video-rotation-flag": "4dd7a76ebbd3fbf16f990edcfc9904417569dd70fcaa2fdebd0594d4e8c78082"
   }
 }
