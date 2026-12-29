@@ -379,6 +379,31 @@ class RealFirmware(unittest.TestCase):
         self.assertEqual(code + 0x3a + struct.unpack_from("<i", b, 0x27820 + 0x3b)[0], setter)  # call with our buffer
         self.assertEqual(struct.unpack_from("<I", b, 0x27820 + 0x26)[0], base_addr + 0x27864)  # the tag text
 
+    def test_video_rotation_gives_its_builds_and_changes_only_its_bytes(self):
+        spec = m.load_patches()
+        combo1 = ["focus-stacking", "video-unlimited", "usb-color-creator", "usb-partial-color", "sleep-15s",
+                  "backlight-5s", "button-unlock-arrows", "bitrate-1080p-f75-n36", "usb-d0de-vbat"]
+        data = ORIGINAL.read_bytes()
+        base = combo1 + ["osd-battery-percent-lv", "usb-shutter-count", "usb-sensor-temp", "fw-screen-build-tag"]
+        for ids in (["video-rotation-flag"], base + ["video-rotation-flag"]):
+            self.assertEqual(m.sha256(m.apply(data, spec, ids)), spec["golden"]["+".join(ids)])
+        _, a, _, _ = m.read_block(data)
+        _, b, _, _ = m.read_block(m.apply(data, spec, ["video-rotation-flag"]))
+        changed = {i for i in range(len(a)) if a[i] != b[i]}
+        self.assertTrue(changed and changed <= set(range(0x2ac00, 0x2ac7d)) | set(range(0xfbb091, 0xfbb096)))
+        self.assertEqual(set(a[0x2ac00:0x2ac7d]), {0xff})  # the code space was unused
+        base_addr = 0x6daf1020
+        site, code, getter = base_addr + 0xfbb091, base_addr + 0x2ac00, 0x6db4721d
+        self.assertEqual(site, 0x6eaac0b1)
+        self.assertEqual(b[0xfbb091], 0xdc)  # jmp
+        self.assertEqual(site + struct.unpack_from("<i", b, 0xfbb092)[0], code)
+        self.assertEqual(b[0x2ac00:0x2ac03], a[0xfbb091:0xfbb094])  # the replaced store comes first
+        self.assertEqual(b[0x2ac03], 0xdd)  # call
+        self.assertEqual(code + 3 + struct.unpack_from("<i", b, 0x2ac04)[0], getter)
+        self.assertEqual(b[0x2ac17:0x2ac1b], a[0xfbb094:0xfbb098])  # clr d0 and the stock ret
+        for at, target in ((13, 27), (17, 63), (21, 89), (61, 23), (87, 23), (123, 23)):  # branches, by stub offset
+            self.assertEqual(at + struct.unpack_from("<b", b, 0x2ac00 + at + 1)[0], target)
+
     def test_build_tags_of_the_known_builds_differ(self):
         spec = m.load_patches()
         tags = {}

@@ -12,8 +12,15 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
   setter goes to 68 bytes of own code at 0x27820, which appends the tag text (0x27864, written by the patcher).
   Display only: the version number, the updater and EXIF are unchanged. Camera-tested on body 2: the screen shows
   `4.6.474`. In the om-emu emulator a longer `-XXXX` form was cut off, so the tag has 3 characters.
+- `video-rotation-flag`: a movie recorded in portrait or upside down gets the matching rotation in its video track
+  (QuickTime matrix: 90° either way or 180°), so players show it upright. The orientation is the one stills use,
+  read once when the recording starts; turning the camera while recording changes nothing. 125 bytes of own code
+  at 0x2ac00, reached by a 5-byte jump at the end of the muxer's track setup. Landscape clips, the movie header,
+  audio and timecode tracks are byte-for-byte stock. Camera-tested on body 2 in all four orientations.
 - Edits can take their bytes from the build (`new_from_build`): the tag text.
 - Golden hashes: the patch alone, combo1-osd-count-temp + it, and the same with `usb-dev-peek`.
+- Golden hashes for `video-rotation-flag`: alone and on combo1-osd-count-temp-tag. Neither of these two builds was
+  flashed; the camera test ran on a build that also holds `usb-dev-peek` and the colour-wheel patch.
 
 ## 2026-12-21
 

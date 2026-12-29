@@ -38,6 +38,8 @@ Not flashed yet (hashes checked by tests, built from `patches.json` only):
 | tag alone | `fw-screen-build-tag` on the original (tag `ACE`) | `97efaefde2fdd6f88f2a6cb186f5bf28317e54ab75fb4e97ef098ae490b99d26` |
 | combo1-osd-count-temp-tag | combo1-osd-count-temp + `fw-screen-build-tag` (tag `8BB`) | `1b45cc42ec2cd35892d8c7e1fa4d5da666364ee72553beb8e7d315e9bf3806a2` |
 | combo1-osd-peek-count-temp-tag (dev) | combo1-osd-peek-count-temp + `fw-screen-build-tag` (`--dev`, tag `FEC`) | `312c737f75f7d77bbb49ec0dc337c642d3aea1d9b6d7e9b4240dff8358b57f56` |
+| rotation alone | `video-rotation-flag` on the original | `1a944c75f58a1432e16a7eef0ab1efe5b44a0ff5ac60995cc664a8b8e441b1d0` |
+| combo1-osd-count-temp-tag-rotation | combo1-osd-count-temp-tag + `video-rotation-flag` (tag `3F3`) | `4dd7a76ebbd3fbf16f990edcfc9904417569dd70fcaa2fdebd0594d4e8c78082` |
 
 combo1-osd-peek differs from the camera-tested peek build only in a 4-byte test marker on `d0b2` (not in this
 repository). combo2 differs from combo1 only in 12 bytes of Table B (Fine 30p/25p/24p) and in the button-list bytes (checked by a test).
