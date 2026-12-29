@@ -49,6 +49,8 @@ It writes `E1099999.BIN` in the current folder. Keep that name: it is the name t
 
 1. With `sleep-15s` in the file you flash, or already on the camera: set **Sleep to 3 min** first, so no stored value
    is missing from the new list. Do the same before you go back to the original.
+   With `button-unlock-arrows-27` on the camera: before you go back to the original or to a file without it, set →
+   and ▼ (Button Function) to Flash, Drive, ISO or WB.
 2. Copy `E1099999.BIN` into the folder `DCOLYMP` at the top of the card. On a Mac, stop macOS from adding a hidden
    `._E1099999.BIN` file:
 

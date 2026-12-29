@@ -73,10 +73,10 @@ about a third less than the real time in Fine. `bitrate-1080p-f75-n36-rt52` chan
 the recording cap is in a different table and stays at 75. 52 Mbps is a guess at the sustained Fine bitrate, not a
 measurement: clips measured so far averaged 30–62 Mbps, so the display is a rough guide.
 
-`button-unlock-arrows-27`: five functions of the other buttons are left out because on → and ▼ they do nothing and
-block the controls for a few seconds (Magnify seen on the camera, all five in the emulator; probably the button
-release never arrives). With the arrow pad set to Direct Function, Off and AF Area can now be chosen for → and ▼ too.
-Before going back to a firmware without this patch, set → and ▼ to Flash, Drive, ISO, WB, AF Area or Off.
+`button-unlock-arrows-27`: five functions of the other buttons are left out because on → and ▼ they block the
+controls for a few seconds (Magnify seen on the camera, where it also did nothing; the other four in the emulator
+only; probably the button release never arrives). With the arrow pad set to Direct Function, Off and AF Area can now
+be chosen for → and ▼ too. Before going back to a firmware without this patch, set → and ▼ to Flash, Drive, ISO or WB.
 
 The two USB patches rewrite unused rows of the USB property table and are independent of the two xdel patches.
 The first five together build the file the author's second body ran until 2026-12-16. All current patches except the
