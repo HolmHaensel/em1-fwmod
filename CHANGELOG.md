@@ -10,8 +10,8 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
   digits of the SHA-256 of the sorted patch ids of the build, so every patch set has its own tag and a look at the
   camera says which build it runs. `apply` prints the tag. The call that hands the Body version text to the text
   setter goes to 68 bytes of own code at 0x27820, which appends the tag text (0x27864, written by the patcher).
-  Display only: the version number, the updater and EXIF are unchanged. Not camera-tested; in the om-emu emulator the
-  firmware screen shows the text unclipped (a longer `-XXXX` form was cut off, so the tag has 3 characters).
+  Display only: the version number, the updater and EXIF are unchanged. Camera-tested on body 2: the screen shows
+  `4.6.474`. In the om-emu emulator a longer `-XXXX` form was cut off, so the tag has 3 characters.
 - Edits can take their bytes from the build (`new_from_build`): the tag text.
 - Golden hashes: the patch alone, combo1-osd-count-temp + it, and the same with `usb-dev-peek`.
 

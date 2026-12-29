@@ -846,7 +846,7 @@
       "id": "fw-screen-build-tag",
       "title": "Setup > Firmware: the Body version reads 4.6.XXX, where XXX names the patch set of this build (tells builds and bodies apart)",
       "block": 0,
-      "status": "not camera-tested (static check and emulator only; in the emulator the 7 characters fit the value box, the widest tag DDD only just)",
+      "status": "camera-tested (body 2, 2026-12-29: the firmware screen shows 4.6.474, the tag of the flashed build; other tags and the widest one, DDD, seen in the emulator only)",
       "origin": "Own work (2026-12-29). Idea from the fw_version layer of Caduceus for the Olympus PEN E-P7 by cakelesscoder (Apache-2.0); no code or bytes from it. The firmware screen's view (0x6e67ffda) hands the Body version text (GUI data 143, +300, at most 3 characters) to the text setter 0x6e65d6ec, which copies it to a buffer of its own length. The call at 0x6e6800d9 goes to 68 bytes of own code at 0x27820 that copies the text to the stack, appends the 4 characters at 0x27864 and calls the stock setter. An empty Body text is passed through. The version number itself, the updater and EXIF are untouched. The tag is the first 3 hex digits of the SHA-256 of the sorted patch ids joined by '+'; `apply` prints it. The value box holds 7 characters: 4.6-XXXX was cut off on both sides in the emulator.",
       "edits": [
         {
