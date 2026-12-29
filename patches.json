@@ -872,6 +872,122 @@
      "note": "init call 0x6ea515fe -> register wrapper (calls original init, then registers opcode 0x949f)"
     }
    ]
+  },
+  {
+   "id": "test-hsl-color-table-portrait",
+   "title": "TEST ONLY: Picture Mode Portrait and e-Portrait (and seven scene-mode words that share their table slots) use the unused 12-sector colour table at decoded 0x607b28 instead of the shared table (two pointers, no code)",
+   "block": 0,
+   "dev_only": true,
+   "status": "camera-tested (body 2, 2026-12-21: boots, Portrait saves; Portrait gains saturation in every hue bin where stock Portrait on body 1 loses it). Test build for body 2 only, never in a normal build",
+   "origin": "Own work (2026-12-21). The firmware holds a 3,028-byte hue-sector table at decoded 0x607b28 that no code refers to (same layout as the active tables: 12 x 28-byte sector records, LUTs, mask word 0x0fff = all 12 sectors). The table selector 0x6df0bae1 gives mode word 4 (Portrait), 8 (e-Portrait) and, through the branch 0x6df0bc1f, seven category-2 mode words (scene modes, not mapped to names) the pointer slots at 0x614034 (sRGB) and 0x614068 (AdobeRGB); both point to the shared tables. This patch points both slots to the unused table. The table bytes are stock and stay unchanged. Mode words read from the six-axis coefficient selector 0x6df0a8b0 (3 = Muted, 4 and 8 = Portrait arrays).",
+   "edits": [
+    {
+     "decoded_offset": "0x614034",
+     "old": "2c090f6e",
+     "new": "488b0f6e",
+     "note": "hue-sector table pointer, Portrait / e-Portrait, sRGB: shared table 0x6e0f092c -> unused table 0x6e0f8b48"
+    },
+    {
+     "decoded_offset": "0x614068",
+     "old": "00150f6e",
+     "new": "488b0f6e",
+     "note": "hue-sector table pointer, Portrait / e-Portrait, AdobeRGB: shared table 0x6e0f1500 -> unused table 0x6e0f8b48"
+    }
+   ]
+  },
+  {
+   "id": "usb-colour-wheel-stage1",
+   "title": "TEST ONLY: in Color Creator mode the camera can use an own 12-sector colour table whose sector values are set over USB (d0b8); off until switched on over USB, values lost at power-off",
+   "block": 0,
+   "dev_only": true,
+   "status": "not camera-tested (emulator only, 2026-12-21). Test build for body 2 only, never in a normal build. Cannot be combined with usb-dev-dump (same PTP row d0b8)",
+   "origin": "Own work (2026-12-21). The table selector 0x6df0bae1 looks the request's mode word up in a 64-entry hash table at decoded 0x6151cc; mode word 9 (Color Creator) has no entry and gets the default slots. This patch adds the entry and a small own handler in the free area 0x29100..0x2abd3 (0xFF in stock 4.6): while switched off it jumps to the stock default handler, while switched on it returns one of two own slots whose table pointer leads to a RAM copy of the unused 12-sector table at decoded 0x607b28. A USB property write changes u16 fields of the 12 sector records in the inactive copy; a swap command makes it the active one, so the pointer changes and the camera sends the table again. No table maths in the firmware. Sector tables and slot pointers are copied from the user's own original at build time, none are in this repository.",
+   "edits": [
+    {
+     "decoded_offset": "0x29100",
+     "old": "ffffffffffffffffffffffff",
+     "new": "0000000030a1b16d64a1b16d",
+     "note": "state @0x6db1a120: enable word (0 = stock behaviour), active slot pointer (A), other slot pointer (B)"
+    },
+    {
+     "decoded_offset": "0x29110",
+     "old": "ffffffff",
+     "new": "20a4b16d",
+     "note": "slot A: table pointer -> buffer A"
+    },
+    {
+     "decoded_offset": "0x29114",
+     "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "new_from_original": {
+      "block": 0,
+      "copy": {
+       "offset": "0x613e98",
+       "length": 48
+      }
+     },
+     "note": "slot A: the 12 pointers of the stock default slot (copied from the original)"
+    },
+    {
+     "decoded_offset": "0x29144",
+     "old": "ffffffff",
+     "new": "20b0b16d",
+     "note": "slot B: table pointer -> buffer B"
+    },
+    {
+     "decoded_offset": "0x29148",
+     "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "new_from_original": {
+      "block": 0,
+      "copy": {
+       "offset": "0x613e98",
+       "length": 48
+      }
+     },
+     "note": "slot B: the 12 pointers of the stock default slot (copied from the original)"
+    },
+    {
+     "decoded_offset": "0x29180",
+     "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "new": "fca420a1b16da000c907dcc01b3f00fca024a1b16ddce51b3f00ffffffffffff84f8c41ca001c830a002c812a003c94784f8e001fc8120a1b16dca3bfca424a1b16dfca528a1b16dfc8524a1b16dfc8128a1b16dca2184f8c410fae0ff0ff8ec01c914fac85001c60efca028a1b16df000f160f0748001de0000fffffffffffffca420a1b16da000c808fca424a1b16d60800461de0000",
+     "note": "own MN10300 code @0x6db1a1a0: selector handler for mode word 9 (off -> stock default handler; on -> active slot, then the stock HDR override), d0b8 setter @0x6db1a1c0 (command<<28 | offset<<16 | value: 1 = write u16 into the inactive buffer, even offsets below 336 only; 2 = swap buffers; 3 = on/off), d0b8 getter @0x6db1a220 (0 when off, else the active slot's address)"
+    },
+    {
+     "decoded_offset": "0x29400",
+     "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "new_from_original": {
+      "block": 0,
+      "copy": {
+       "offset": "0x607b28",
+       "length": 3028
+      }
+     },
+     "note": "table buffer A: copy of the unused 12-sector table (from the original)"
+    },
+    {
+     "decoded_offset": "0x2a000",
+     "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "new_from_original": {
+      "block": 0,
+      "copy": {
+       "offset": "0x607b28",
+       "length": 3028
+      }
+     },
+     "note": "table buffer B: same copy"
+    },
+    {
+     "decoded_offset": "0x615304",
+     "old": "000000006abdf06d",
+     "new": "09000000a0a1b16d",
+     "note": "table-selector hash entry 39 (empty, first empty one on the probe chain of mode word 9): mode word 9 (Color Creator) -> own handler"
+    },
+    {
+     "decoded_offset": "0x102df80",
+     "old": "b8d0000007a8a46e76a8a46e2baea46e1aafa46ecb02000040d5b16e040001000000000004000102",
+     "new": "b8d00100000000007eaba46e20a2b16dc0a1b16dffffffffa0cab16e030001000000000006000101",
+     "note": "PTP 0xd0b8 record -> custom UINT32 range (colour-wheel command register), same record form as usb-dev-peek"
+    }
+   ]
   }
  ],
  "golden": {
@@ -902,6 +1018,7 @@
   "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count+usb-sensor-temp": "1e0d1aa4bf1162c8ac10c25ffd316bb14faeefe8db0e06fe182ece4a83669c09",
   "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp": "2d7ac4377b3e607e0f958f4defcf9744cfa47d3c237de58562d8abb2b939e079",
   "usb-dev-peek+usb-dev-dump": "efbba772e86b8863631d5f3a68fda3637f7ccc2c9a04cde948cada0319b11875",
-  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp+usb-dev-dump": "39966367ab84fd7097b2e66dcaf62296fd2ef3e12f0f9b7fd5d01c9c88347078"
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp+usb-dev-dump": "39966367ab84fd7097b2e66dcaf62296fd2ef3e12f0f9b7fd5d01c9c88347078",
+  "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp+usb-colour-wheel-stage1": "85a8105901039f7a5050d9c404cc1ab51423596be924f0cbae84202e990b4294"
  }
 }

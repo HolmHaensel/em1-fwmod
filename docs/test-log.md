@@ -88,6 +88,38 @@ stayed on the USB bus throughout (unlike the `0x949f` attempts) — the peek pat
 (~0.4 KiB/s): fine for occasional RAM dumps (64 KiB ≈ 3 min, 1 MiB ≈ 45 min), not for bulk. This is the agreed
 replacement for the parked `usb-dev-dump` block opcode.
 
+## 2026-12-21: colour-table test on Portrait, body 2
+
+Body 2 (serial read over USB) flashed by the author with the body-2 stack + `test-hsl-color-table-portrait`
+(`13f2f782…`). Boots; `d056`, `d05f` answer. Over USB, M, 1/8 s f/3.5 ISO 200, LN JPEG, no live view: Natural,
+Portrait, Natural, Portrait, same framing. Portrait saves and the camera stays responsive. Portrait is brighter
+(mean level 0.71 → 0.75) and more saturated (mean HSV saturation 0.058 → 0.081), the same in both pairs. Label:
+Confirmed for "runs and differs from Natural". **Open:** no stock Portrait frame of the same scene, so the
+difference is not yet attributed to the table; the frames were out of focus, bright and had little colour.
+Not tested: AdobeRGB, e-Portrait, live view, movie, RAW.
+
+## 2026-12-21: colour wheel stage 1 (dev only), emulator only
+
+`usb-colour-wheel-stage1`, no camera test yet. Checked in om-emu's CPU core on the stock block and on the full
+body-2 stack: the firmware's own table selector was run for 70 mode words × colour space × HDR type × live-view
+HDR type (2,800 cases). Switched off: every result equals stock. Switched on: mode word 9 returns the own slot
+(buffer A), with an HDR type set it keeps the stock HDR slot, all other mode words equal stock. Setter: writes land
+only in the inactive buffer; odd offsets, offsets from 336 and unknown commands change nothing; swap changes the
+active slot; off restores stock. Run-time writes stay inside the state words and the two buffers. Label:
+Assumption (emulator). Not tested: the upload of the table to the image processor, whether the colour stage runs in
+Color Creator mode, the PTP layer (same record form as `usb-dev-peek`, which works on body 2), any camera.
+
+## 2026-12-21: colour-table test on Portrait, with a stock reference (body 1)
+
+Same scene (pens, scissors), same lens, M, 1/15 s f/3.5 ISO 200, S-AF, AWB, LN JPEG, over USB, two Natural and two
+Portrait frames per body. Body 1 (stock tables, sRGB): Portrait has less saturation than Natural in every hue bin
+(ratio 0.72–0.90, all pixels 0.79) and the same brightness. Body 2 (test build, AdobeRGB, converted to sRGB for
+the numbers): Portrait has more saturation in every hue bin (ratio 1.11–1.41, all pixels 1.29) and is brighter
+(neutral areas 0.78 → 0.83). Label: Secondary — the direction is opposite on the two bodies in all eight hue
+bins with enough pixels, so the image processor very likely applies the table with all 12 sectors. Limits: two
+bodies, two colour spaces (body 2 uses the AdobeRGB pointer), framing not identical. A strict check is the same
+series on body 2 after flashing `restore`. Not tested: sRGB on body 2, e-Portrait, live view, movie, RAW.
+
 ## 2026-12-21: sensor temperature over USB, body 2
 
 Body 2 flashed by the author with combo1 + `osd-battery-percent-lv` + `usb-dev-peek` + `usb-shutter-count` +

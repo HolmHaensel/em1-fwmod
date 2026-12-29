@@ -6,6 +6,16 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
 ## 2026-12-21
 
 ### Added
+- `usb-colour-wheel-stage1` (test only, needs `--dev`): Color Creator mode can use an own 12-sector colour table
+  set over USB (`d0b8`: write sector field, swap buffer, on/off); off by default, values lost at power-off.
+  Emulator-checked, not camera-tested (`docs/test-log.md`).
+- `em1fwmod.py`: `new_from_original` can copy a range of the user's original (`copy`), so table copies stay out of
+  the repository.
+- `test-hsl-color-table-portrait` (test only, needs `--dev`): the two hue-sector table pointers of Picture Mode
+  Portrait / e-Portrait (decoded `0x614034` sRGB, `0x614068` AdobeRGB) point to the unused 12-sector table at
+  decoded `0x607b28` (stock bytes, unchanged; all 12 sectors enabled). No code. Purpose: one camera test that shows
+  whether the image processor takes this table, before any colour-wheel code is written. Seven scene-mode words
+  share these slots and change too. Camera-tested on body 2 (`docs/test-log.md`).
 - `usb-dev-dump` (dev only): read a block of camera RAM over USB, extends `usb-dev-peek`. PTP `d0b6` (as in peek)
   takes the start address, `d0b8` (UINT32, rw) takes the length, and vendor opcode `0x949f` (Data-In) returns the
   block in the PTP data phase. Same RAM whitelist as peek (4-aligned, 0x6xxxxxxx / 0xAxxxxxxx), length capped at

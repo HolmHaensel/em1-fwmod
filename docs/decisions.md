@@ -3,6 +3,27 @@
 Why something is in this repository or not. Newest first. Each entry: context, decision, reason.
 Labels as in `test-log.md` (Confirmed / Secondary / Assumption).
 
+## 2026-12-21: Colour wheel stage 1: table values from the app, no maths in the firmware
+
+The camera only swaps table pointers and stores u16 fields sent over USB; E-M1 Capture computes the 12 sector
+records. Two buffers, because the firmware re-sends a table only when its pointer changes. `d0b8` carries the
+commands, `d0b2` stays free. Off by default, so a camera that never gets the USB switch behaves like stock. The
+table copies come from the user's original at build time (`new_from_original` with `copy`), not from this repo.
+
+## 2026-12-21: Colour-table test on Portrait before any colour-wheel code
+
+- **Context:** the goal is a 12-sector colour wheel (saturation / lightness per hue) in place of Color Creator.
+  The firmware holds an unused 12-sector table (decoded `0x607b28`) in the layout of the active tables; whether
+  the E-M1 image processor takes it (12 enabled sectors instead of the stock 10) is not known.
+- **Decision:** test id `test-hsl-color-table-portrait` (needs `--dev`): only the two table pointers of Portrait /
+  e-Portrait change. Portrait because it uses the shared tables (its slots also serve seven scene-mode words, found after the build),
+  so Natural stays as the reference in the same camera.
+- **Reason:** 4 changed bytes and no code give the cheapest answer; a wrong result costs one re-flash. The stock
+  uploader copies the 12 sector records as they are, so the expected look is clearly stronger colours in all hues
+  and none of the stock per-hue corrections (Assumption, from reading the code; scale after the PEN-F notes).
+- **Safety:** only Portrait and e-Portrait select the table. Flash with another Picture Mode set; if the camera
+  misbehaves in Portrait, leave Portrait (or start in iAUTO / ART) and flash `restore`.
+
 ## 2026-12-21: Block RAM dump over USB as a new opcode, built on peek
 
 - **Context:** peek reads one 32-bit word per PTP transaction (d0b6 = address, d0b7 = value), so a full RAM range
