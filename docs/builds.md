@@ -17,6 +17,8 @@ Test results: `test-log.md`.
 | + bitrate | 2 | 2026-12-16 | body2-base + `bitrate-1080p-f75-n36` | `751039b931c98a4f0329a51075451f3ced35515728e1381d07130728805f1071` | golden |
 | combo1 | 2 | 2026-12-16 | all nine patches | `28448adc7ebb0734801dbd7834b318da7ed81d6672c6068ffd4a751451dca741` | golden |
 | combo1-osd | 2 | 2026-12-18 | combo1 + `osd-battery-percent-lv` | `e2480307bd66643aef24d5c0700f0541dedb04c55030c8a22a7203ad2b120898` | golden |
+| 0.2.0-rc1 | 2 | 2026-12-29 | combo2-osd + `usb-shutter-count` + `usb-sensor-temp` + `fw-screen-build-tag` + `video-rotation-flag` (tag `9B0`); arrow menus still stock, see `test-log.md` | `7d64a70886c32144c3a28283aca021d6cc84a5ebc6e146fff5a05d8f15d23565` | golden |
+| release-0.2.0 | 2 | 2026-12-29 | 0.2.0-rc1 with `button-unlock-arrows-27` and `osd-battery-percent-lv-b` in place of their predecessors: every current patch except the dev-only one (tag `BF5`) | `7eda7843c145273c00b3160b43667d49ca41ef5153750a2a9ad6164d1c6c2e51` | golden |
 
 Not flashed yet (hashes checked by tests, built from `patches.json` only):
 
@@ -44,10 +46,15 @@ Not flashed yet (hashes checked by tests, built from `patches.json` only):
 combo1-osd-peek differs from the camera-tested peek build only in a 4-byte test marker on `d0b2` (not in this
 repository). combo2 differs from combo1 only in 12 bytes of Table B (Fine 30p/25p/24p) and in the button-list bytes (checked by a test).
 
-Body 2 runs combo1 since 2026-12-16. The way back for body 2 is body2-base (set Sleep, LCD Backlight, → and ▼ to a
+Body 2 runs release-0.2.0 since 2026-12-29 (combo1 from 2026-12-16, test builds in between). The way back for body 2 is body2-base (set Sleep, LCD Backlight, → and ▼ to a
 value from the stock list first, see `README.md`).
 
 ## Not reproducible from this repository
+
+Two candidates between 0.2.0-rc1 and release-0.2.0, flashed on body 2 on 2026-12-29 or only built: tag `FBD`
+(`34b64f77…`, flashed: 33 values in own tables, 32 offered, Magnify blocked the controls) and tag `1D6` (`140c86f8…`,
+not flashed: 26 values, without Underwater). Their arrow-button bytes are not in `patches.json`. Body 2 also ran builds
+with the colour-wheel patch, which is not in main (`41592eef…`, `642ea56b…`).
 
 Test builds whose bytes are not in `patches.json` (`decisions.md`, "No build scripts"): Fine 36 (`78abcbfb…`),
 48 (`07f9a0fd…`), 56 (`59db19f5…`), 75 (`86d3d575…`), F 56 / N 36 (`2a02072c…`), Auto Power Off 1 min

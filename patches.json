@@ -209,7 +209,7 @@
       "id": "button-unlock-arrows",
       "title": "Buttons: the right and down arrow buttons can take any of the 29 button functions (set both to ISO, WB, AF Area or Off before flashing or restoring)",
       "block": 0,
-      "status": "camera-tested (body 1 and body 2)",
+      "status": "does not work as described: flashed on body 1 and body 2 (2026-12-16) and logged as 'any of the 29 functions', but a second table hides all values it does not know; in the emulator the menu offers 4 functions (2026-12-29). Use button-unlock-arrows-27",
       "origin": "Own work (camera-tested on one E-M1 Mark I body, firmware 4.6, 2026-12-16). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
       "edits": [
         {
@@ -243,7 +243,7 @@
       "id": "button-unlock-arrows-33",
       "title": "Buttons: the right and down arrow buttons can take any of 33 button functions: the 29 of the other buttons plus the 4 arrow-only ones (Flash, Drive and two more), so the stock settings stay valid",
       "block": 0,
-      "status": "not camera-tested (successor of button-unlock-arrows, camera-tested with the 29-function list)",
+      "status": "does not work as described (body 2, 2026-12-29, release candidate 4.6.9B0: both menus still offer only the 8 stock functions; a second table hides the others). Use button-unlock-arrows-27",
       "origin": "Own work. Builds on button-unlock-arrows; the 4 arrow-only values are written in the 8 bytes right before the 29-function list (they held the tail of the old right-button list, which nothing else points to), and both arrow buttons point to the 33-value list. The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
       "edits": [
         {
@@ -275,6 +275,82 @@
           "old": "1000",
           "new": "4200",
           "note": "sid 53 (Right): list bytes 16 (8) -> 66 (33)"
+        }
+      ],
+      "superseded_by": "button-unlock-arrows-27"
+    },
+    {
+      "id": "button-unlock-arrows-27",
+      "title": "Buttons: the right and down arrow buttons can take 27 button functions (Peaking, ISO, WB, HDR, BKT, Preview, ...; not Magnify, MF, RAW, AF area Home and Multi Function)",
+      "block": 0,
+      "status": "camera-tested (body 2, 2026-12-29, release 0.2.0 build 4.6.BF5: both menus offer 27 functions; Peaking and AEL/AFL, then Flash and Drive work when pressed and stay after power off and on, as reported by the author). The other functions: emulator only, pressed once each (Drive, ISO, WB, Flash and Underwater cannot be run there, with the stock firmware either)",
+      "origin": "Own work. The arrow buttons have a value list and a second table, a combination rule (stored value, arrow pad setting sid 158) -> value in effect, which knows only the stock functions and hides all others from the menu. Both now point to own tables in free space at 0x2b000: three maps of 27 pairs and the value list. Left out: Magnify, MF, RAW, AF area Home and Multi Function (on the arrow buttons they block the controls for a while: Magnify seen on camera body 2, 2026-12-29, all five in the emulator) and value 44 (never offered by the menu). The idea of the settings value-list table comes from https://github.com/Rezurmas/em1ii-final-mod (E-M1 Mark II, MIT); offsets and bytes were found in the E-M1 Mark I firmware.",
+      "edits": [
+        {
+          "decoded_offset": "0x2b000",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "1000d0071b08d007aa01d0073009d007d907d007c708d0076a00d0075400d0075500d0073f08d007d808d007d908d007da08d007db08d0071a3bd007cf08d0071c3bd0072200d007ac02d007d901d0075d02d0070600d0070900d0073802d0072f09d0070603d007d007d007100055001b085500aa01550030095500d9075500c70855006a00550054005500550055003f085500d8085500d9085500da085500db0855001a3b5500cf0855001c3b550022005500ac025500d90155005d0255000600550009005500380255002f09550006035500d0075500100010001b081b08aa01aa0130093009d907d907c708c7086a006a0054005400550055003f083f08d808d808d908d908da08da08db08db081a3b1a3bcf08cf081c3b1c3b22002200ac02ac02d901d9015d025d020600060009000900380238022f092f0906030603d007d00710001b08aa013009d907c7086a00540055003f08d808d908da08db081a3bcf081c3b2200ac02d9015d020600090038022f090603d007",
+          "note": "3 maps of 27 pairs u16 (stored value, value in effect): arrow pad Off -> 2000, AF area -> 85, Direct Function -> the value itself (+0, +108, +216); then the value list, 27 u16 (+324)"
+        },
+        {
+          "decoded_offset": "0x5cb3ec",
+          "old": "80a70b6e",
+          "new": "64c1b16d",
+          "note": "sid 51 (Down): values ptr -> own list"
+        },
+        {
+          "decoded_offset": "0x5cb3f4",
+          "old": "1000",
+          "new": "3600",
+          "note": "sid 51 (Down): list bytes 16 (8) -> 54 (27)"
+        },
+        {
+          "decoded_offset": "0x5cb400",
+          "old": "90a70b6e",
+          "new": "64c1b16d",
+          "note": "sid 53 (Right): values ptr -> own list"
+        },
+        {
+          "decoded_offset": "0x5cb408",
+          "old": "1000",
+          "new": "3600",
+          "note": "sid 53 (Right): list bytes 16 (8) -> 54 (27)"
+        },
+        {
+          "decoded_offset": "0x58e554",
+          "old": "f4f4076e0a000000",
+          "new": "20c0b16d1b000000",
+          "note": "sid 51 (Down), arrow pad Off: map ptr and count 10 -> 27"
+        },
+        {
+          "decoded_offset": "0x58e564",
+          "old": "1cf5076e0a000000",
+          "new": "8cc0b16d1b000000",
+          "note": "sid 51 (Down), arrow pad AF area: map ptr and count 10 -> 27"
+        },
+        {
+          "decoded_offset": "0x58e574",
+          "old": "44f5076e0a000000",
+          "new": "f8c0b16d1b000000",
+          "note": "sid 51 (Down), arrow pad Direct Function: map ptr and count 10 -> 27"
+        },
+        {
+          "decoded_offset": "0x58e5c4",
+          "old": "f4f4076e0a000000",
+          "new": "20c0b16d1b000000",
+          "note": "sid 53 (Right), arrow pad Off: map ptr and count 10 -> 27"
+        },
+        {
+          "decoded_offset": "0x58e5d4",
+          "old": "1cf5076e0a000000",
+          "new": "8cc0b16d1b000000",
+          "note": "sid 53 (Right), arrow pad AF area: map ptr and count 10 -> 27"
+        },
+        {
+          "decoded_offset": "0x58e5e4",
+          "old": "44f5076e0a000000",
+          "new": "f8c0b16d1b000000",
+          "note": "sid 53 (Right), arrow pad Direct Function: map ptr and count 10 -> 27"
         }
       ]
     },
@@ -364,7 +440,7 @@
       "id": "bitrate-1080p-f75-n36-rt52",
       "title": "Movie: 1080p Fine 24 -> 75 Mbps cap, Normal 16 -> 36 Mbps (30p/25p/24p), like bitrate-1080p-f75-n36, but the remaining-time display counts Fine as 52 Mbps (estimate) instead of 75; files still stop at 4 GB",
       "block": 0,
-      "status": "not camera-tested (recording bytes as bitrate-1080p-f75-n36, camera-tested; only the 3 Table B Fine values differ)",
+      "status": "camera-tested (body 2, 2026-12-29, release 0.2.0 build: 8 GB card shows 19 min in FHD Fine, 19.2 expected from 52 Mbps, about 13 with bitrate-1080p-f75-n36; one 20 s Fine 25p clip: 31.8 Mbps average, level 5.0, static subject)",
       "origin": "Own work. Same Table A (real recording cap) as bitrate-1080p-f75-n36. Table B is read only by the remaining-time estimate (static read, decoded 0x4285ba; the literal at 0x425fb8 is the end bound of the table before it). 52 Mbps is an estimate of the sustained Fine bitrate, not a measured value. Use a fast card.",
       "edits": [
         {
@@ -466,7 +542,7 @@
       "id": "osd-battery-percent-lv",
       "title": "LV/SCP: battery level as NN% top left instead of the battery icon; hides with Info 'image only'",
       "block": 0,
-      "status": "camera-tested (body 2, first logged as body 1; LV Info settings at default)",
+      "status": "camera-tested (body 2, first logged as body 1; LV Info settings at default); 2026-12-29: number once smeared across the top after leaving the button menu (body 2), fixed in osd-battery-percent-lv-b",
       "origin": "Own work (2026-12-18). Code in an unused 0xFF area of the main block, hooked at the exit of the display update. Percent from the battery-voltage samples (smoothed, +-1 % hysteresis; with a HLD-7 grip the mean of body and grip pack), green, red below 10 %. Look (digits in the camera's own LV font, top left) inspired by the fenykl mod for the E-M10 II (MIT, Josef Gajdusek); no code from it.",
       "edits": [
         {
@@ -474,6 +550,119 @@
           "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
           "new": "cff8fca21c7c4960f1daaa00c810f06afaca0108c80dfaca0403c8118000cc3800fca935dd9a60a500c8f38000fcaec65ea9a0fcafc85ea9a0eefcafca5ea9a0eefcafcc5ea9a0eefaca6009c00afacad80ec1048001a000c911fca11c88b16df1d5a500c905cc4002fcdc8c9f7660f80c00fccb00aa86adc40cfccb001297adc604ca05cc2202f8fee0f89214800af8920bf8b814f86408fa950000fcdd2c87b16dfa941800a000c90b850a8a0a800acc3401fcacc65ea9a0fcadc85ea9a0e4fcadca5ea9a0e4fcadcc5ea9a0e4fca11888b16df1d5a500c909818a40f619ca0c86f8c6068ffff61ee9e1fc851888b16d84f8c406fac8300bc31bfac8e80dc219fac0d0f4f8c403fcded486b16df162f042ca088000ca04806483fcae98186b60f8ee01c874f8ee10c86ffcae96186b60fcada0186b60f8ee10c80ffcaed45ea9a0f8ed01c94bca0dfcaed65ea9a0f8ed10c93efaca5802c040facab603c13a888504f614fac0e4fffac8300bc31bfac8e80dc219fac0d0f4f8c403fcded486b16df162f042ca088000ca048064ca048000ecf8c401ca038cfca11488b16df1d5a565c60f822a01a6c009862a01a2c00384fc811488b16da00ac20cfcdd3487b16dfa941800a064c0048063a00ac209818a0b800aca0f850028f62901a00ac2fa82800bf89608f89a09f8920afcdf00aa86adfab500008009f6142806f163fa9c04008000f89213fab40800fa910c008000f89210f8b810a003c005cc6100f8b80cf8b90df8960cf8b90ef8960df8b90ff8960e8a0df6188a16f618fcde2090b16df162fab30400f8b8108a0df618f163fab700008a169c850df04249fab11800f161f041f0504129ffc9f0f16f2affc9e7f8b8102801f89210cc9bfff8b813a001c2188001f89213fab30400fcd300340800fa9c0400cc71fff8b814fc811c88b16df8fe20cef8fc82e6684960dc0e28b0000000010102020303030404050506060707080809090a0b0d0e10121315181a1d1f222426292b2d2f3132343637393b3c3e3f404243454647484a4b4c4d4f50515252535455565758595a5a5b5c5c5d5e5f5f6061616263636407040406010607070703030601060707ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000",
           "note": "code @0x6db18420: exit hook of cw_updateDisplay draws NN% (Layer 3, both banks, single pass); level byte 0x609add35 == 0 (Info: image only) clears it; LUT and inks behind the code; state words in the last 16 bytes"
+        },
+        {
+          "decoded_offset": "0x28000",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "note": "12 glyphs 13x22 as colour codes 0-6: digits 0-9 decoded at apply time from block 1 of the user's original file (the camera's LV info digits; no firmware bytes stored here), then blank and an own '%'",
+          "new_from_original": {
+            "block": 1,
+            "size": [
+              13,
+              22
+            ],
+            "colors": {
+              "red": {
+                "00": 0,
+                "0d": 1,
+                "0e": 2,
+                "0f": 3,
+                "10": 4,
+                "11": 5,
+                "12": 6
+              },
+              "green": {
+                "00": 0,
+                "07": 1,
+                "08": 2,
+                "09": 3,
+                "10": 4,
+                "11": 5,
+                "12": 6
+              }
+            },
+            "glyphs": [
+              {
+                "char": "0",
+                "offset": "0x27028",
+                "colors": "red"
+              },
+              {
+                "char": "1",
+                "offset": "0x271e0",
+                "colors": "green"
+              },
+              {
+                "char": "2",
+                "offset": "0x26844",
+                "colors": "red"
+              },
+              {
+                "char": "3",
+                "offset": "0x26934",
+                "colors": "red"
+              },
+              {
+                "char": "4",
+                "offset": "0x26a2c",
+                "colors": "red"
+              },
+              {
+                "char": "5",
+                "offset": "0x26b1c",
+                "colors": "red"
+              },
+              {
+                "char": "6",
+                "offset": "0x26c10",
+                "colors": "red"
+              },
+              {
+                "char": "7",
+                "offset": "0x26d18",
+                "colors": "red"
+              },
+              {
+                "char": "8",
+                "offset": "0x26e04",
+                "colors": "red"
+              },
+              {
+                "char": "9",
+                "offset": "0x26f1c",
+                "colors": "red"
+              }
+            ],
+            "tail": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005040404050000000504040505040101010405000504010104040101040101040604010104050401010401010405040101040604010104010104040101040506040101040101040401010406060504010101040401010405060000050404040504010104060600000006060504010104050600000000000004010104050606000000000005040101040404040500000000040101040401010104050000050401010401010401010400000401010404010104010104000504010104040101040101040004010104050401010401010400040101040605040101010405000504040506000504040405060000060606060000060606060600000000000000000000000000"
+          }
+        },
+        {
+          "decoded_offset": "0xbce978",
+          "old": "c805",
+          "new": "cbcb",
+          "note": "UpdateBatteryIcon: always take the hide branch (stock battery icon off)"
+        },
+        {
+          "decoded_offset": "0xb29eb6",
+          "old": "fc82e6684960",
+          "new": "dc4ad54fffcb",
+          "note": "cw_updateDisplay exit -> code"
+        }
+      ],
+      "superseded_by": "osd-battery-percent-lv-b"
+    },
+    {
+      "id": "osd-battery-percent-lv-b",
+      "title": "LV/SCP: battery level as NN% top left instead of the battery icon; hides with Info 'image only'",
+      "block": 0,
+      "status": "camera-tested (body 2, 2026-12-29, build 4.6.FBD: number clean on the display and in the viewfinder, also after leaving the button menu; HDMI not tested; successor of osd-battery-percent-lv, whose number was once smeared across the top after leaving a menu)",
+      "origin": "Own work (2026-12-18). Code in an unused 0xFF area of the main block, hooked at the exit of the display update. Percent from the battery-voltage samples (smoothed, +-1 % hysteresis; with a HLD-7 grip the mean of body and grip pack), green, red below 10 %. Look (digits in the camera's own LV font, top left) inspired by the fenykl mod for the E-M10 II (MIT, Josef Gajdusek); no code from it. Successor: the line width of the display buffer is the constant 896 instead of the value in the layer record, which probably held 720 when the number was smeared (inferred from a photo, not read on the camera).",
+      "edits": [
+        {
+          "decoded_offset": "0x27400",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "cff8fca21c7c4960f1daaa00c810f06afaca0108c80dfaca0403c8118000cc3800fca935dd9a60a500c8f38000fcaec65ea9a0fcafc85ea9a0eefcafca5ea9a0eefcafcc5ea9a0eefaca6009c00afacad80ec1048001a000c911fca11c88b16df1d5a500c905cc4002fcdc8c9f7660f80c00fccb00aa86adc40cfccb001297adc604ca05cc2202f8fee0f89214800af8920bf8b8142d8003fa950000fcdd2c87b16dfa941800a000c90b850a8a0a800acc3401fcacc65ea9a0fcadc85ea9a0e4fcadca5ea9a0e4fcadcc5ea9a0e4fca11888b16df1d5a500c909818a40f619ca0c86f8c6068ffff61ee9e1fc851888b16d84f8c406fac8300bc31bfac8e80dc219fac0d0f4f8c403fcded486b16df162f042ca088000ca04806483fcae98186b60f8ee01c874f8ee10c86ffcae96186b60fcada0186b60f8ee10c80ffcaed45ea9a0f8ed01c94bca0dfcaed65ea9a0f8ed10c93efaca5802c040facab603c13a888504f614fac0e4fffac8300bc31bfac8e80dc219fac0d0f4f8c403fcded486b16df162f042ca088000ca048064ca048000ecf8c401ca038cfca11488b16df1d5a565c60f822a01a6c009862a01a2c00384fc811488b16da00ac20cfcdd3487b16dfa941800a064c0048063a00ac209818a0b800aca0f850028f62901a00ac2fa82800bf89608f89a09f8920afcdf00aa86adfab500008009f6142806f163fa9c04008000f89213fab40800fa910c008000f89210f8b810a003c005cc6100f8b80cf8b90df8960cf8b90ef8960df8b90ff8960e8a0df6188a16f618fcde2090b16df162fab30400f8b8108a0df618f163fab700008a169c850df04249fab11800f161f041f0504129ffc9f0f16f2affc9e7f8b8102801f89210cc9bfff8b813a001c2188001f89213fab30400fcd300340800fa9c0400cc71fff8b814fc811c88b16df8fe20cef8fc82e6684960dc0e28b0000000010102020303030404050506060707080809090a0b0d0e10121315181a1d1f222426292b2d2f3132343637393b3c3e3f404243454647484a4b4c4d4f50515252535455565758595a5a5b5c5c5d5e5f5f6061616263636407040406010607070703030601060707ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+          "note": "code @0x6db18420: exit hook of cw_updateDisplay draws NN% (Layer 3, both banks, single pass); level byte 0x609add35 == 0 (Info: image only) clears it; LUT and inks behind the code; state words in the last 16 bytes; line width fixed at 896 (mov 0x380,d1 at 0x27495) instead of read from the layer record"
         },
         {
           "decoded_offset": "0x28000",
@@ -924,6 +1113,8 @@
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count+usb-sensor-temp+fw-screen-build-tag": "1b45cc42ec2cd35892d8c7e1fa4d5da666364ee72553beb8e7d315e9bf3806a2",
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp+fw-screen-build-tag": "312c737f75f7d77bbb49ec0dc337c642d3aea1d9b6d7e9b4240dff8358b57f56",
     "video-rotation-flag": "1a944c75f58a1432e16a7eef0ab1efe5b44a0ff5ac60995cc664a8b8e441b1d0",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count+usb-sensor-temp+fw-screen-build-tag+video-rotation-flag": "4dd7a76ebbd3fbf16f990edcfc9904417569dd70fcaa2fdebd0594d4e8c78082"
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count+usb-sensor-temp+fw-screen-build-tag+video-rotation-flag": "4dd7a76ebbd3fbf16f990edcfc9904417569dd70fcaa2fdebd0594d4e8c78082",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-33+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count+usb-sensor-temp+fw-screen-build-tag+video-rotation-flag": "7d64a70886c32144c3a28283aca021d6cc84a5ebc6e146fff5a05d8f15d23565",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows-27+bitrate-1080p-f75-n36-rt52+usb-d0de-vbat+osd-battery-percent-lv-b+usb-shutter-count+usb-sensor-temp+fw-screen-build-tag+video-rotation-flag": "7eda7843c145273c00b3160b43667d49ca41ef5153750a2a9ad6164d1c6c2e51"
   }
 }

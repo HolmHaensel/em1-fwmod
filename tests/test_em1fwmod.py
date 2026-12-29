@@ -404,6 +404,38 @@ class RealFirmware(unittest.TestCase):
         for at, target in ((13, 27), (17, 63), (21, 89), (61, 23), (87, 23), (123, 23)):  # branches, by stub offset
             self.assertEqual(at + struct.unpack_from("<b", b, 0x2ac00 + at + 1)[0], target)
 
+    def test_release_0_2_0_build(self):
+        spec = m.load_patches()
+        rc1 = ["focus-stacking", "video-unlimited", "usb-color-creator", "usb-partial-color", "sleep-15s",
+               "backlight-5s", "button-unlock-arrows-33", "bitrate-1080p-f75-n36-rt52", "usb-d0de-vbat",
+               "osd-battery-percent-lv", "usb-shutter-count", "usb-sensor-temp", "fw-screen-build-tag",
+               "video-rotation-flag"]
+        ids = [{"button-unlock-arrows-33": "button-unlock-arrows-27",
+                "osd-battery-percent-lv": "osd-battery-percent-lv-b"}.get(i, i) for i in rc1]
+        data = ORIGINAL.read_bytes()
+        self.assertEqual(m.sha256(m.apply(data, spec, rc1)), spec["golden"]["+".join(rc1)])  # first candidate
+        out = m.apply(data, spec, ids)
+        self.assertEqual(m.sha256(out), spec["golden"]["+".join(ids)])
+        self.assertEqual((m.build_tag(rc1), m.build_tag(ids)), ("9B0", "BF5"))
+        normal = [p["id"] for p in spec["patches"] if not p.get("dev_only") and not p.get("superseded_by")]
+        self.assertEqual(sorted(ids), sorted(normal))  # every current patch that is not dev only
+        _, a, _, _ = m.read_block(m.apply(data, spec, rc1))
+        _, b, _, _ = m.read_block(out)
+        base = 0x6daf1020
+        vals = struct.unpack_from("<27H", b, 0x2b144)
+        self.assertEqual(len(set(vals)), 27)
+        for sid_ptr in (0x5cb3ec, 0x5cb400):  # both arrow buttons: own list, 27 values
+            self.assertEqual(struct.unpack_from("<IIH", b, sid_ptr)[::2], (base + 0x2b144, 54))
+        for rule in (0x58e54c, 0x58e5bc):  # three cases each: map pointer and pair count
+            for case, eff in enumerate((2000, 85, None)):
+                ptr, count = struct.unpack_from("<II", b, rule + 16 * case + 8)
+                self.assertEqual((ptr, count), (base + 0x2b000 + 108 * case, 27))
+                pairs = struct.unpack_from("<54H", b, ptr - base)
+                self.assertEqual(pairs[0::2], vals)
+                self.assertEqual(pairs[1::2], vals if eff is None else (eff,) * 27)
+        self.assertEqual(b[0x27495:0x27498], bytes.fromhex("2d8003"))  # line width 896 as a constant
+        self.assertEqual(a[0x27495:0x27498], bytes.fromhex("f86408"))
+
     def test_build_tags_of_the_known_builds_differ(self):
         spec = m.load_patches()
         tags = {}

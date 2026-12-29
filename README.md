@@ -45,42 +45,49 @@ Why something is in or out: [`docs/decisions.md`](docs/decisions.md). Changes: [
 | `video-unlimited` | video without the 29:59 limit (the 4 GB FAT32 file size limit still applies) | **xdel** (see Credits) | runs on two bodies (4.6); no clip over 29:59 recorded yet, so the limit removal is not verified |
 | `sleep-15s` | Sleep offers 15 sec instead of 1 min (menu label included) | this project | camera-tested (two bodies, 4.6) |
 | `backlight-5s` | LCD Backlight offers 5 sec instead of 8 sec (menu label included) | this project | camera-tested (two bodies, 4.6) |
-| `button-unlock-arrows` | the → and ▼ buttons can take any of the 29 button functions | this project | camera-tested (two bodies, 4.6) |
-| `button-unlock-arrows-33` | successor of `button-unlock-arrows`: → and ▼ take any of 33 functions (the 29 plus Flash, Drive and the two other arrow-only ones), so the stock settings stay valid | this project | **not camera-tested** |
+| `button-unlock-arrows` | meant to open → and ▼ for the 29 button functions; **does not work as described**: a second table in the firmware hides every function it does not know (found 2026-12-29) | this project | superseded, kept to rebuild flashed files |
+| `button-unlock-arrows-33` | second try with 33 functions; on the camera both menus still offered only the 8 stock functions | this project | superseded, never released |
+| `button-unlock-arrows-27` | → and ▼ take 27 button functions (Peaking, ISO, WB, HDR, BKT, Preview, AEL/AFL, …). Left out on purpose: Magnify, MF, RAW, AF area Home and Multi Function, which block the controls for some seconds on these buttons | this project | camera-tested (body 2, 4.6: menus, Peaking, AEL/AFL, Flash, Drive; the other functions in the emulator only) |
 | `bitrate-1080p-f75-n36` | 1080p movie bitrate cap Fine 24 → 75 Mbps, Normal 16 → 36 Mbps (measured: Fine about 37–58 Mbps sustained) | this project | camera-tested (two bodies, 4.6: 30p Fine and Normal on both; 24p, 25p Fine on one) |
-| `bitrate-1080p-f75-n36-rt52` | successor of `bitrate-1080p-f75-n36`: same recording cap, but the remaining-time display counts Fine as 52 Mbps instead of 75 (52 is an estimate) | this project | **not camera-tested** (recording bytes as the camera-tested patch) |
+| `bitrate-1080p-f75-n36-rt52` | successor of `bitrate-1080p-f75-n36`: same recording cap, but the remaining-time display counts Fine as 52 Mbps instead of 75 (52 is an estimate) | this project | camera-tested (body 2, 4.6: 8 GB card shows 19 min in Fine, 19.2 expected; one Fine 25p clip) |
 | `fw-screen-build-tag` | Setup › Firmware shows the Body version as `4.6.XXX`; XXX is a 3-character tag of the patch set in this build (`apply` prints it), so you can tell which build a body runs. Display only: the version number, the updater and EXIF are unchanged; 68 bytes of code | this project (idea: Caduceus, see Credits) | camera-tested (body 2, 4.6) |
 | `video-rotation-flag` | Movies recorded in portrait or upside down carry the rotation in the file (video track matrix), so players show them upright. Orientation is taken at the start of the recording; landscape clips are unchanged; the camera's own playback still shows portrait clips on their side; 125 bytes of code | this project (idea: Caduceus, see Credits) | camera-tested (body 2, 4.6) |
 | `usb-sensor-temp` | sensor temperature over USB (PTP `d056`, low 16 bits = signed °C; stock `d056` says whether the level-gauge pitch is valid, read by no known app); 13 bytes of code | this project | camera-tested (body 2) |
 | `usb-shutter-count` | release count over USB (every release, silent shutter included) (PTP `d05f`, UINT32, read only; stock `d05f` is a fixed 5000 no known app reads); 13 bytes of code | this project | camera-tested (body 2, 4.6) |
 | `usb-dev-peek` | **dev only** (needs `--dev`): read camera RAM over USB, `d0b6` = address, `d0b7` = the 32-bit word there (RAM only, 4-aligned, else 0); a debug tool for finding new values, not for a normal camera | this project | camera-tested (body 2, 4.6) |
 | `usb-d0de-vbat` | battery voltage over USB (PTP `d0de`, volts ≈ value × 0.002445); adds 35 bytes of code | this project | camera-tested (two bodies, 4.6) |
+| `osd-battery-percent-lv-b` | Live view and Super Control Panel show the battery as `NN%` top left instead of the battery icon (green, red below 10 %; hidden with Info "image only"). Digits are read from your own firmware file at build time | this project (look inspired by the fenykl mod, see `patches.json`) | camera-tested (body 2, 4.6: display and viewfinder; HDMI not tested) |
+| `osd-battery-percent-lv` | first version of the battery percent display; the number was once smeared across the top of the screen after leaving a menu | this project | superseded, never released |
 
-`button-unlock-arrows` and `bitrate-1080p-f75-n36` are superseded by their `-33` and `-rt52` successors and stay only
-so that the flashed builds can be rebuilt. A patch and its successor change the same bytes; the tool refuses to combine
-them. Use one or the other.
+Superseded patches stay only so that flashed builds can be rebuilt. A patch and its successor change the same bytes;
+the tool refuses to combine them. Use the successor.
+
+**Correction to release 0.1.0 (2026-12-29):** `button-unlock-arrows` was listed as camera-tested with "any of the 29
+button functions". That was wrong. The firmware has a second table that maps the stored value of an arrow button to
+the value in effect, and it knows only the stock functions, so the menu hides the others (in the emulator it offers
+4 functions with that patch). How the wrong log entry of 2026-12-16 came about is not known. `button-unlock-arrows-27` extends
+both tables. If you flashed 0.1.0, nothing is damaged: the buttons just offer fewer functions than promised.
 
 With `bitrate-1080p-f75-n36` the camera estimates the remaining movie time on the card from 75 Mbps, so it shows
-about a third of the real time in Fine. `bitrate-1080p-f75-n36-rt52` changes only the table the estimate reads
-(static read of the firmware; the recording cap is in a different table and stays at 75). 52 Mbps is a guess at the
-sustained Fine bitrate, not a measurement: clips measured so far averaged 30–62 Mbps, so the display is a rough guide.
+about a third less than the real time in Fine. `bitrate-1080p-f75-n36-rt52` changes only the table the estimate reads;
+the recording cap is in a different table and stays at 75. 52 Mbps is a guess at the sustained Fine bitrate, not a
+measurement: clips measured so far averaged 30–62 Mbps, so the display is a rough guide.
 
-With `button-unlock-arrows` some functions on → and ▼ (Flash, Drive and two more) were lost, and a body set to the
-stock Flash or Drive had to be changed before flashing. `button-unlock-arrows-33` adds these four back. A static read
-suggests that a few of the 29 functions (among them the values 2009, 44, 684, and 568 on →) can be chosen but do
-nothing when the button is pressed (Assumption, applies to both versions).
+`button-unlock-arrows-27`: five functions of the other buttons are left out because on → and ▼ they block the
+controls for a few seconds (Magnify seen on the camera, where it also did nothing; the other four in the emulator
+only; probably the button release never arrives). With the arrow pad set to Direct Function, Off and AF Area can now
+be chosen for → and ▼ too. Before going back to a firmware without this patch, set → and ▼ to Flash, Drive, ISO or WB.
 
 The two USB patches rewrite unused rows of the USB property table and are independent of the two xdel patches.
-The first five together build the file the author's second body ran until 2026-12-16; all nine together build
-the file it runs now (both checked by a test). The four newest patches were flashed one at a time before they were
-combined, and none of them needs the xdel bytes.
+The first five together build the file the author's second body ran until 2026-12-16. All current patches except the
+dev-only one build release 0.2.0 (`7eda7843…`, firmware screen `4.6.BF5`), which that body runs since 2026-12-29
+(checked by a test; the patch set is in `INSTALL.md`).
 
 With `sleep-15s`, set Sleep to 3 min in the camera before flashing it and before going back, so that no stored
 value is missing from the new list.
 
-The same applies to `backlight-5s` (set LCD Backlight to 30 sec, 1 min or Hold) and `button-unlock-arrows`
-(set → and ▼ to ISO, WB, AF Area or Off). With `button-unlock-arrows-33` no change is needed before flashing it; before
-going back to a firmware without it, set → and ▼ to Flash, Drive, ISO, WB, AF Area or Off (a stock value). `bitrate-1080p-f75-n36`: use a fast card; files still stop at 4 GB.
+The same applies to `backlight-5s` (set LCD Backlight to 30 sec, 1 min or Hold). `bitrate-1080p-f75-n36-rt52`: use a
+fast card; files still stop at 4 GB.
 `usb-d0de-vbat` is a small code patch, not a table change: flash it with USB unplugged.
 
 ## Credits

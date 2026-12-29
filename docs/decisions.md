@@ -3,6 +3,22 @@
 Why something is in this repository or not. Newest first. Each entry: context, decision, reason.
 Labels as in `test-log.md` (Confirmed / Secondary / Assumption).
 
+## 2026-12-29: Release 0.2.0 ships 27 arrow-button functions, not 33
+
+- **Context:** the release candidate with `button-unlock-arrows-33` still showed the 8 stock functions on body 2.
+  The arrow buttons have a second table (stored value → value in effect, per arrow pad setting) that the earlier
+  patches did not touch. With own tables for all 33 values the menu offered 32, and Magnify blocked the controls
+  for a few seconds on the camera; in the emulator four more functions did the same (Confirmed for Magnify,
+  emulator only for MF, RAW, AF area Home, Multi Function).
+- **Decision (author, 2026-12-29):** release with 27 functions: the 33 minus those five and minus value 44, which
+  the menu never offers. Underwater stays, because it is one of the 8 stock functions of these buttons. The release
+  build holds no dev patch and no colour wheel.
+- **Reason:** a recommended build must not offer a setting that locks the controls. Why the five block is not known
+  (Assumption: the button release never reaches them on the arrow pad).
+- **Correction:** the 0.1.0 claim for `button-unlock-arrows` is withdrawn in `README.md` and `test-log.md`.
+- **Battery percent:** the line width is a constant (896) instead of "draw only if the record says 896", because the
+  second choice would hide the number in exactly the state in which it was smeared.
+
 ## 2026-12-17: Successor patches instead of changing released ones
 
 - **Context:** two fixes to released patches: the remaining-time display with Fine 75 shows about a third of the

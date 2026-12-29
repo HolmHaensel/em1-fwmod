@@ -11,6 +11,38 @@ Evidence labels:
 
 Not tested anywhere so far: other bodies, other firmware versions, playback of the clips on the camera.
 
+## 2026-12-29: release 0.2.0, body 2
+
+Three builds were flashed by the author on body 2 this day; the first was the first build with both successor
+patches of 2026-12-17 and the first one without `usb-dev-peek` since 2026-12-21. Body confirmed by its serial number
+over USB. Menu and display results are what the author saw and reported; two findings came with photos.
+
+| Build | What | Result | Label |
+|---|---|---|---|
+| 0.2.0-rc1 (`4.6.9B0`) | USB: `d0de`, `d05f`, `d056`, `d0b3`–`d0b5`; `d0b6`–`d0b8` | 7.66 V, 29966, 25 then 26 after a clip, present; stock form again (no peek, no colour wheel) | Confirmed |
+| 0.2.0-rc1 | remaining time and one Fine clip | see `bitrate-1080p-f75-n36-rt52` | Confirmed |
+| 0.2.0-rc1 | → Function and ▼ Function menus (`button-unlock-arrows-33`) | 8 entries each, as stock: the patch had no effect | Confirmed |
+| 0.2.0-rc1 | battery percent after leaving the button menu | once drawn as four smeared groups across the top (photo); clean again later, also next to the Wi-Fi icon | Confirmed |
+| candidate `4.6.FBD` | arrow menus with own value list and maps, 33 values | 32 entries each; Peaking on → works; Magnify on ▼ shows no frame and blocks the controls for a few seconds | Confirmed |
+| candidate `4.6.FBD` | battery percent with the fixed line width | clean on the display, after the button menu and in the viewfinder (42 %) | Confirmed |
+| release-0.2.0 (`4.6.BF5`) | firmware screen | `4.6.BF5` | Confirmed |
+| release-0.2.0 | → and ▼ menus, Peaking and AEL/AFL, then Flash and Drive, power off and on, battery percent after the button menu | all as expected ("ja alles da", one answer to the four questions) | Confirmed (author's summary, not counted by us) |
+
+Cause of the stock menus: besides the value list, each arrow button has a rule that maps the stored value to the
+value in effect, depending on the arrow pad setting (Off, AF Area, Direct Function). Its maps hold only the stock
+values, and the menu hides a value without a map entry. Found in the om-emu emulator, where the stock firmware offers
+8 functions, `button-unlock-arrows` 4, `button-unlock-arrows-33` 8, and own maps the full list. In the emulator
+Magnify, MF, RAW, AF area Home and Multi Function leave MENU dead after one press on an arrow button; they are not in
+`button-unlock-arrows-27`. Emulator only: the 22 other new functions pressed once each; Drive, ISO, WB, Flash and
+Underwater cannot be run there, with the stock firmware either.
+
+Cause of the smeared number (Assumption): the patch took the line width from the layer record; with 720 instead of
+896 the emulator draws exactly the four groups of the photo. Which code leaves 720 there was not found, and the
+value was not read on the camera. `osd-battery-percent-lv-b` uses the constant 896.
+
+Not tested: HDMI output with the battery percent, a held arrow button, the arrow functions not named above on the
+camera, body 1.
+
 ## 2026-12-29: rotation flag for movies, body 2
 
 Body 2 flashed by the author with the build of the entry below + `video-rotation-flag` (`642ea56b…`; like that
@@ -159,19 +191,26 @@ The updater read the file from an exFAT card (238 GB).
 
 | Date | Body | Build | What | Result | Label |
 |---|---|---|---|---|---|
-| 2026-12-16 | 2 | body2-base + button-unlock-arrows | → and ▼ set to Off before the flash, then assigned | both take any of the 29 functions; other patches still there | Confirmed |
+| 2026-12-16 | 2 | body2-base + button-unlock-arrows | → and ▼ set to Off before the flash, then assigned | logged as "both take any of the 29 functions"; **withdrawn 2026-12-29**: the menu cannot have offered 29 (see "release 0.2.0" above); what was really seen is not known | Withdrawn |
 
 ## button-unlock-arrows-33
 
-Not flashed yet. To test (author): flash with → = Flash and ▼ = Drive set (stock defaults), check a clean boot; both
-menus show 33 entries; → as Flash opens the flash menu, then as Magnify or Peaking; ▼ as Drive opens the drive menu,
-then as AEL/AFL or One-Touch WB; optional: one of 2009, 44, 684 to see whether it does nothing.
+Flashed 2026-12-29 in 0.2.0-rc1: both menus offer the 8 stock functions. Superseded.
+
+## button-unlock-arrows-27
+
+See "2026-12-29: release 0.2.0" above.
 
 ## bitrate-1080p-f75-n36-rt52
 
-Not flashed yet. To test (author): remaining time in FHD Fine 30p/25p/24p on a known card (64 GB: expected about
-154 min instead of about 108 with `bitrate-1080p-f75-n36`, Assumption from the formula); Normal unchanged; one short
-Fine clip to check that the recorded bitrate is as with `bitrate-1080p-f75-n36`.
+| Date | Body | Build | What | Result | Label |
+|---|---|---|---|---|---|
+| 2026-12-29 | 2 | release-0.2.0 | remaining time in FHD Fine 25p, empty 8 GB card | 19 min; 19.2 expected from 52 Mbps, about 13 from 75 | Confirmed (display read by the author) |
+| 2026-12-29 | 2 | release-0.2.0 | one FHD Fine 25p clip, 20.2 s, static subject, over USB | 31.8 Mbps average, 36.1 peak per second, level 5.0, full decode, no rotation in landscape | Confirmed |
+
+The clip is below the 37–58 Mbps of the clips in the table below; the subject did not move. Level 5.0 is what the
+camera picks above 50 Mbps, so the 75 Mbps cap is very likely active (Assumption until a clip with motion is measured).
+Not tested: 30p and 24p remaining time, Normal.
 
 ## bitrate-1080p-f75-n36
 
