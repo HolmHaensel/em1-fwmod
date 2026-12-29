@@ -40,7 +40,11 @@ Cause of the smeared number (Assumption): the patch took the line width from the
 896 the emulator draws exactly the four groups of the photo. Which code leaves 720 there was not found, and the
 value was not read on the camera. `osd-battery-percent-lv-b` uses the constant 896.
 
-Not tested: HDMI output with the battery percent, a held arrow button, the arrow functions not named above on the
+HDMI (2026-12-29, after the release): with the cable in, the camera goes straight to playback and shows no
+battery percent there. Expected: the patch draws only in live view and the Super Control Panel, and the manual
+says HDMI is playback only. The dial position was not noted.
+
+Not tested: a held arrow button, the arrow functions not named above on the
 camera, body 1.
 
 ## 2026-12-29: rotation flag for movies, body 2
