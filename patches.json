@@ -841,6 +841,35 @@
           "note": "PTP 0xd056 record form"
         }
       ]
+    },
+    {
+      "id": "fw-screen-build-tag",
+      "title": "Setup > Firmware: the Body version reads 4.6.XXX, where XXX names the patch set of this build (tells builds and bodies apart)",
+      "block": 0,
+      "status": "camera-tested (body 2, 2026-12-29: the firmware screen shows 4.6.474, the tag of the flashed build; other tags and the widest one, DDD, seen in the emulator only)",
+      "origin": "Own work (2026-12-29). Idea from the fw_version layer of Caduceus for the Olympus PEN E-P7 by cakelesscoder (Apache-2.0); no code or bytes from it. The firmware screen's view (0x6e67ffda) hands the Body version text (GUI data 143, +300, at most 3 characters) to the text setter 0x6e65d6ec, which copies it to a buffer of its own length. The call at 0x6e6800d9 goes to 68 bytes of own code at 0x27820 that copies the text to the stack, appends the 4 characters at 0x27864 and calls the stock setter. An empty Body text is passed through. The version number itself, the updater and EXIF are untouched. The tag is the first 3 hex digits of the SHA-256 of the sorted patch ids joined by '+'; `apply` prints it. The value box holds 7 characters: 4.6-XXXX was cut off on both sides in the emulator.",
+      "edits": [
+        {
+          "decoded_offset": "0x27820",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "f061a000c907dca64eb400f8fed4933e22048504f061a000c80cf0722102220229ffc9f2fcdd8488b16df061f07221022202a000c9f69c3d2104dd724eb400f018dff044",
+          "note": "own code @0x6db18840 (a0 = text widget, a1 = Body version text): empty text -> jmp to the stock setter; else copy up to 4 characters to a 40-byte stack buffer, append the text at 0x6db18884, call the stock setter 0x6e65d6ec with the buffer, ret [d2,d3,a2,a3],68"
+        },
+        {
+          "decoded_offset": "0x27864",
+          "old": "ffffffffffffffffffffffff",
+          "new_from_build": {
+            "prefix": "."
+          },
+          "note": "UTF-16LE text '.XXX' + end mark, zero-filled: the build tag, written by the patcher (not fixed bytes)"
+        },
+        {
+          "decoded_offset": "0xb8f0b9",
+          "old": "dd13d6fdff",
+          "new": "dd678749ff",
+          "note": "firmware screen view: call of the text setter for the Body version (widget 14) -> own code; register list and frame size of the call stay [d2,d3,a2,a3],24"
+        }
+      ]
     }
   ],
   "golden": {
@@ -869,6 +898,9 @@
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count": "548daae0d102016a18ea0c9b62fd117ca0ffb9e906cec7218ceb984b4b2fb46c",
     "usb-sensor-temp": "2c12e84d4071bdccfc8aa9fef16884a730042cef328641ddaceaea91fd22fa1f",
     "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count+usb-sensor-temp": "1e0d1aa4bf1162c8ac10c25ffd316bb14faeefe8db0e06fe182ece4a83669c09",
-    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp": "2d7ac4377b3e607e0f958f4defcf9744cfa47d3c237de58562d8abb2b939e079"
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp": "2d7ac4377b3e607e0f958f4defcf9744cfa47d3c237de58562d8abb2b939e079",
+    "fw-screen-build-tag": "97efaefde2fdd6f88f2a6cb186f5bf28317e54ab75fb4e97ef098ae490b99d26",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-shutter-count+usb-sensor-temp+fw-screen-build-tag": "1b45cc42ec2cd35892d8c7e1fa4d5da666364ee72553beb8e7d315e9bf3806a2",
+    "focus-stacking+video-unlimited+usb-color-creator+usb-partial-color+sleep-15s+backlight-5s+button-unlock-arrows+bitrate-1080p-f75-n36+usb-d0de-vbat+osd-battery-percent-lv+usb-dev-peek+usb-shutter-count+usb-sensor-temp+fw-screen-build-tag": "312c737f75f7d77bbb49ec0dc337c642d3aea1d9b6d7e9b4240dff8358b57f56"
   }
 }

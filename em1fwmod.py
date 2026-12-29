@@ -150,6 +150,17 @@ def derived_new(data, edit):
     return bytes(out) + bytes.fromhex(src.get("tail", ""))
 
 
+def build_tag(ids):
+    """Three hex digits that name a patch set (its ids, in any order). `fw-screen-build-tag` shows them on the camera."""
+    return hashlib.sha256("+".join(sorted(ids)).encode()).hexdigest()[:3].upper()
+
+
+def tag_new(ids, edit):
+    """Bytes of an edit that holds the build tag: prefix + tag as UTF-16LE text, zero-filled to the edit's length."""
+    text = (edit["new_from_build"]["prefix"] + build_tag(ids)).encode("utf-16-le") + b"\0\0"
+    return text.ljust(len(bytes.fromhex(edit["old"])), b"\0")
+
+
 def apply(data, spec, ids, dev=False):
     """The patched file as bytes. Only block 0 changes; its checksum is repaired.
     Patches marked dev_only (debug tools, never for a normal camera) need dev=True."""
@@ -177,7 +188,12 @@ def apply(data, spec, ids, dev=False):
         if p["block"] != 0:
             raise PatchError("patch %s is not in block 0" % i)
         for e in p["edits"]:
-            new = derived_new(data, e) if "new_from_original" in e else bytes.fromhex(e["new"])
+            if "new_from_original" in e:
+                new = derived_new(data, e)
+            elif "new_from_build" in e:
+                new = tag_new(ids, e)
+            else:
+                new = bytes.fromhex(e["new"])
             off, old = int(e["decoded_offset"], 16), bytes.fromhex(e["old"])
             if len(old) != len(new) or payload[off:off + len(old)] != old:
                 raise PatchError("patch %s: the bytes at %#x are not what the patch expects" % (i, off))
@@ -256,8 +272,9 @@ def main(argv=None):
             raise PatchError("the output must not be the input file")
         out = apply(data, spec, args.patch, args.dev)
         write_new(out_path, out, args.force)
-        print("wrote %s\n  SHA-256 %s\n  changed bytes in the file: %d"
-              % (out_path, sha256(out), sum(1 for x, y in zip(data, out) if x != y)))
+        print("wrote %s\n  SHA-256 %s\n  changed bytes in the file: %d\n  build tag %s%s"
+              % (out_path, sha256(out), sum(1 for x, y in zip(data, out) if x != y), build_tag(args.patch),
+                 "" if "fw-screen-build-tag" in args.patch else " (not shown on the camera: fw-screen-build-tag is not in this build)"))
         return 0
     except (PatchError, OSError) as e:
         print("error: %s" % e, file=sys.stderr)
