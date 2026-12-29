@@ -12,6 +12,21 @@ original file **you** downloaded yourself.
 - This tool only writes a file. It never talks to a camera and never flashes anything.
 - Not affiliated with or endorsed by OM Digital Solutions or Olympus. Names are used only to say which camera this is for.
 
+## What it looks like
+
+| Battery level in percent in live view (`osd-battery-percent-lv-b`) |
+|---|
+| ![Live view on the camera display with a green 41% at the top left](docs/img/battery-percent-live-view.jpg) |
+
+Photo of the display of an E-M1 Mark I, 2026-12-29.
+
+| The 27 choices for ▼ and → (`button-unlock-arrows-27`) | One choice as the camera shows it |
+|---|---|
+| ![Grid of the 27 functions the arrow buttons can take](docs/img/arrow-functions-27.png) | ![Menu screen "▼ Function" with Peaking selected](docs/img/arrow-function-peaking.png) |
+
+Both rendered in the om-emu emulator from the release 0.2.0 build, not photos. The grid is a montage:
+the camera shows one choice at a time.
+
 ## What it does
 
 1. Checks that your input is exactly the original E-M1 4.6 file (SHA-256 `0fa4b14c…1339`) and has the E-M1 model bytes.
