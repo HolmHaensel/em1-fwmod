@@ -655,7 +655,7 @@
       "id": "osd-battery-percent-lv-b",
       "title": "LV/SCP: battery level as NN% top left instead of the battery icon; hides with Info 'image only'",
       "block": 0,
-      "status": "camera-tested (body 2, 2026-12-29, build 4.6.FBD: number clean on the display and in the viewfinder, also after leaving the button menu; over HDMI the camera goes straight to playback, where the patch draws nothing (seen 2026-12-29, as the manual says; the dial position was not noted); successor of osd-battery-percent-lv, whose number was once smeared across the top after leaving a menu)",
+      "status": "camera-tested (body 2, 2026-12-29, build 4.6.FBD: number clean on the display and in the viewfinder, also after leaving the button menu; over HDMI the camera goes straight to playback, where the patch draws nothing (seen 2026-12-29, as the manual says; dial on Movie); successor of osd-battery-percent-lv, whose number was once smeared across the top after leaving a menu)",
       "origin": "Own work (2026-12-18). Code in an unused 0xFF area of the main block, hooked at the exit of the display update. Percent from the battery-voltage samples (smoothed, +-1 % hysteresis; with a HLD-7 grip the mean of body and grip pack), green, red below 10 %. Look (digits in the camera's own LV font, top left) inspired by the fenykl mod for the E-M10 II (MIT, Josef Gajdusek); no code from it. Successor: the line width of the display buffer is the constant 896 instead of the value in the layer record, which probably held 720 when the number was smeared (inferred from a photo, not read on the camera).",
       "edits": [
         {

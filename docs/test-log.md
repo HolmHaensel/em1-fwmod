@@ -42,7 +42,7 @@ value was not read on the camera. `osd-battery-percent-lv-b` uses the constant 8
 
 HDMI (2026-12-29, after the release): with the cable in, the camera goes straight to playback and shows no
 battery percent there. Expected: the patch draws only in live view and the Super Control Panel, and the manual
-says HDMI is playback only. The dial position was not noted.
+says HDMI is playback only. The dial was on Movie.
 
 Not tested: a held arrow button, the arrow functions not named above on the
 camera, body 1.
