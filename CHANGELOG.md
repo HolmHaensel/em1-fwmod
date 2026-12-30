@@ -10,6 +10,7 @@ Builds and their hashes: `docs/builds.md`. Why something is in or out: `docs/dec
   issues and a pull request template. No patch changed.
 - Tests that check `patches.json` without the firmware: complete entries, unchanged patches of release 0.2.0, no shared bytes except between a patch and its
   successor, golden hashes of known patches only, and the code-space table in `docs/developing.md`.
+- README: section on the public emulator fork for the E-M1, with its limits.
 - `EM1_FIRMWARE` names the original file for the real-file tests; one new test rebuilds every golden hash.
 
 ## 2026-12-29: release 0.2.0
