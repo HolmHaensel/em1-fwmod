@@ -1194,7 +1194,7 @@
       "title": "TEST ONLY: display open sets the 1024-pixel line width for HDMI too; goes with test-hdmi-liveview and test-hdmi-liveview-stride-b",
       "block": 0,
       "dev_only": true,
-      "status": "not camera-tested alone (2026-12-30). The same byte was in build 4.6.362 (test-hdmi-liveview-stride), where the live view stayed clean; the magenta menu of that build is attributed to its other byte (likely, not proven). Not with test-hdmi-liveview-stride (same byte)",
+      "status": "camera-tested on body 2 (2026-12-30, build 4.6.CCB): FAILED, the menu on HDMI 480p shows magenta stripes again. The menu needs the stock open value. Do not use; replaced by test-hdmi-liveview-flip-stride",
       "origin": "Own work (2026-12-30), site found by Gemini, checked by Claude. When the HDMI output is opened again (e.g. after changing HDMI Out), the display open writes 60 (1920 pixels) into the line width registers and the live view does not set its own value again.",
       "edits": [
         {
@@ -1202,6 +1202,40 @@
           "old": "3c",
           "new": "20",
           "note": "display open 0x6de455ad: line width register 0x9c000050/54/58 for HDMI devices 60 -> 32 (x64 bytes = 1024 pixels), as for all other displays"
+        }
+      ]
+    },
+    {
+      "id": "test-hdmi-liveview-flip-stride",
+      "title": "TEST ONLY: set the 1024-pixel line width whenever a live-view buffer is put on the display; goes with test-hdmi-liveview and test-hdmi-liveview-stride-b",
+      "block": 0,
+      "dev_only": true,
+      "status": "not camera-tested (static analysis only, 2026-12-30). Body 2 only. Not with test-hdmi-liveview-open-stride or test-hdmi-liveview-stride",
+      "origin": "Own work (2026-12-30). On HDMI the menu needs line width 60 (its buffer is 1920 wide) and the live view needs 32 (buffer 1024 wide); the display open writes 60 and the live view does not always set its own value afterwards. The two routines that write the picture address register 0x9c000038 now also write 32 into 0x9c000050 when the address lies in the live-view buffer pool (0xacc0edc0, 4 x 0x180000; compared without the top bit). Own code in the free area 0x2b250..0x2b2a8 (0xFF in stock 4.6).",
+      "edits": [
+        {
+          "decoded_offset": "0x2b250",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "fc813800009cfce0ffffff7ffcc8c0edc02cc412fcc8c0ed202dc60a8020fc815000009cdc7ca83200",
+          "note": "stub A 0x6db1c270: store address, if in the live-view pool write 32 to the line width register, back to 0x6de46b10"
+        },
+        {
+          "decoded_offset": "0x2b280",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "fc813800009cfce0ffffff7ffcc8c0edc02cc412fcc8c0ed202dc60a8020fc815000009cdc72b13200",
+          "note": "stub B 0x6db1c2a0: same, back to 0x6de47436"
+        },
+        {
+          "decoded_offset": "0x355aea",
+          "old": "fc813800009c",
+          "new": "dc6657cdffcb",
+          "note": "address setter 0x6de46b06: jump to stub A"
+        },
+        {
+          "decoded_offset": "0x356410",
+          "old": "fc813800009c",
+          "new": "dc704ecdffcb",
+          "note": "address setter 0x6de4742b: jump to stub B"
         }
       ]
     }
