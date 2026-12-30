@@ -25,7 +25,7 @@ Photo of the display of an E-M1 Mark I, 2026-12-29.
 |---|---|
 | ![Grid of the 27 functions the arrow buttons can take](docs/img/arrow-functions-27.png) | ![Menu screen "▼ Function" with Peaking selected](docs/img/arrow-function-peaking.png) |
 
-Both rendered in the om-emu emulator from the release 0.2.0 build, not photos. The grid is a montage:
+Both rendered in the [om-emu emulator](#emulator) from the release 0.2.0 build, not photos. The grid is a montage:
 the camera shows one choice at a time.
 
 ## What it does
@@ -47,6 +47,14 @@ python3 em1fwmod.py check E1099999.BIN   # checks every block, names known build
 
 Python 3.8+, standard library only. Offline test: `python3 -m unittest discover -s tests` (the real-file tests run
 only with the original firmware, named by `EM1_FIRMWARE` or in `../firmware/`; CI runs the rest).
+
+## Emulator
+
+[HolmHaensel/om-emu](https://github.com/HolmHaensel/om-emu) is a fork of flatpanda's
+[om-emu](https://github.com/flatpanda/om-emu) (MIT) that starts the E-M1 firmware 4.6 on your computer, so you can look at the
+menus and the Super Control Panel of a patched file without a camera. It needs node 22 and your own firmware file:
+[how to run it, and what it cannot show](https://github.com/HolmHaensel/om-emu/blob/e109/docs/e109-fork.md).
+A pass there does not mean that a file is safe to flash, and it does not replace a camera test.
 
 ## Contributing
 
@@ -117,6 +125,7 @@ fast card; files still stop at 4 GB.
 **xdel** collection of Olympus firmware files, http://xdel.ru/downloads/olympus-firmware/ (file `patched/e-m1_v46.rar`).
 The original author is not known to us. If you know who made these patches, please tell us so we can credit them.
 The container format was documented by Altsoph and mx3 (CHDK forum thread 2471).
+The emulator is [om-emu](https://github.com/flatpanda/om-emu) by flatpanda (MIT); no code from it is in this repository.
 The ideas of `fw-screen-build-tag` and `video-rotation-flag` come from the firmware-screen label and the vertical-video flag of [Caduceus](https://github.com/cakelesscoder/caduceus-ep7)
 for the Olympus PEN E-P7 by cakelesscoder (Apache-2.0); the code here is our own, for the E-M1.
 Thanks to **Ash**, an independent researcher, for tests on his own E-M1 Mark I bodies and for research notes
