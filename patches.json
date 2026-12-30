@@ -1120,6 +1120,28 @@
           "note": "display driver open 0x6dde70c7: 'beq' that sends HDMI to the stop-shooting branch -> two nops, HDMI takes the same open path as the other displays"
         }
       ]
+    },
+    {
+      "id": "test-hdmi-liveview-stride",
+      "title": "TEST ONLY: line width of the live view on HDMI (480p/576p), goes with test-hdmi-liveview",
+      "block": 0,
+      "dev_only": true,
+      "status": "not camera-tested (static analysis only, 2026-12-30). Test build for body 2 only, together with test-hdmi-liveview. Meant for HDMI Out 480p/576p; 720p and 1080i do not fit the live-view buffer. Effect on HDMI Playback unproven",
+      "origin": "Own work (2026-12-30), static research with Gemini, both sites checked by Claude. Camera test of test-hdmi-liveview showed a striped live picture: the live view is written with 1024 pixels per line (buffer 1024x768), but for HDMI the display is told 1920 per line in two places.",
+      "edits": [
+        {
+          "decoded_offset": "0x311a6f",
+          "old": "c9",
+          "new": "ca",
+          "note": "api_tft_Get_VideoBuff_Size 0x6de02a1c, handle 0: 'bne' -> 'bra', always report 1024x768 (stock: 1920x1080 when the display is HDMI)"
+        },
+        {
+          "decoded_offset": "0x35458e",
+          "old": "3c",
+          "new": "20",
+          "note": "display open 0x6de455ad: line width register 0x9c000050/54/58 for HDMI devices 60 -> 32 (x64 bytes = 1024 pixels), as for all other displays"
+        }
+      ]
     }
   ],
   "golden": {
