@@ -7,7 +7,8 @@ original file **you** downloaded yourself.
 ## Read this first
 
 - Modifying firmware can make a camera unusable. You do it at your own risk; there is no warranty of any kind.
-- Tested so far on two E-M1 Mark I bodies with firmware 4.6, nothing else. Other bodies, other firmware: do not use.
+- Tested so far on two E-M1 Mark I bodies with firmware 4.6, nothing else. Other camera models or firmware versions: do
+  not use. Other E-M1 Mark I bodies are untested; if you want to test on yours, see `CONTRIBUTING.md`.
 - The manufacturer's firmware licence restricts modifying firmware. Check what applies to you before you use this.
 - This tool only writes a file. It never talks to a camera and never flashes anything.
 - Not affiliated with or endorsed by OM Digital Solutions or Olympus. Names are used only to say which camera this is for.
@@ -45,7 +46,12 @@ python3 em1fwmod.py check E1099999.BIN   # checks every block, names known build
 ```
 
 Python 3.8+, standard library only. Offline test: `python3 -m unittest discover -s tests` (the real-file tests run
-only if the original firmware is in `../firmware/`; CI runs the rest).
+only with the original firmware, named by `EM1_FIRMWARE` or in `../firmware/`; CI runs the rest).
+
+## Contributing
+
+Camera tests, fixes and new patches are welcome: start with [`CONTRIBUTING.md`](CONTRIBUTING.md). Addresses, free code space
+and the disassembler: [`docs/developing.md`](docs/developing.md).
 
 ## Patches
 
@@ -94,9 +100,9 @@ only; probably the button release never arrives). With the arrow pad set to Dire
 be chosen for → and ▼ too. Before going back to a firmware without this patch, set → and ▼ to Flash, Drive, ISO or WB.
 
 The two USB patches rewrite unused rows of the USB property table and are independent of the two xdel patches.
-The first five together build the file the author's second body ran until 2026-12-16. All current patches except the
-dev-only one build release 0.2.0 (`7eda7843…`, firmware screen `4.6.BF5`), which that body runs since 2026-12-29
-(checked by a test; the patch set is in `INSTALL.md`).
+The first five together build the file the author's second body ran until 2026-12-16. All patches that were
+current on 2026-12-29 except the dev-only one build release 0.2.0 (`7eda7843…`, firmware screen `4.6.BF5`), which that
+body runs since that day (checked by a test; the patch set is in `INSTALL.md`).
 
 With `sleep-15s`, set Sleep to 3 min in the camera before flashing it and before going back, so that no stored
 value is missing from the new list.

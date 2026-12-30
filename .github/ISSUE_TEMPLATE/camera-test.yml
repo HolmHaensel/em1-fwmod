@@ -1,0 +1,40 @@
+name: Camera test report
+description: You flashed a build and want to report what works or does not
+title: "Camera test: "
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out the serial number, and do not attach firmware files.
+  - type: input
+    id: patches
+    attributes:
+      label: Patch ids
+      description: All patches in the build, in the order you gave them
+    validations:
+      required: true
+  - type: input
+    id: sha
+    attributes:
+      label: SHA-256 of the flashed file
+      description: Printed by `python3 em1fwmod.py check E1099999.BIN`
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version on the camera
+      description: Setup › Firmware, Body row, for example 4.6.BF5
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you do, and what did the camera do?
+      description: Settings, lens, card and grip if they matter. Say what you saw yourself and what you assume.
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Name for the test log
+      description: Leave empty to stay unnamed

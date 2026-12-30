@@ -1,4 +1,7 @@
 import hashlib
+import json
+import os
+import re
 import struct
 import sys
 import tempfile
@@ -9,9 +12,42 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import em1fwmod as m
 
 ROOT = Path(__file__).resolve().parents[2]
-ORIGINAL = ROOT / "firmware" / "OLY_E_109_4600_0000_0000.BIN"
+ORIGINAL = Path(os.environ.get("EM1_FIRMWARE") or ROOT / "firmware" / "OLY_E_109_4600_0000_0000.BIN")
 FLASHED = ROOT / "out" / "fw" / "em1_4600_pc" / "E1099999_pc.BIN"
 BODY1 = ROOT / "download" / "em1_v46" / "E1099999.bin"  # xdel patched file, runs on body 1
+
+if os.environ.get("EM1_FIRMWARE") and not ORIGINAL.is_file():
+    raise SystemExit("EM1_FIRMWARE: no such file: %s" % ORIGINAL)
+CODE_SPACE = range(0x26ff0, 0x2efe0)  # the unused 0xFF area of block 0, see docs/developing.md
+
+# Digest of the edits of every patch in release 0.2.0. Never change a line: a fix is a new patch id.
+RELEASED = {
+    "focus-stacking": "aa75997ba11ee09a",
+    "video-unlimited": "c8f66c665c4348ce",
+    "usb-color-creator": "3b3216282a7abab7",
+    "usb-partial-color": "52a523064f72d2ab",
+    "sleep-15s": "ed4a44c02ba3b05b",
+    "backlight-5s": "1127b02e5a699648",
+    "button-unlock-arrows": "ebba8b1474fe20ba",
+    "button-unlock-arrows-33": "3dc733a278f13694",
+    "button-unlock-arrows-27": "1016679485110409",
+    "bitrate-1080p-f75-n36": "052d78326ae85411",
+    "bitrate-1080p-f75-n36-rt52": "943ac3e1b31554cc",
+    "usb-d0de-vbat": "88902b90f231f227",
+    "osd-battery-percent-lv": "faaa6a1dec4beb6d",
+    "osd-battery-percent-lv-b": "ea2fc24391bd9a6e",
+    "usb-dev-peek": "5e80709b9e3e1bc5",
+    "usb-shutter-count": "29e5be1960a0eeea",
+    "usb-sensor-temp": "7f008ad899b06ed6",
+    "fw-screen-build-tag": "e9acaf91b1967827",
+    "video-rotation-flag": "a292967748539b91",
+}
+
+
+def edits_digest(patch):
+    keys = ("decoded_offset", "old", "new", "new_from_original", "new_from_build")
+    edits = [[e[k] for k in keys if k in e] for e in patch["edits"]]
+    return hashlib.sha256(json.dumps(edits, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def tiny_image(payload):
@@ -178,8 +214,95 @@ class CommandLine(unittest.TestCase):
             self.assertEqual(f.read_bytes(), b"x")
 
 
+class PatchData(unittest.TestCase):
+    """patches.json by itself; no firmware needed, so CI checks every contribution."""
+
+    def setUp(self):
+        self.spec = m.load_patches()
+        self.by_id = {p["id"]: p for p in self.spec["patches"]}
+
+    @staticmethod
+    def span(edit):
+        start = int(edit["decoded_offset"], 16)
+        return start, start + len(bytes.fromhex(edit["old"]))
+
+    def successors(self, pid):
+        out = []
+        while self.by_id[pid].get("superseded_by"):
+            pid = self.by_id[pid]["superseded_by"]
+            self.assertNotIn(pid, out, "superseded_by runs in a circle")
+            out.append(pid)
+        return out
+
+    def test_every_patch_is_complete(self):
+        self.assertEqual(len(self.by_id), len(self.spec["patches"]), "patch id used twice")
+        for p in self.spec["patches"]:
+            with self.subTest(p["id"]):
+                self.assertRegex(p["id"], r"^[a-z0-9]+(-[a-z0-9]+)*$")
+                self.assertEqual(p["block"], 0)
+                for key in ("title", "status", "origin", "edits"):
+                    self.assertTrue(p.get(key), key)
+                self.assertIn(p.get("superseded_by", p["id"]), self.by_id)
+                for e in p["edits"]:
+                    self.assertEqual(sum(k in e for k in ("new", "new_from_original", "new_from_build")), 1)
+                    start, end = self.span(e)
+                    self.assertGreater(end, start)
+                    if p["id"] not in ("focus-stacking", "video-unlimited"):  # third-party bytes, meaning not known
+                        self.assertTrue(e.get("note"), "edit at %s has no note" % e["decoded_offset"])
+                    if "new" in e:
+                        self.assertEqual(len(bytes.fromhex(e["new"])), end - start, e["decoded_offset"])
+                        self.assertNotEqual(e["new"], e["old"], e["decoded_offset"])
+
+    def test_released_patches_are_unchanged(self):
+        for pid, digest in RELEASED.items():
+            self.assertIn(pid, self.by_id)
+            self.assertEqual(edits_digest(self.by_id[pid]), digest, "%s is released: add a new id instead" % pid)
+
+    def test_only_a_patch_and_its_successor_share_bytes(self):
+        for pid in self.by_id:
+            self.successors(pid)
+        owner = {}
+        for p in self.spec["patches"]:
+            for e in p["edits"]:
+                for b in range(*self.span(e)):
+                    for other in owner.setdefault(b, []):
+                        self.assertNotEqual(other, p["id"], "%s changes %#x twice" % (other, b))
+                        self.assertTrue(other in self.successors(p["id"]) or p["id"] in self.successors(other),
+                                        "%s and %s both change %#x" % (other, p["id"], b))
+                    owner[b].append(p["id"])
+
+    def test_golden_builds_use_known_patches(self):
+        for key, digest in self.spec["golden"].items():
+            ids = key.split("+")
+            self.assertEqual(len(ids), len(set(ids)), key)
+            self.assertLessEqual(set(ids), set(self.by_id), key)
+            self.assertRegex(digest, "^[0-9a-f]{64}$")
+
+    def test_code_space_table_matches_the_patches(self):
+        text = (Path(m.__file__).resolve().parent / "docs" / "developing.md").read_text(encoding="utf-8")
+        rows = [(int(a, 16), int(b, 16), set(re.findall(r"`([^`]+)`", ids)), state) for a, b, ids, state in
+                re.findall(r"^\| `(0x[0-9a-f]+)` \| `(0x[0-9a-f]+)` \| (.+) \| (in main|branch) \|$", text, re.M)]
+        self.assertEqual(len(rows), len(re.findall(r"^\| *`0x[0-9a-fA-F]+` *\| *`0x[0-9a-fA-F]+`", text, re.M)),
+                         "a row of the code-space table has the wrong form")
+        self.assertEqual(rows, sorted(rows, key=lambda r: r[0]))
+        for a, b in zip(rows, rows[1:]):
+            self.assertLessEqual(a[1], b[0], "rows overlap at %#x" % b[0])
+        listed = {(b, i) for start, end, ids, state in rows if state == "in main" for i in ids for b in range(start, end)}
+        used = {(b, p["id"]) for p in self.spec["patches"] for e in p["edits"]
+                for b in range(*self.span(e)) if b in CODE_SPACE}
+        wrong = sorted(listed ^ used)
+        self.assertFalse(wrong, "docs/developing.md and patches.json differ, first at %#x (%s)" % (wrong or [(0, "")])[0])
+
+
 @unittest.skipUnless(ORIGINAL.exists(), "original firmware not present")
 class RealFirmware(unittest.TestCase):
+    def test_every_golden_build_can_be_rebuilt(self):
+        spec = m.load_patches()
+        data = ORIGINAL.read_bytes()
+        for key, digest in spec["golden"].items():
+            with self.subTest(key):
+                self.assertEqual(m.sha256(m.apply(data, spec, key.split("+"), dev=True)), digest)
+
     def test_focus_stacking_matches_the_camera_tested_file(self):
         spec = m.load_patches()
         data = ORIGINAL.read_bytes()
@@ -417,8 +540,6 @@ class RealFirmware(unittest.TestCase):
         out = m.apply(data, spec, ids)
         self.assertEqual(m.sha256(out), spec["golden"]["+".join(ids)])
         self.assertEqual((m.build_tag(rc1), m.build_tag(ids)), ("9B0", "BF5"))
-        normal = [p["id"] for p in spec["patches"] if not p.get("dev_only") and not p.get("superseded_by")]
-        self.assertEqual(sorted(ids), sorted(normal))  # every current patch that is not dev only
         _, a, _, _ = m.read_block(m.apply(data, spec, rc1))
         _, b, _, _ = m.read_block(out)
         base = 0x6daf1020
