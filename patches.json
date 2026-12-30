@@ -1388,6 +1388,76 @@
           "note": "0x6de62cd0: jmp stub 1"
         }
       ]
+    },
+    {
+      "id": "test-hdmi-liveview-1080",
+      "title": "TEST ONLY: live view over HDMI at 720p and 1080: at 1080 the picture is written half size (960x540) and doubled in both directions by the display; goes with test-hdmi-liveview and test-hdmi-liveview-stride-b, replaces test-hdmi-liveview-720p-c",
+      "block": 0,
+      "dev_only": true,
+      "status": "not camera-tested (static analysis only, 2026-12-30). The 720p part is the camera-tested logic of test-hdmi-liveview-720p-c (build 8). The 1080 part is BLIND: no display that accepts 1080i was available. Body 2 only. Not with test-hdmi-liveview-720p-c or its predecessors",
+      "origin": "Own work (2026-12-30), with a cross-model comparison by Gemini (PEN-F 3.1 calls the horizontal and the vertical scaler for picture layer 1; E-M1 4.6 only the horizontal one). Checked in E-M1 4.6: V-scaler 0x6de46331 layer 0 = bit 4 of 0x9c000104 and ratio 0x9c000110 = ((from_h-1)<<10)/to_h rounded up, times 4 (540 -> 1080: 0x800); H-scaler 0x6de4622c ratio ((from_w<<12)-4097)/(to_w-1) (960 -> 1920: 0x7fe); AREA 0x6de45cb2 halves the target height itself when interlaced (flag 0xa0ad41d8), so the ratio uses the full height; display device ids 11/12 = 1080i, 14/15 = 1080p (0x6de3e59a). Fetch width 31 instead of 30 follows the PEN-F (one extra 64-byte unit, inside the 32-unit line). Own code in the free area 0x2b5c0..0x2b7e0 (0xFF in stock 4.6).",
+      "edits": [
+        {
+          "decoded_offset": "0x2b5c0",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "fc813800009cfce0ffffff7ffcc8c0edc02cc424fcc8c0ed202dc61c8020fc815000009cfca46800009ca028c80fa03cc82da01ec829dcfaa432008020fc816800009c2ccc0cfc810801009cfca40401009cf8e401fc810401009ccadbfca8d834ada0a00bc4d1a010c6cda00dc8c9801ffc816800009c2cfe07fc810801009c2c0008fc811001009cfca40401009cf8e411fc810401009cca9e",
+          "note": "A stub 0x6db1c5e0: store address; if in the live-view pool write line width 32; then by fetch width register 0x9c000068: 40 (720p open) -> 32, ratio 0xccc to 0x9c000108, set bit 0 of 0x9c000104; 60 (1080 open) or 30 (LayerCustom with source width 960) and display device 11, 12, 14 or 15 -> 31, 0x7fe to 0x9c000108, 0x800 to 0x9c000110, set bits 0 and 4 of 0x9c000104; back"
+        },
+        {
+          "decoded_offset": "0x355aea",
+          "old": "fc813800009c",
+          "new": "dcd65acdffcb",
+          "note": "0x6de46b0a: jmp stub A"
+        },
+        {
+          "decoded_offset": "0x2b660",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "fc813800009cfce0ffffff7ffcc8c0edc02cc424fcc8c0ed202dc61c8020fc815000009cfca46800009ca028c80fa03cc82da01ec829dc80ad32008020fc816800009c2ccc0cfc810801009cfca40401009cf8e401fc810401009ccadbfca8d834ada0a00bc4d1a010c6cda00dc8c9801ffc816800009c2cfe07fc810801009c2c0008fc811001009cfca40401009cf8e411fc810401009cca9e",
+          "note": "B stub 0x6db1c680: store address; if in the live-view pool write line width 32; then by fetch width register 0x9c000068: 40 (720p open) -> 32, ratio 0xccc to 0x9c000108, set bit 0 of 0x9c000104; 60 (1080 open) or 30 (LayerCustom with source width 960) and display device 11, 12, 14 or 15 -> 31, 0x7fe to 0x9c000108, 0x800 to 0x9c000110, set bits 0 and 4 of 0x9c000104; back"
+        },
+        {
+          "decoded_offset": "0x356410",
+          "old": "fc813800009c",
+          "new": "dc5052cdffcb",
+          "note": "0x6de47430: jmp stub B"
+        },
+        {
+          "decoded_offset": "0x2b700",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "f8bc58fac88007c9152cc0033cf893642c1c0204f89366dcfe089300fac80005c9052c00043cf89364dce5089300",
+          "note": "stub 2 0x6db1c720 in setThroughPermit: display width 1920 -> source size 960x540, back to 0x6e44d035; 1280 -> source width 1024, back to 0x6e44d02e"
+        },
+        {
+          "decoded_offset": "0x95c007",
+          "old": "f8bc583cf89364",
+          "new": "dcf9f66cffcbcb",
+          "note": "0x6e44d027: jmp stub 2"
+        },
+        {
+          "decoded_offset": "0x2b740",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "5e18f062fac80005c83afac88007c958f8630cf8c401fce0fefffffff8730cf8630ef8c401f8730ef86310f8c401fce0fefffffff87310f86312f8c401f87312ca268505f8630c54f2d0f264fce0fefffffff8730cf8631054f2d0f264fce0fefffffff873105e2cf8630adc0a653400",
+          "note": "stub 1 0x6db1c760 in the through geometry writer: display width 1920 -> halve width, height, x and y offset (width and x even); 1280 -> width and x offset times 4/5; then the two replaced instructions, back to 0x6de62cd5"
+        },
+        {
+          "decoded_offset": "0x371cb0",
+          "old": "5e2cf8630a",
+          "new": "dc909acbff",
+          "note": "0x6de62cd0: jmp stub 1"
+        },
+        {
+          "decoded_offset": "0x2b7c0",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "f062fac88007c9132cc003f8932a2c1c02f8932cdcae323400f8932adca0323400",
+          "note": "stub 3 0x6db1c7e0 in the through black fill: size 1920 wide -> 960x540 (stock would fill 1920x1080 into the 1024x768 buffer), back"
+        },
+        {
+          "decoded_offset": "0x36ea77",
+          "old": "f062f8932a",
+          "new": "dc49cdcbff",
+          "note": "0x6de5fa97: jmp stub 3"
+        }
+      ]
     }
   ],
   "golden": {
