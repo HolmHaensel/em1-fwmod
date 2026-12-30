@@ -1238,6 +1238,40 @@
           "note": "address setter 0x6de4742b: jump to stub B"
         }
       ]
+    },
+    {
+      "id": "test-hdmi-liveview-720p",
+      "title": "TEST ONLY: live view over HDMI at 720p (still and Movie): the picture is written 4/5 as wide into the 1024-pixel buffer and stretched back to 1280 by the display; goes with test-hdmi-liveview, test-hdmi-liveview-stride-b and test-hdmi-liveview-flip-stride",
+      "block": 0,
+      "dev_only": true,
+      "status": "not camera-tested (static analysis only, 2026-12-30). Body 2 only. 1080i is not covered",
+      "origin": "Own work (2026-12-30), sites found by Gemini research and re-checked by disassembly. At 720p the picture writer 0x6de62840 places a 960 or 1280 pixel wide picture into a buffer whose lines are 1024 pixels long, which wraps. Stub 1 scales width and x offset by 4/5 (even pixels) when the display is 1280 wide. Stub 2 gives setThroughPermit a source width of 1024 while the target stays 1280, so the stock horizontal scaler 0x6de4622c stretches it back. Own code in the free area 0x2b2b0..0x2b315 (0xFF in stock 4.6).",
+      "edits": [
+        {
+          "decoded_offset": "0x2b2b0",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "5e18f062fac80005c9268505f8630c54f2d0f264fce0fefffffff8730cf8631054f2d0f264fce0fefffffff873105e2cf8630adcd2693400",
+          "note": "stub 1 0x6db1c2d0: if display width is 1280, width and x offset of the through descriptor times 4/5; then the two replaced instructions and back to 0x6de62cd5"
+        },
+        {
+          "decoded_offset": "0x371cb0",
+          "old": "5e2cf8630a",
+          "new": "dc0096cbff",
+          "note": "0x6de62cd0: jmp stub 1"
+        },
+        {
+          "decoded_offset": "0x2b300",
+          "old": "ffffffffffffffffffffffffffffffffffffffffff",
+          "new": "f8bc58fac80005c9052c00043cf89364dcfe0c9300",
+          "note": "stub 2 0x6db1c320: source width 1024 instead of 1280, then back to 0x6e44d02e"
+        },
+        {
+          "decoded_offset": "0x95c007",
+          "old": "f8bc583cf89364",
+          "new": "dcf9f26cffcbcb",
+          "note": "0x6e44d027 in setThroughPermit: jmp stub 2"
+        }
+      ]
     }
   ],
   "golden": {
