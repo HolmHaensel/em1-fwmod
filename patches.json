@@ -1330,6 +1330,64 @@
           "note": "0x6de62cd0: jmp stub 1"
         }
       ]
+    },
+    {
+      "id": "test-hdmi-liveview-720p-c",
+      "title": "TEST ONLY: live view over HDMI at 720p, third try: picture written 4/5 as wide and stretched by the display; the scaler state is restored after a display open; goes with test-hdmi-liveview and test-hdmi-liveview-stride-b, replaces test-hdmi-liveview-flip-stride, -720p and -720p-b",
+      "block": 0,
+      "dev_only": true,
+      "status": "not camera-tested (static analysis only, 2026-12-30). Body 2 only. 1080i is not covered. Not with test-hdmi-liveview-flip-stride, test-hdmi-liveview-720p or test-hdmi-liveview-720p-b",
+      "origin": "Own work (2026-12-30). test-hdmi-liveview-720p-b failed on the camera (live view garbage everywhere): its flag, ratio register not zero, was also true on the camera monitor and at 480p. LayerCustom 0x6de45abe sets for picture layer 1: line width reg 0x9c000050 from the buffer width, fetch width reg 0x9c000068 from the source width, and 0x6de4622c sets ratio 0x9c000108 and bit 0 of 0x9c000104. The display open 0x6de454f7..0x6de455cc then writes 0x9c000068 = ceil(display width * 2 / 64) (40 at 720p, 23 at 480p) and clears 0x9c000104. The two picture address setters now restore fetch width 32, ratio 0xccc and the scaler bit only when a live-view buffer is shown and 0x9c000068 reads 40, which only the 720p open produces. Own code in the free area 0x2b480..0x2b5a8 (0xFF in stock 4.6).",
+      "edits": [
+        {
+          "decoded_offset": "0x2b480",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "fc813800009cfce0ffffff7ffcc8c0edc02cc43cfcc8c0ed202dc6348020fc815000009cfca46800009ca028c9228020fc816800009c2ccc0cfc810801009cfca40401009cf8e401fc810401009cdc22a63200",
+          "note": "A stub 0x6db1c4a0: store address; if in the live-view pool write line width 32; if the fetch width register 0x9c000068 holds 40 (set by the display open at 720p) write 32 there, ratio 0xccc to 0x9c000108 and set bit 0 of 0x9c000104; back"
+        },
+        {
+          "decoded_offset": "0x355aea",
+          "old": "fc813800009c",
+          "new": "dc9659cdffcb",
+          "note": "0x6de46b0a: jmp stub A"
+        },
+        {
+          "decoded_offset": "0x2b4e0",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "fc813800009cfce0ffffff7ffcc8c0edc02cc43cfcc8c0ed202dc6348020fc815000009cfca46800009ca028c9228020fc816800009c2ccc0cfc810801009cfca40401009cf8e401fc810401009cdce8ae3200",
+          "note": "B stub 0x6db1c500: store address; if in the live-view pool write line width 32; if the fetch width register 0x9c000068 holds 40 (set by the display open at 720p) write 32 there, ratio 0xccc to 0x9c000108 and set bit 0 of 0x9c000104; back"
+        },
+        {
+          "decoded_offset": "0x356410",
+          "old": "fc813800009c",
+          "new": "dcd050cdffcb",
+          "note": "0x6de47430: jmp stub B"
+        },
+        {
+          "decoded_offset": "0x2b540",
+          "old": "ffffffffffffffffffffffffffffffffffffffffff",
+          "new": "f8bc58fac80005c9052c00043cf89364dcbe0a9300",
+          "note": "stub 2 0x6db1c560: display 1280 wide: source width 1024; back to 0x6e44d02e"
+        },
+        {
+          "decoded_offset": "0x95c007",
+          "old": "f8bc583cf89364",
+          "new": "dc39f56cffcbcb",
+          "note": "0x6e44d027 in setThroughPermit: jmp stub 2"
+        },
+        {
+          "decoded_offset": "0x2b570",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "5e18f062fac80005c9268505f8630c54f2d0f264fce0fefffffff8730cf8631054f2d0f264fce0fefffffff873105e2cf8630adc12673400",
+          "note": "stub 1 0x6db1c590: if display width is 1280, width and x offset of the through descriptor times 4/5; back to 0x6de62cd5"
+        },
+        {
+          "decoded_offset": "0x371cb0",
+          "old": "5e2cf8630a",
+          "new": "dcc098cbff",
+          "note": "0x6de62cd0: jmp stub 1"
+        }
+      ]
     }
   ],
   "golden": {
