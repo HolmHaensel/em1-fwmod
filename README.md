@@ -45,7 +45,12 @@ python3 em1fwmod.py check E1099999.BIN   # checks every block, names known build
 ```
 
 Python 3.8+, standard library only. Offline test: `python3 -m unittest discover -s tests` (the real-file tests run
-only if the original firmware is in `../firmware/`; CI runs the rest).
+only with the original firmware, named by `EM1_FIRMWARE` or in `../firmware/`; CI runs the rest).
+
+## Contributing
+
+Camera tests, fixes and new patches are welcome: start with [`CONTRIBUTING.md`](CONTRIBUTING.md). Addresses, free code space
+and the disassembler: [`docs/developing.md`](docs/developing.md).
 
 ## Patches
 

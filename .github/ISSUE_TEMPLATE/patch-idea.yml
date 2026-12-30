@@ -1,0 +1,24 @@
+name: Patch idea
+description: Propose a patch before you build it, or say that you are working on one
+body:
+  - type: textarea
+    id: effect
+    attributes:
+      label: What should the camera do?
+    validations:
+      required: true
+  - type: textarea
+    id: known
+    attributes:
+      label: What is known so far?
+      description: Offsets, tables, other cameras or projects that do this, with links and licences. Empty is fine.
+  - type: dropdown
+    id: who
+    attributes:
+      label: Do you want to build it yourself?
+      options:
+        - "Yes"
+        - "No, it is an idea"
+        - "I can test on a camera"
+    validations:
+      required: true

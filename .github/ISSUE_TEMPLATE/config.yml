@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to contribute
+    url: https://github.com/HolmHaensel/em1-fwmod/blob/main/CONTRIBUTING.md
+    about: Rules, set-up, open camera tests and how to add a patch
