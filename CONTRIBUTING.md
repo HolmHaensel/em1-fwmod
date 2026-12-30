@@ -55,21 +55,22 @@ EM1_FIRMWARE=/path/to/OLY_E_109_4600_0000_0000.BIN python3 -m unittest discover 
 
 1. **Released patches are never edited.** Somebody may run them, and their builds must stay reproducible. A fix is a new
    entry with a new id; the old entry gets `superseded_by`.
-2. Pick free code space in `docs/developing.md` and add your range to the table there. A test fails if code space is
-   used but not listed, or if two patches that do not replace each other change the same bytes.
+   A test holds a digest of every patch of release 0.2.0.
+2. Pick free code space in `docs/developing.md` and add your range to the table there, with the state `in main` (the
+   table describes `patches.json` as it is after the merge). Tests fail if a patch uses the code area without a row, or if
+   two patches that do not replace each other change the same bytes.
 3. Add the entry to `patches.json`: `id`, `title` (what the user gets), `block` (0), `status`, `origin`, `edits`. Every
    edit has `decoded_offset`, `old`, `new` (same length) and a `note` that says what the bytes are. A debug tool gets
    `"dev_only": true`.
 4. If the patch contains code, put the commented assembly source in the pull request. Nobody can review bare hex.
-5. Build it alone and with the current release set. Add both SHA-256 values to `golden` in `patches.json`; the key is the patch
+5. Build it alone and at the end of the `apply` command in `INSTALL.md`, step 2 (the current release set). Add both SHA-256 values to `golden` in `patches.json`; the key is the patch
    ids in the order given to `apply`, joined with `+`. The test for golden hashes then covers them by itself. If you
    do not have the firmware file, say so in the pull request.
 6. If the patch writes to a table or a hook, add a test that only the intended bytes change; the tests in
    `tests/test_em1fwmod.py` show the pattern.
 7. Update the patch table in `README.md`, `docs/builds.md`, `docs/test-log.md` and `CHANGELOG.md`.
 
-An emulator run that calls your code directly with made-up arguments does not prove that a hook works: one patch passed
-that way and drew nothing on the camera. Reach the hook through the firmware's own path, or say that you did not.
+An emulator run that calls your code directly with made-up arguments does not prove that a hook works. Reach the hook through the firmware's own path, or say that you did not.
 
 ## Test on a camera
 

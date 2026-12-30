@@ -18,7 +18,7 @@ Test results: `test-log.md`.
 | combo1 | 2 | 2026-12-16 | all nine patches | `28448adc7ebb0734801dbd7834b318da7ed81d6672c6068ffd4a751451dca741` | golden |
 | combo1-osd | 2 | 2026-12-18 | combo1 + `osd-battery-percent-lv` | `e2480307bd66643aef24d5c0700f0541dedb04c55030c8a22a7203ad2b120898` | golden |
 | 0.2.0-rc1 | 2 | 2026-12-29 | combo2-osd + `usb-shutter-count` + `usb-sensor-temp` + `fw-screen-build-tag` + `video-rotation-flag` (tag `9B0`); arrow menus still stock, see `test-log.md` | `7d64a70886c32144c3a28283aca021d6cc84a5ebc6e146fff5a05d8f15d23565` | golden |
-| release-0.2.0 | 2 | 2026-12-29 | 0.2.0-rc1 with `button-unlock-arrows-27` and `osd-battery-percent-lv-b` in place of their predecessors: every current patch except the dev-only one (tag `BF5`) | `7eda7843c145273c00b3160b43667d49ca41ef5153750a2a9ad6164d1c6c2e51` | golden |
+| release-0.2.0 | 2 | 2026-12-29 | 0.2.0-rc1 with `button-unlock-arrows-27` and `osd-battery-percent-lv-b` in place of their predecessors: every patch current on that day except the dev-only one (tag `BF5`) | `7eda7843c145273c00b3160b43667d49ca41ef5153750a2a9ad6164d1c6c2e51` | golden |
 
 Not flashed yet (hashes checked by tests, built from `patches.json` only):
 

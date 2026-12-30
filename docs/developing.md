@@ -12,12 +12,13 @@ disk is scrambled, so an offset in a hex editor is something else.
 Example: the code at decoded `0x27800` runs at `0x6db18820`. Numbers are little-endian: a pointer to that code is
 stored as `20 88 b1 6d`.
 
-Write the decoded block to a file outside the repository:
+Write the decoded block to a file outside the repository (run this in the repository folder):
 
 ```sh
 python3 - /path/to/OLY_E_109_4600_0000_0000.BIN /path/to/block0.bin <<'EOF'
 import sys, em1fwmod
 data = open(sys.argv[1], "rb").read()
+em1fwmod.check(data, em1fwmod.load_patches())  # stops if this is not the original
 open(sys.argv[2], "wb").write(em1fwmod.read_block(data)[1])
 EOF
 ```
@@ -37,13 +38,15 @@ make MAKEINFO=true all-binutils all-gas
 `-D` reads data as code too: start at an address you know is an instruction.
 
 The emulator named in the test log is [om-emu](https://github.com/flatpanda/om-emu). The E-M1 port used here is
-not published yet; ask in an issue if you need it. The emulator does not show everything: the stock battery icon and
-flicker were only visible on the camera.
+not published yet; ask in an issue if you need it. The emulator does not show everything the
+camera does, for example flicker.
 
 ## Free code space
 
-Unused `0xFF` bytes in block 0 that patches use for own code. Take a free range, keep a gap to the neighbours and
-add a row. A test compares the "in main" rows with `patches.json`.
+Block 0 has an unused area of `0xFF` bytes from `0x26ff0` to `0x2efe0` (exclusive) that patches use for own code. Take a free
+range, keep a gap to the neighbours and add a row in the same form, sorted by start, lower-case hex. "in main" means: the
+patch is in the `patches.json` next to this file, so use it in your pull request too. "branch" is work that is not. A test
+compares the "in main" rows with `patches.json`.
 
 | From | To (exclusive) | Used by | State |
 |---|---|---|---|
@@ -60,8 +63,7 @@ add a row. A test compares the "in main" rows with `patches.json`.
 | `0x2b000` | `0x2b17a` | `button-unlock-arrows-27` | in main |
 | `0x2b200` | `0x2b7e1` | live view over HDMI experiment | branch |
 
-Before you use a range that is not listed, check that your original file holds only `0xFF` there. The `old` bytes of the edit
-make the tool check it again. Other tools for this camera may use the same space: a third-party patch uses `0x26ff0`.
+The `old` bytes of your edit make the tool check that the range is really unused. Other tools for this camera may use the same space: a third-party patch uses `0x26ff0`.
 
 ## USB (PTP) property table
 
@@ -81,8 +83,8 @@ Many patches change one 40-byte record of this table. Fields known so far (`usb-
 | `0x26` | 1 | 0 = read only, 1 = read and write |
 | `0x27` | 1 | form: 1 = range, 2 = list |
 
-Records for `0xd05f`, `0xd0b3` and `0xd0b6` start at decoded `0x102d5d0`, `0x102deb8` and `0x102df30`. The properties `d0b6` to
-`d0b9` are in use by the stock firmware; `usb-dev-peek` takes two of them, which is one reason why it is dev only.
+Records for `0xd05f`, `0xd0b3` and `0xd0b6` start at decoded `0x102d5d0`, `0x102deb8` and `0x102df30`. `d0b6` and `d0b7` are
+stock properties with 4-value lists; `usb-dev-peek` replaces both.
 
 These patches are reached over USB only; the camera's Wi-Fi interface does not offer the properties.
 
