@@ -1126,7 +1126,7 @@
       "title": "TEST ONLY: line width of the live view on HDMI (480p/576p), goes with test-hdmi-liveview",
       "block": 0,
       "dev_only": true,
-      "status": "not camera-tested (static analysis only, 2026-12-30). Test build for body 2 only, together with test-hdmi-liveview. Meant for HDMI Out 480p/576p; 720p and 1080i do not fit the live-view buffer. Effect on HDMI Playback unproven",
+      "status": "camera-tested on body 2 (2026-12-30, build 4.6.362): live view on HDMI 480p/576p clean, but the MENU background turns into magenta stripes; replaced by test-hdmi-liveview-stride-b",
       "origin": "Own work (2026-12-30), static research with Gemini, both sites checked by Claude. Camera test of test-hdmi-liveview showed a striped live picture: the live view is written with 1024 pixels per line (buffer 1024x768), but for HDMI the display is told 1920 per line in two places.",
       "edits": [
         {
@@ -1140,6 +1140,52 @@
           "old": "3c",
           "new": "20",
           "note": "display open 0x6de455ad: line width register 0x9c000050/54/58 for HDMI devices 60 -> 32 (x64 bytes = 1024 pixels), as for all other displays"
+        }
+      ]
+    },
+    {
+      "id": "test-hdmi-liveview-stride-b",
+      "title": "TEST ONLY: line width of the live view on HDMI (480p/576p), second try; goes with test-hdmi-liveview",
+      "block": 0,
+      "dev_only": true,
+      "status": "not camera-tested (static analysis only, 2026-12-30). Test build for body 2 only, together with test-hdmi-liveview, not with test-hdmi-liveview-stride. Meant for HDMI Out 480p/576p",
+      "origin": "Own work (2026-12-30). test-hdmi-liveview-stride changed the size routine for every caller and the display open, which broke the menu background on HDMI. This patch leaves both stock and only makes the five live-view callers of api_tft_Get_VideoBuff_Size (handle 0) get 1024x768: they call a small wrapper in the free area 0x2b230..0x2b245 (0xFF in stock 4.6) that calls the stock routine and then overwrites the result.",
+      "edits": [
+        {
+          "decoded_offset": "0x2b230",
+          "old": "ffffffffffffffffffffffffffffffffffffffffffff",
+          "new": "9297ddca672e00f0142d0004f0762d0003f077dff014",
+          "note": "wrapper 0x6db1c250: keep both result pointers, call stock 0x6de02a1c, store 1024 and 768, return"
+        },
+        {
+          "decoded_offset": "0x7d93c8",
+          "old": "dd3486b3fff014",
+          "new": "dd681e85fff014",
+          "note": "live-view code 0x6e2ca3e8: call the wrapper instead of 0x6de02a1c"
+        },
+        {
+          "decoded_offset": "0x7d9592",
+          "old": "dd6a84b3fff014",
+          "new": "dd9e1c85fff014",
+          "note": "live-view code 0x6e2ca5b2: call the wrapper instead of 0x6de02a1c"
+        },
+        {
+          "decoded_offset": "0x7dd228",
+          "old": "ddd447b3fff014",
+          "new": "dd08e084fff014",
+          "note": "updateThroughImage 0x6e2ce248: call the wrapper instead of 0x6de02a1c"
+        },
+        {
+          "decoded_offset": "0x7dd341",
+          "old": "ddbb46b3fff014",
+          "new": "ddefde84fff014",
+          "note": "updateThroughImage 0x6e2ce361: call the wrapper instead of 0x6de02a1c"
+        },
+        {
+          "decoded_offset": "0x95c000",
+          "old": "ddfc599bfff014",
+          "new": "dd30f26cfff014",
+          "note": "setThroughPermit, live view on, 0x6e44d020: call the wrapper instead of 0x6de02a1c"
         }
       ]
     }
