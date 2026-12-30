@@ -1148,7 +1148,7 @@
       "title": "TEST ONLY: line width of the live view on HDMI (480p/576p), second try; goes with test-hdmi-liveview",
       "block": 0,
       "dev_only": true,
-      "status": "not camera-tested (static analysis only, 2026-12-30). Test build for body 2 only, together with test-hdmi-liveview, not with test-hdmi-liveview-stride. Meant for HDMI Out 480p/576p",
+      "status": "camera-tested on body 2 (2026-12-30, build 4.6.A26): live view on HDMI clean after plugging in, menu clean; after changing the HDMI output setting (display opened again) the live view is striped again. Use together with test-hdmi-liveview-open-stride",
       "origin": "Own work (2026-12-30). test-hdmi-liveview-stride changed the size routine for every caller and the display open, which broke the menu background on HDMI. This patch leaves both stock and only makes the five live-view callers of api_tft_Get_VideoBuff_Size (handle 0) get 1024x768: they call a small wrapper in the free area 0x2b230..0x2b245 (0xFF in stock 4.6) that calls the stock routine and then overwrites the result.",
       "edits": [
         {
@@ -1186,6 +1186,22 @@
           "old": "ddfc599bfff014",
           "new": "dd30f26cfff014",
           "note": "setThroughPermit, live view on, 0x6e44d020: call the wrapper instead of 0x6de02a1c"
+        }
+      ]
+    },
+    {
+      "id": "test-hdmi-liveview-open-stride",
+      "title": "TEST ONLY: display open sets the 1024-pixel line width for HDMI too; goes with test-hdmi-liveview and test-hdmi-liveview-stride-b",
+      "block": 0,
+      "dev_only": true,
+      "status": "not camera-tested alone (2026-12-30). The same byte was in build 4.6.362 (test-hdmi-liveview-stride), where the live view stayed clean; the magenta menu of that build is attributed to its other byte (likely, not proven). Not with test-hdmi-liveview-stride (same byte)",
+      "origin": "Own work (2026-12-30), site found by Gemini, checked by Claude. When the HDMI output is opened again (e.g. after changing HDMI Out), the display open writes 60 (1920 pixels) into the line width registers and the live view does not set its own value again.",
+      "edits": [
+        {
+          "decoded_offset": "0x35458e",
+          "old": "3c",
+          "new": "20",
+          "note": "display open 0x6de455ad: line width register 0x9c000050/54/58 for HDMI devices 60 -> 32 (x64 bytes = 1024 pixels), as for all other displays"
         }
       ]
     }
