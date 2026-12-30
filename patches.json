@@ -1279,7 +1279,7 @@
       "block": 0,
       "dev_only": true,
       "status": "not camera-tested (static analysis only, 2026-12-30). Body 2 only. 1080i is not covered. Not with test-hdmi-liveview-flip-stride or test-hdmi-liveview-720p",
-      "origin": "Own work (2026-12-30). Camera test of test-hdmi-liveview-720p: the picture is written 4/5 as wide, but not stretched, because the display open 0x6de455b9 clears the scaler register 0x9c000104 after setThroughPermit has set it. The two picture address setters (as in test-hdmi-liveview-flip-stride) now also set bit 0 of 0x9c000104 when the ratio register 0x9c000108 is not zero; the setThroughPermit stub writes 0 there when the display is not 1280 wide. Own code in the free area 0x2b340..0x2b3e1 and 0x2b400..0x2b438 (0xFF in stock 4.6).",
+      "origin": "Own work (2026-12-30). Camera test of test-hdmi-liveview-720p: the picture is written 4/5 as wide, but not stretched, because the display open 0x6de455b9 clears the scaler register 0x9c000104 after setThroughPermit has set it. The two picture address setters (as in test-hdmi-liveview-flip-stride) now also set bit 0 of 0x9c000104 when the ratio register 0x9c000108 is not zero; the setThroughPermit stub writes 0 there when the display is not 1280 wide. Own code in the free area 0x2b340..0x2b448 (0xFF in stock 4.6).",
       "edits": [
         {
           "decoded_offset": "0x2b340",
@@ -1294,39 +1294,39 @@
           "note": "0x6de46b0a: jmp stub A"
         },
         {
-          "decoded_offset": "0x2b380",
+          "decoded_offset": "0x2b390",
           "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-          "new": "fc813800009cfce0ffffff7ffcc8c0edc02cc42bfcc8c0ed202dc6238020fc815000009cfca40801009ca000c811fca40401009cf8e401fc810401009cdc59b03200",
-          "note": "stub B 0x6db1c3a0: the same for the second setter, back to 0x6de47436"
+          "new": "fc813800009cfce0ffffff7ffcc8c0edc02cc42bfcc8c0ed202dc6238020fc815000009cfca40801009ca000c811fca40401009cf8e401fc810401009cdc49b03200",
+          "note": "stub B 0x6db1c3b0: the same for the second setter, back to 0x6de47436"
         },
         {
           "decoded_offset": "0x356410",
           "old": "fc813800009c",
-          "new": "dc704fcdffcb",
+          "new": "dc804fcdffcb",
           "note": "0x6de47430: jmp stub B"
         },
         {
-          "decoded_offset": "0x2b3c0",
+          "decoded_offset": "0x2b3e0",
           "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-          "new": "f8bc58fac80005c80e00fc810801009cf8bc58ca052c00043cf89364dc320c9300",
-          "note": "stub 2 0x6db1c3e0: display 1280 wide: source width 1024; else clear the ratio register; back to 0x6e44d02e"
+          "new": "f8bc58fac80005c80e00fc810801009cf8bc58ca052c00043cf89364dc120c9300",
+          "note": "stub 2 0x6db1c400: display 1280 wide: source width 1024; else clear the ratio register; back to 0x6e44d02e"
         },
         {
           "decoded_offset": "0x95c007",
           "old": "f8bc583cf89364",
-          "new": "dcb9f36cffcbcb",
+          "new": "dcd9f36cffcbcb",
           "note": "0x6e44d027 in setThroughPermit: jmp stub 2"
         },
         {
-          "decoded_offset": "0x2b400",
+          "decoded_offset": "0x2b410",
           "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-          "new": "5e18f062fac80005c9268505f8630c54f2d0f264fce0fefffffff8730cf8631054f2d0f264fce0fefffffff873105e2cf8630adc82683400",
-          "note": "stub 1 0x6db1c420: if display width is 1280, width and x offset of the through descriptor times 4/5; back to 0x6de62cd5"
+          "new": "5e18f062fac80005c9268505f8630c54f2d0f264fce0fefffffff8730cf8631054f2d0f264fce0fefffffff873105e2cf8630adc72683400",
+          "note": "stub 1 0x6db1c430: if display width is 1280, width and x offset of the through descriptor times 4/5; back to 0x6de62cd5"
         },
         {
           "decoded_offset": "0x371cb0",
           "old": "5e2cf8630a",
-          "new": "dc5097cbff",
+          "new": "dc6097cbff",
           "note": "0x6de62cd0: jmp stub 1"
         }
       ]
