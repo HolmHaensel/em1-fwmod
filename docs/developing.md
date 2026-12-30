@@ -37,9 +37,15 @@ make MAKEINFO=true all-binutils all-gas
 
 `-D` reads data as code too: start at an address you know is an instruction.
 
-The emulator named in the test log is [om-emu](https://github.com/flatpanda/om-emu). The E-M1 port used here is
-not published yet; ask in an issue if you need it. The emulator does not show everything the
-camera does, for example flicker.
+## Emulator
+
+The emulator named in the test log is om-emu by [flatpanda](https://github.com/flatpanda/om-emu) (MIT). The E-M1 is not in the
+original; use the fork [HolmHaensel/om-emu](https://github.com/HolmHaensel/om-emu), branch `e109`. It needs node 22 and your own
+firmware file. Commands and limits: [guide](https://github.com/HolmHaensel/om-emu/blob/e109/docs/e109-fork.md).
+
+It starts 4.6 on the monitor, with INFO, the Super Control Panel and the menu; `--main PATCHED.BIN` runs a patched file. For
+this body it has no start on the viewfinder, no main dial, no HDMI, USB/PTP or Wi-Fi and no image processing, and it does not
+show flicker. A pass does not show that your code ran or that a file is safe to flash. It never replaces a camera test.
 
 ## Free code space
 
